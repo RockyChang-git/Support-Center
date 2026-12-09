@@ -1,6 +1,8 @@
 # NineBore 正式選型工具
 
-正式網址為 `/CuttingData/NineBore/index.html`，由 Cutting Data 與 Boring 的 NineBore 卡片進入。繁體中文使用 `?lang=zh-TW`。原廠補充資料頁為同目錄的 `manufacturer-questions.html`。
+正式網址為 `/CuttingData/NineBore/index.html`，由 Cutting Data 與 Boring 進入同一套選型工具。繁體中文使用 `?lang=zh-TW`。原廠補充資料頁為同目錄的 `manufacturer-questions.html`；NineSwiss 保留獨立產品入口。
+
+2026-11-25：Boring 分類提供系統、孔徑、深度與材料初篩，帶入實際刀桿後在本工具核對刀柄、柄徑、刀片及切削設定。NineSwiss 僅提供產品類型篩選與待備資料頁，不套用 NineBore 的尺寸或材料表。含詳細設定的舊分享網址仍保留參數與錨點直達本頁。本目錄維持頁面、程式、資料、型錄、圖面與測試的唯一維護來源。
 
 本頁依完工孔徑、深度、材料及刀柄／直柄介面篩選 99101、99121、99146、99151 刀桿；直柄另選後端柄徑。99121 與 99101 同時符合時，依每格 0.01／0.03 mm 的調整差異優先展示 99121。公差欄只描述完工孔徑上下限，不改寫客戶輸入的名目孔徑或切削計算。
 

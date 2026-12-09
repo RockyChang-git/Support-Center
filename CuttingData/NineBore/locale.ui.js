@@ -2,6 +2,7 @@
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./locale.zh-TW.js'):root.NINEBORE_ZH_TW);if(typeof module==='object'&&module.exports)module.exports=api;root.NINEBORE_UI_LOCALE=api;})(typeof globalThis!=='undefined'?globalThis:this,function(messages){
   'use strict';
   const labels={
+    'Boring':'搪孔 Boring','NineSwiss Modular Head Boring Tool':'NineSwiss 模組式搪孔刀具',
     'material suitable':'適用此材料','Suitable for the selected material.':'適用於目前材料。','The regular-cutting table specifies':'一般切削表列','this insert does not have that listed grade.':'此刀片未列該牌號。','The displayed cutting values are your manual inputs.':'目前切削數值為你手動輸入的設定。','Shown values use the same-material NC30 interrupted-cutting row as a trial reference. Regular-cutting values are listed for manufacturer confirmation.':'目前數值採同材料 NC30 的「斷續切削」列作試切參考；一般切削正式參數已列待原廠確認。','This grade is not listed for the selected material:':'此牌號未列為目前材料的適用品項：','Choose an applicable grade from the insert list.':'請在刀片選單中重新選擇適用牌號。','View manufacturer questions ↗':'查看原廠待確認清單 ↗','The selected insert grade is not listed for the chosen material.':'所選刀片牌號未列為目前工件材料的適用品項。','Choose an applicable insert for the selected material.':'請選擇適用目前工件材料的刀片／牌號。',
     'Manufacturer-listed compatible insert':'原廠系列已列相容刀片',
     'Orange marks the rear cylindrical shank held by the chuck. Its diameter is separate from the cutting diameter. Schematic, not to scale.':'橘色標示刀柄夾持的後端圓柱柄，柄徑與前端切削孔徑分開選擇。此為非比例示意。',

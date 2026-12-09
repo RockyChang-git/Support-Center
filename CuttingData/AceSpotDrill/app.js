@@ -1,4 +1,23 @@
+/* 倒角初篩帶入的是原始尺寸與接觸基準；超限交回既有幾何模型，不靜默縮成可加工值。 */
+function readAceChamferInitialQuery(search) {
+  const params = new URLSearchParams(search), values = {}, invalid = [];
+  if (params.has("chamferC")) {
+    const raw = params.get("chamferC");
+    const valid = raw.trim() !== "" && Number.isFinite(Number(raw)) && Number(raw) > 0;
+    values.chamferC = valid ? String(Number(raw)) : "";
+    if (!valid) invalid.push("chamferC");
+  }
+  if (params.has("contactReference")) {
+    const reference = params.get("contactReference");
+    values.contactReference = ["upper", "middle", "lower"].includes(reference) ? reference : "";
+    if (!values.contactReference) invalid.push("contactReference");
+  }
+  return { present: params.has("chamferC") || params.has("contactReference"), values, invalid };
+}
+if (typeof module === "object" && module.exports) module.exports = { readAceChamferInitialQuery };
+
 /* 切削速度／進給讀取正式 ACE 產品資料；剖面幾何使用已核對型錄的共用尺寸。 */
+if (typeof document !== "undefined") {
 const $ = id => document.getElementById(id);
 const fields = Object.fromEntries(["operation", "material", "insertSize", "angle", "diameter", "cuttingSpeed", "feedPerRev"].map(id => [id, $(id)]));
 const isoGroups = { carbonLow: "P", carbonHigh: "P", lowAlloy: "P", highAlloy: "P", stainless: "M", castIron: "K", nonFerrous: "N" };
@@ -378,6 +397,12 @@ if (requestedDiameter !== null && requestedDiameter.trim() !== "" && Number.isFi
   fields.diameter.value = String(Number(requestedDiameter));
   renderResults();
 }
+const initialChamfer = readAceChamferInitialQuery(window.location.search);
+if (initialChamfer.present) {
+  for (const [id, value] of Object.entries(initialChamfer.values)) $(id).value = value;
+  previousContactReference = $("contactReference").value;
+  renderResults();
+}
 
 // 沿用全站 Header／Footer，並補齊手機選單的語意狀態。
 async function loadLayout(part) {
@@ -397,3 +422,4 @@ async function loadLayout(part) {
   }
 }
 Promise.all([loadLayout("header"), loadLayout("footer")]).catch(() => {});
+}

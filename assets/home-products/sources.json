@@ -1,0 +1,61 @@
+{
+  "description": "首頁產品實拍圖，取自使用者指定參考首頁的 Top Sellers 區塊。原圖未修改；來源記錄僅供維護。",
+  "assets": [
+    {
+      "product": "NC Spot Drill",
+      "file": "nc-spot-drill.jpg",
+      "source_page": "https://jimmore.demo.ready-market.com/en/index.html",
+      "image_url": "https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-03.jpg",
+      "resolved_image_url": "https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-03.jpg",
+      "downloaded_on": "2026-11-14",
+      "width": 550,
+      "height": 340,
+      "format": "JPEG",
+      "content_type": "image/jpeg",
+      "bytes": 135327,
+      "sha256": "ef0a1bf1b2794652fbc26c18807a97160ec89097888e59c327c2987e81a60e27"
+    },
+    {
+      "product": "NC Helix Drill",
+      "file": "nc-helix-drill.jpg",
+      "source_page": "https://jimmore.demo.ready-market.com/en/index.html",
+      "image_url": "https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-04.jpg",
+      "resolved_image_url": "https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-04.jpg",
+      "downloaded_on": "2026-11-14",
+      "width": 550,
+      "height": 340,
+      "format": "JPEG",
+      "content_type": "image/jpeg",
+      "bytes": 131033,
+      "sha256": "81bb24dd45c6ea653b9f4464a5d1a52a28049bc5e62787797b1e0cf17d9e22cc"
+    },
+    {
+      "product": "i-Center Drill",
+      "file": "i-center-drill.jpg",
+      "source_page": "https://jimmore.demo.ready-market.com/en/index.html",
+      "image_url": "https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-01.jpg",
+      "resolved_image_url": "https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-01.jpg",
+      "downloaded_on": "2026-11-14",
+      "width": 550,
+      "height": 340,
+      "format": "JPEG",
+      "content_type": "image/jpeg",
+      "bytes": 125547,
+      "sha256": "6c58b5212f9dfe97dc6f6d78339a63c8e3af83a710f07432f4cdfc370e14f12b"
+    },
+    {
+      "product": "Engraving Tools",
+      "file": "engraving-tools.jpg",
+      "source_page": "https://jimmore.demo.ready-market.com/en/index.html",
+      "image_url": "https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-02.jpg",
+      "resolved_image_url": "https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-02.jpg",
+      "downloaded_on": "2026-11-14",
+      "width": 550,
+      "height": 340,
+      "format": "JPEG",
+      "content_type": "image/jpeg",
+      "bytes": 134283,
+      "sha256": "7f844fc5829bf77577fac34c37cd1964c79822bb6ba4ad890bbd0a9fb25ecef7"
+    }
+  ]
+}

@@ -1,7 +1,25 @@
+/* 倒角初篩只帶入有限正數及既有基準選項；不夾縮輸入以製造可用結果。 */
+function readNcChamferInitialQuery(search) {
+  const params = new URLSearchParams(search), values = {}, invalid = [];
+  if (params.has("chamferWidth")) {
+    const raw = params.get("chamferWidth");
+    const valid = raw.trim() !== "" && Number.isFinite(Number(raw)) && Number(raw) > 0;
+    values.chamferWidth = valid ? String(Number(raw)) : "";
+    if (!valid) invalid.push("chamferWidth");
+  }
+  if (params.has("contactReference")) {
+    const reference = params.get("contactReference");
+    values.contactReference = ["upper", "middle", "lower"].includes(reference) ? reference : "";
+    if (!values.contactReference) invalid.push("contactReference");
+  }
+  return { present: params.has("chamferWidth") || params.has("contactReference"), values, invalid };
+}
+if (typeof module === "object" && module.exports) module.exports = { readNcChamferInitialQuery };
+
 /* NC Spot Drill 正式計算器：組合型錄資料、計算核心與剖面圖。
  * 刀具、材質與校正基準互相連動；所有結果及複製內容都由同一份計算結果產生。
  */
-(() => {
+if (typeof document !== "undefined") (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const data = NC_SPOT_DATA, core = NC_SPOT_CORE;
@@ -128,7 +146,7 @@
     const result = core.calculate({
       operation, angle: series.angle, diameter: controls.diameter.value,
       vc: controls.vc.value, feed: controls.feedPerRev.value,
-      width: controls.chamferWidth.value, reference: controls.contactReference.value,
+      width: controls.chamferWidth.value, reference: controls.contactReference.value || "unlisted",
       datum: controls.datum.value, tipOffset, maxDiameter: insert.maxDiameter,
       minSpotDepth: insert.minSpotDepth, minClearance: series.angle === 90 ? series.minChamferClearance : 0,
       minDiameter: insert.minDiameter ?? series.minDiameter,
@@ -408,6 +426,11 @@
   // Spotting 篩選器傳來的孔徑保留原值，由既有模型顯示超限原因，不悄悄改成另一尺寸。
   const requestedDiameter = finite(params.get("diameter"));
   if (requestedDiameter !== null && requestedDiameter > 0) controls.diameter.value = plain(requestedDiameter);
+  const initialChamfer = readNcChamferInitialQuery(location.search);
+  if (initialChamfer.present) {
+    for (const [id, value] of Object.entries(initialChamfer.values)) controls[id].value = value;
+    previousReference = controls.contactReference.value;
+  }
   render();
   if (needsAssemblyConfirmation) { $("partLookup").value = params.get("insert"); findPart(); }
 

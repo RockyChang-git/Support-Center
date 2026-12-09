@@ -1,5 +1,25 @@
+/* 初篩網址只接收正式資料的識別碼與有限正數；錯誤值留空，不能換成另一把可用刀具。 */
+function readHelixInitialQuery(search, data) {
+  const params = new URLSearchParams(search);
+  const keys = ["diameter", "depth", "material", "coolant", "tool", "mode"];
+  const result = { present: keys.some(key => params.has(key)), values: {}, invalid: [] };
+  const positive = value => typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+  for (const [key, id] of [["diameter", "holeDiameter"], ["depth", "holeDepth"]]) if (params.has(key)) {
+    const value = params.get(key);
+    result.values[id] = positive(value) ? String(Number(value)) : "";
+    if (!positive(value)) result.invalid.push(key);
+  }
+  for (const [key, allowed] of [["material", data.materials.map(item => item.id)], ["coolant", ["internal", "external"]], ["tool", data.tools.map(item => item.id)], ["mode", ["hole", "tool"]]]) if (params.has(key)) {
+    const value = params.get(key);
+    result.values[key === "tool" ? "toolId" : key] = allowed.includes(value) ? value : "";
+    if (!allowed.includes(value)) result.invalid.push(key);
+  }
+  return result;
+}
+if (typeof module === "object" && module.exports) module.exports = { readHelixInitialQuery };
+
 /* NC Helix 一般單孔設定：串接選刀、原表條件與同步示意。 */
-(() => {
+if (typeof document !== "undefined") (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   // 來源圖片以實際載入的腳本為基準，正式頁與舊樣板都讀取同一份站內資源。
@@ -220,6 +240,18 @@
     field.addEventListener("wheel", event => {if (document.activeElement === field && event.deltaY) {event.preventDefault(); step(event.deltaY < 0 ? 1 : -1);}}, {passive: false});
   });
   reset();
+  const initialQuery = readHelixInitialQuery(location.search, HELIX_DATA);
+  if (initialQuery.present) {
+    for (const [id, value] of Object.entries(initialQuery.values)) {
+      if (id === "toolId") state.toolId = value;
+      else if (id === "mode") state.mode = value;
+      else $(id).value = value;
+    }
+    // 未知mode也不能繼續顯示預設刀具的有效結果；選擇合法模式後可正常繼續操作。
+    if (initialQuery.invalid.includes("mode")) state.toolId = "";
+    document.querySelectorAll("[data-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === state.mode)));
+    refresh({presets: true});
+  }
   // 手機輸入時保留精簡結果；正式結果區進入視窗後收起浮動摘要。
   new IntersectionObserver(entries => {$("mobileSummary").hidden = entries[0].isIntersecting;}).observe(document.querySelector(".results-panel"));
   // 使用根目錄唯一 Header/Footer，手機導覽同步更新 ARIA。

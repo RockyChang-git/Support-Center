@@ -94,7 +94,7 @@ const CUTTING_DATA_PRODUCTS = [
     category: "Centering",
     image: "../img/centering.png",
     status: "Available",
-    href: "../Machining/Centering/index.html",
+    href: "./ICenter/index.html",
     actionLabel: "Set Up Center Hole →",
     summary: "Select an i-Center insert and holder, then set center-hole cutting conditions.",
     details: [
@@ -334,17 +334,18 @@ function escapeHTML(value) {
     .replaceAll("'", "&#039;");
 }
 
-// 可用產品以連結直接進入互動工作台；未備妥資料僅顯示狀態，避免進入空白計算頁。
+// 可用產品進入互動工具；資料待備的產品進入清楚標示狀態的 Cutting Data 頁。
 function renderProductCards() {
   const grid = document.getElementById("cuttingProductGrid");
   if (!grid) return;
 
   grid.innerHTML = CUTTING_DATA_PRODUCTS.map(product => {
     const available = product.status === "Available" && Boolean(product.href);
-    const tag = available ? "a" : "div";
+    const tag = "a";
+    const destination = available ? product.href : "./product.html?product=" + encodeURIComponent(product.id);
     return `
     <${tag}
-      ${available ? `href="${escapeHTML(product.href)}"` : ""}
+      href="${escapeHTML(destination)}"
       class="cutting-product-card ${available ? "is-available" : "is-unavailable"}"
       data-product-id="${escapeHTML(product.id)}"
     >

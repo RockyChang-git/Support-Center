@@ -1,6 +1,8 @@
 # NC Helix Drill 單孔設定正式頁
 
-正式入口：`CuttingData/NCHelixDrill/index.html`，由 Cutting Data 的 NC Helix Drill 卡片進入。原型 HTML 反向載入本資料夾的資料、互動與樣式，維持唯一來源。
+正式入口：`CuttingData/NCHelixDrill/index.html`，Cutting Data 的 NC Helix Drill 卡片、加工分類與產品總覽相關產品皆進入同一套工具。原型 HTML 反向載入本資料夾的資料、互動與樣式，維持唯一來源。
+
+2026-11-25：`Machining/NC_Helix_Drill/index.html` 先依孔徑、深度、材料與供液初篩，再以 `diameter/depth/material/coolant/tool` 帶入本工具。指定無效尺寸、材料或料號時不改成另一個有效範例。資料、計算程式與來源圖片仍由本資料夾維護。
 
 此版本提供「依孔需求選刀」及「我已有刀具」入口，搭配材料、冷卻、功率與可調整的切削條件，計算轉速／工作台進給、刀具中心軌道半徑、刀尖目標 Z、整圈數及實際每圈下降量。桌面共用雙欄工作表；手機改單欄並提供浮動摘要與結果跳轉。
 

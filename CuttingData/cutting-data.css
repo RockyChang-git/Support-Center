@@ -125,9 +125,9 @@ body {
   outline-offset: 3px;
 }
 
-/* 尚未提供切削資料的產品保留名稱與圖片，但不呈現可點擊狀態。 */
+/* 資料待備的產品可查看狀態與產品資源，不會進入空白計算器。 */
 .cutting-product-card.is-unavailable {
-  cursor: default;
+  cursor: pointer;
 }
 
 .cutting-product-card img {

@@ -45,11 +45,12 @@
           <button type="button" class="btn btn-text" id="resetButton">清除條件</button>
         </div>
         <form id="jobForm" novalidate>
+          <!-- 依客戶選型順序排列DOM，同步維持桌面、手機與鍵盤焦點順序。 -->
           <div class="row g-3 g-xl-4">
             <div class="col-12 col-sm-6 col-xl-3">
-              <label for="width" class="form-label">刻線寬度 <span class="field-symbol">W</span></label>
-              <div class="input-group"><input type="number" class="form-control" id="width" name="width" min="0" step="any" inputmode="decimal" placeholder="例如 0.5" aria-describedby="widthHelp"><span class="input-group-text">mm</span></div>
-              <p id="widthHelp" class="field-help">刻出來的線條實際寬度。</p>
+              <label for="angle" class="form-label">刻槽角度 <span class="field-symbol">α</span></label>
+              <select class="form-select" id="angle" name="angle" aria-describedby="angleHelp"><option value="">不指定，幫我找</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option><option value="90">90°</option></select>
+              <p id="angleHelp" class="field-help">圖面有要求時再選擇。</p>
             </div>
             <div class="col-12 col-sm-6 col-xl-3">
               <label for="depth" class="form-label">雕刻深度 <span class="field-symbol">t</span></label>
@@ -57,14 +58,14 @@
               <p id="depthHelp" class="field-help">從工件表面量起的總深度。</p>
             </div>
             <div class="col-12 col-sm-6 col-xl-3">
+              <label for="width" class="form-label">刻線寬度 <span class="field-symbol">W</span></label>
+              <div class="input-group"><input type="number" class="form-control" id="width" name="width" min="0" step="any" inputmode="decimal" placeholder="例如 0.5" aria-describedby="widthHelp"><span class="input-group-text">mm</span></div>
+              <p id="widthHelp" class="field-help">刻出來的線條實際寬度。</p>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
               <label for="material" class="form-label">工件材料</label>
               <select class="form-select" id="material" name="material" aria-describedby="materialHelp"><option value="">先不指定材料</option></select>
               <p id="materialHelp" class="field-help">比對有切削資料的刀片牌號。</p>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label for="angle" class="form-label">刻槽角度 <span class="field-symbol">α</span></label>
-              <select class="form-select" id="angle" name="angle" aria-describedby="angleHelp"><option value="">不指定，幫我找</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option><option value="90">90°</option></select>
-              <p id="angleHelp" class="field-help">圖面有要求時再選擇。</p>
             </div>
           </div>
         </form>

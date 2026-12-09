@@ -8,6 +8,8 @@
    4. 結構化方便維護
 ========================================================= */
 
+// Machining 保留初篩；可用的相關產品直接開啟 Cutting Data 詳細工具。
+// 未備妥工具的產品先查看 Cutting Data 狀態；僅提供補充用途的項目維持產品技術資料入口。
 const PRODUCT_FAMILIES = [
   {
     title: "Spotting",
@@ -25,7 +27,7 @@ const PRODUCT_FAMILIES = [
     image: "../img/centering.png",
     href: "../Machining/Centering/index.html",
     products: [
-      { name: "i-Center Center Drill", href: "../Machining/Centering/index.html" }
+      { name: "i-Center Center Drill", href: "../CuttingData/ICenter/index.html" }
     ]
   },
 
@@ -45,7 +47,7 @@ const PRODUCT_FAMILIES = [
     image: "../img/boring.png",
     href: "../Machining/Boring/index.html",
     products: [
-      { name: "NineBore Boring Tool", href: "../Products/NineBore/index.html" }
+      { name: "NineBore Boring Tool", href: "../CuttingData/NineBore/index.html" }
     ]
   },
 
@@ -54,7 +56,7 @@ const PRODUCT_FAMILIES = [
     image: "../img/milling.png",
     href: "../Machining/Milling/index.html",
     products: [
-      { name: "Power Mill", href: "../Products/PowerMill/index.html" }
+      { name: "Power Mill", href: "../CuttingData/product.html?product=power-mill" }
     ]
   },
 
@@ -63,7 +65,7 @@ const PRODUCT_FAMILIES = [
     image: "../img/helix.png",
     href: "../Machining/NC_Helix_Drill/index.html",
     products: [
-      { name: "NC Helix Drill", href: "../Products/NCHelixDrill/index.html" }
+      { name: "NC Helix Drill", href: "../CuttingData/NCHelixDrill/index.html" }
     ]
   },
 
@@ -72,7 +74,7 @@ const PRODUCT_FAMILIES = [
     image: "../img/threading.png",
     href: "../Machining/Threading/index.html",
     products: [
-      { name: "MCC Thread Mill", href: "../Products/MCCThreadMill/index.html" }
+      { name: "MCC Thread Mill", href: "../CuttingData/MCCThreadMill/index.html" }
     ]
   },
 
@@ -81,10 +83,10 @@ const PRODUCT_FAMILIES = [
     image: "../img/engraving.png",
     href: "../Machining/Engraving/index.html",
     products: [
-      { name: "X060", href: "../Products/X060/index.html" },
-      { name: "V060 / V045", href: "../Products/V060/index.html" },
-      { name: "W060", href: "../Products/W060/index.html" },
-      { name: "N9MT-W", href: "../Products/N9MTW/index.html" },
+      { name: "X060", href: "../CuttingData/X060/index.html" },
+      { name: "V060 / V045", href: "../CuttingData/V060/index.html" },
+      { name: "W060", href: "../CuttingData/W060/index.html" },
+      { name: "N9MT-W", href: "../CuttingData/N9MTW/index.html" },
       { name: "NC Spot Drill", href: "../Products/NCSpotDrill/index.html" }
     ]
   },
@@ -94,11 +96,11 @@ const PRODUCT_FAMILIES = [
     image: "../img/chamfering.png",
     href: "../Machining/Chamfering_Corner_Radii/index.html",
     products: [
-      { name: "Chamfer Mill", href: "../Products/ChamferMill/index.html" },
-      { name: "ACE Spot Drill", href: "../Products/AceSpotDrill/indexV3.0.html" },
-      { name: "NC Spot Drill", href: "../Products/NCSpotDrill/index.html" },
-      { name: "Corner Rounding_RC Type", href: "../Products/CornerRoundingRC/index.html" },
-      { name: "Corner Rounding_R Type", href: "../Products/CornerRoundingR/index.html" }
+      { name: "Chamfer Mill", href: "../CuttingData/product.html?product=chamfer-mill" },
+      { name: "ACE Spot Drill", href: "../CuttingData/AceSpotDrill/index.html?operation=chamfering" },
+      { name: "NC Spot Drill", href: "../CuttingData/NCSpotDrill/index.html?operation=chamfering" },
+      { name: "Corner Rounding_RC Type", href: "../CuttingData/product.html?product=corner-rounding-rc" },
+      { name: "Corner Rounding_R Type", href: "../CuttingData/product.html?product=corner-rounding-r" }
     ]
   },
 
@@ -107,8 +109,8 @@ const PRODUCT_FAMILIES = [
     image: "../img/deburring.png",
     href: "../Machining/Deburring/index.html",
     products: [
-      { name: "NC Deburring", href: "../Products/NCDeburring/index.html" },
-      { name: "MCC Deburring Mill", href: "../Products/MCCDeburring/index.html" }
+      { name: "NC Deburring", href: "../CuttingData/product.html?product=nc-deburring" },
+      { name: "MCC Deburring Mill", href: "../CuttingData/product.html?product=mcc-deburring" }
     ]
   },
 
@@ -117,8 +119,8 @@ const PRODUCT_FAMILIES = [
     image: "../img/turning.png",
     href: "../Machining/Turning/index.html",
     products: [
-      { name: "NineSwiss Modular Head Turning Tool", href: "../Products/NineSwissTurning/index.html" },
-      { name: "NineSwiss Modular Head Boring Tool", href: "../Products/NineSwissBoring/index.html" }
+      { name: "NineSwiss Modular Head Turning Tool", href: "../CuttingData/product.html?product=nine-swiss-turning" },
+      { name: "NineSwiss Modular Head Boring Tool", href: "../CuttingData/product.html?product=nine-swiss-boring" }
     ]
   },
 
@@ -127,7 +129,7 @@ const PRODUCT_FAMILIES = [
     image: "../img/Ergo.png",
     href: "../Machining/ER_Taper-Shank_Cutter/index.html",
     products: [
-      { name: "Ergo ER Taper-Shank Cutter", href: "../Products/ErgoER/index.html" }
+      { name: "Ergo ER Taper-Shank Cutter", href: "../CuttingData/product.html?product=ergo-er" }
     ]
   }
 ];

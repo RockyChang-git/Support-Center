@@ -1,0 +1,10 @@
+/* 沿用已確認的 Spotting 外觀，讓其他加工分類維持相同欄位、卡片與手機操作。 */
+@import url('../Spotting/styles.css');
+.setup-details{margin:18px 0;color:var(--finder-muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.setup-details>div{margin-bottom:12px}.setup-details dt{font-weight:700;color:var(--finder-ink)}.setup-details dd{margin:3px 0 0}
+.finder-card[open]{display:flex;flex-direction:column}.finder-card .card-body-content{display:flex;flex-direction:column;flex:1}.finder-card .card-action{margin-top:auto}
+.card-kicker{font-size:14px}.filter-errors{color:#a33c12;background:#fff5ef;border-left:3px solid var(--finder-orange);padding:12px 16px;margin:18px 0 0;font-size:16px}
+.status-surface{padding:28px;border:1px solid #d7e6f0;border-top:3px solid var(--finder-blue);border-radius:14px;background:white;box-shadow:0 10px 30px #0c223707}
+.status-surface p,.status-surface li{font-size:16px;line-height:1.6}.status-surface .btn{min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+.finder-page .status-surface .btn-primary{color:#fff;background:#f05a1a;border-color:#f05a1a}.finder-page .status-surface .btn-primary:hover{background:#d84b0f;border-color:#d84b0f}
+@media(max-width:575.98px){.status-surface{padding:20px}.finder-card:not([open]) .card-body-content{display:none}}

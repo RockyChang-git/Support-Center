@@ -1,6 +1,6 @@
 # MCC Thread Mill 正式選型頁
 
-正式入口：`CuttingData/MCCThreadMill/index.html`，由 Cutting Data 的 MCC Thread Mill 卡片進入。
+正式入口：`CuttingData/MCCThreadMill/index.html`，由 Cutting Data 的 MCC Thread Mill 卡片進入。`Machining/Threading` 提供應用、牙系與尺寸初篩，並以 `mode/side/standard/threadId/insertId` 帶入原表中的精確牙規／刀片配對；未知或不相容的參數不會換成有效預設配對。
 
 提供內／外牙的雙向查詢：依牙規找刀片、依刀片反查牙規，以及站內型錄頁碼與選型摘要複製。原本的測試樣板僅保留版面供比較，資料與查詢核心統一使用本資料夾。
 

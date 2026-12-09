@@ -9,6 +9,7 @@
    SPOTTING
 ========================================================= */
 
+// 加工分類只提供選型入口；已有工具的產品使用 Cutting Data 的唯一正式頁。
 const SPOTTING_PRODUCTS = [
 
   {
@@ -46,7 +47,7 @@ const CENTERING_PRODUCTS = [
     name: "i-Center Center Drill",
     image: "../../img/centering.png",
     description: "Center drilling and positioning tool.",
-    href: "../../Machining/Centering/index.html"
+    href: "../../CuttingData/ICenter/index.html"
   }
 
 ];
@@ -63,14 +64,14 @@ const DRILLING_PRODUCTS = [
     name: "Super Drill",
     image: "../../img/drilling.png",
     description: "Replaceable insert drilling system.",
-    href: "../../Products/SuperDrill/index.html"
+    href: "../../CuttingData/SuperDrill/index.html"
   },
 
   {
     name: "Super Power Drill",
     image: "../../img/drilling.png",
     description: "High rigidity drilling application.",
-    href: "../../Products/SuperPowerDrill/index.html"
+    href: "../../CuttingData/SuperPowerDrill/index.html"
   }
 
 ];
@@ -128,7 +129,7 @@ const NC_HELIX_DRILL_PRODUCTS = [
     name: "NC Helix Drill",
     image: "../../img/helix.png",
     description: "Helical interpolation drilling system.",
-    href: "../../Products/NCHelixDrill/index.html"
+    href: "../../CuttingData/NCHelixDrill/index.html"
   }
 
 ];
@@ -145,7 +146,7 @@ const THREADING_PRODUCTS = [
     name: "MCC Thread Mill",
     image: "../../img/threading.png",
     description: "Thread milling cutter system.",
-    href: "../../Products/MCCThreadMill/index.html"
+    href: "../../CuttingData/MCCThreadMill/index.html"
   }
 
 ];
@@ -162,28 +163,28 @@ const ENGRAVING_PRODUCTS = [
     name: "X060",
     image: "../../img/engraving.png",
     description: "Micro engraving tool.",
-    href: "../../Products/X060/index.html"
+    href: "../../CuttingData/X060/index.html"
   },
 
   {
     name: "V060 / V045",
     image: "../../img/engraving.png",
     description: "V type engraving cutter.",
-    href: "../../Products/V060/index.html"
+    href: "../../CuttingData/V060/index.html"
   },
 
   {
     name: "W060",
     image: "../../img/engraving.png",
     description: "W type engraving cutter.",
-    href: "../../Products/W060/index.html"
+    href: "../../CuttingData/W060/index.html"
   },
 
   {
     name: "N9MT-W",
     image: "../../img/engraving.png",
     description: "Multi-purpose engraving tool.",
-    href: "../../Products/N9MTW/index.html"
+    href: "../../CuttingData/N9MTW/index.html"
   },
 
   {
@@ -214,14 +215,14 @@ const CHAMFERING_CORNER_PRODUCTS = [
     name: "ACE Spot Drill",
     image: "../../img/spotting.png",
     description: "Chamfering and countersinking.",
-    href: "../../Products/AceSpotDrill/indexV2.0.html"
+    href: "../../CuttingData/AceSpotDrill/index.html?operation=chamfering"
   },
 
   {
     name: "NC Spot Drill",
     image: "../../img/spotting.png",
     description: "Spotting and chamfering tool.",
-    href: "../../Products/NCSpotDrill/index.html"
+    href: "../../CuttingData/NCSpotDrill/index.html?operation=chamfering"
   },
 
   {

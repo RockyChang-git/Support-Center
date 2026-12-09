@@ -21,16 +21,15 @@
 .section-heading h2 { margin: 0; font-size: clamp(1.65rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -.025em; }
 .section-note { color: var(--home-muted); font-weight: 700; text-align: right; }
 
-/* 用意：可用工具整張卡片皆可點擊，降低使用者尋找按鈕的時間。 */
-.program-card { min-height: 360px; height: 100%; padding: 34px; display: flex; flex-direction: column; align-items: flex-start; color: var(--home-ink); background: rgba(255, 255, 255, .94); border: 1px solid var(--home-line); border-radius: 12px; box-shadow: 0 12px 28px rgba(39, 79, 105, .09); text-decoration: none; transition: .22s ease; }
-.program-card:hover, .program-card:focus-visible { color: var(--home-ink); border-color: rgba(244, 91, 31, .65); box-shadow: 0 20px 42px rgba(39, 79, 105, .17); transform: translateY(-5px); }
+/* 用意：所有可用工具共用橘色頂線，整張卡片皆可點擊。 */
+.program-card { min-height: 360px; height: 100%; padding: 34px; display: flex; flex-direction: column; align-items: flex-start; color: var(--home-ink); background: rgba(255, 255, 255, .94); border: 1px solid var(--home-line); border-top: 3px solid #f05a1a; border-radius: 12px; box-shadow: 0 12px 28px rgba(39, 79, 105, .09); text-decoration: none; transition: .22s ease; }
+.program-card:hover, .program-card:focus-visible { color: var(--home-ink); border-color: rgba(244, 91, 31, .65); border-top-color: #f05a1a; box-shadow: 0 20px 42px rgba(39, 79, 105, .17); transform: translateY(-5px); }
 .program-card:focus-visible { outline: 3px solid rgba(244, 91, 31, .3); outline-offset: 3px; }
 .method-icon { width: 76px; height: 76px; margin-bottom: 24px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(145deg, #ff7138, var(--home-orange)); border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); font-size: 1.85rem; }
 .method-label { margin-bottom: 8px; color: var(--home-orange-dark); font-size: .82rem; font-weight: 800; letter-spacing: .04em; }
 .program-title { margin-bottom: 10px; font-size: clamp(1.7rem, 3vw, 2.25rem); line-height: 1.12; }
 /* 用意：新版入口與原版並列，以品牌色版本標記區分，兩者仍各有獨立網址。 */
 .program-version { padding: 6px 9px; color: #b83d0c; background: #fff0e7; border-radius: 6px; font-size: 14px; font-weight: 800; white-space: nowrap; }
-.program-card-v2 { border-top: 3px solid #f05a1a; }
 .program-card-v2 .method-icon { background: #0067ad; }
 .program-description { margin-bottom: 26px; color: #4a4d52; font-size: 1.08rem; line-height: 1.55; }
 .program-link { margin-top: auto; padding: 12px 17px; display: inline-flex; align-items: center; gap: 12px; border: 2px solid var(--home-ink); border-radius: 7px; font-weight: 800; transition: .2s ease; }

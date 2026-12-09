@@ -1,5 +1,36 @@
+/* Machining帶入只接受原表ID；牙規的內外牙、牙系與刀片須為同一筆已列配對。 */
+function readMccInitialQuery(search, data) {
+  const params = new URLSearchParams(search);
+  const keys = ["mode", "side", "standard", "threadId", "insertId"];
+  const result = { present: keys.some(key => params.has(key)), values: {}, invalid: [] };
+  for (const [key, allowed] of [["mode", ["thread", "insert"]], ["side", ["internal", "external"]], ["standard", data.standards.map(item => item.id)]]) if (params.has(key)) {
+    result.values[key] = allowed.includes(params.get(key)) ? params.get(key) : "";
+    if (!allowed.includes(params.get(key))) result.invalid.push(key);
+  }
+  const row = params.has("threadId") ? data.rows.find(item => item.id === params.get("threadId")) : null;
+  if (params.has("threadId")) {
+    const compatible = row && (!params.has("side") || row.side === result.values.side) && (!params.has("standard") || row.standard === result.values.standard);
+    result.values.threadId = compatible ? row.id : "";
+    if (!compatible) result.invalid.push("threadId");
+    if (compatible && !params.has("side")) result.values.side = row.side;
+    if (compatible && !params.has("standard")) result.values.standard = row.standard;
+  }
+  if (params.has("insertId")) {
+    const insert = data.inserts.find(item => item.id === params.get("insertId"));
+    const compatible = insert && (!row || (result.values.threadId && row.insertIds.includes(insert.id)));
+    result.values.insertId = compatible ? insert.id : "";
+    if (!compatible) result.invalid.push("insertId");
+  }
+  if (params.has("standard") && result.values.standard && !data.rows.some(item => item.standard === result.values.standard && item.side === (result.values.side || "internal"))) {
+    result.values.standard = "";
+    result.invalid.push("standard");
+  }
+  return result;
+}
+if (typeof module === "object" && module.exports) module.exports = { readMccInitialQuery };
+
 /* UI 僅呈現型錄確切配對；純查詢集中在 core.js，未核對的切削數據不預填。 */
-(() => {
+if (typeof document !== "undefined") (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const selector = createMccSelector(MCC_QUICK_PICK);
@@ -10,11 +41,12 @@
   const state = { mode: "thread", side: "internal", standard: "M", threadId: "", insertId: "R06005-05010", chosenInsert: "", threadQuery: "", insertQuery: "", reverseQuery: "", limit: 12 };
   let visibleThreads = [];
   let copyText = "";
+  let initialQueryIssues = [];
 
   function setOptions(field, entries, selected, emptyLabel) {
     field.innerHTML = entries.length ? entries.map(([value, label]) => `<option value="${escapeHTML(value)}">${escapeHTML(label)}</option>`).join("") : `<option value="">${escapeHTML(emptyLabel)}</option>`;
     field.disabled = !entries.length;
-    field.value = entries.some(([value]) => value === selected) ? selected : entries[0]?.[0] || "";
+    field.value = entries.some(([value]) => value === selected) ? selected : initialQueryIssues.length ? "" : entries[0]?.[0] || "";
     return field.value;
   }
 
@@ -42,9 +74,9 @@
     if (!reverse) {
       state.threadId = setOptions($("threadSelect"), visibleThreads.map(row => [row.id, row.size]), state.threadId, "No size listed for this search");
       const inserts = selector.getInserts({ threadId: state.threadId || "__none__" });
-      if (!inserts.some(insert => insert.id === state.chosenInsert)) state.chosenInsert = inserts.length === 1 ? inserts[0].id : "";
+      if (!initialQueryIssues.length && !inserts.some(insert => insert.id === state.chosenInsert)) state.chosenInsert = inserts.length === 1 ? inserts[0].id : "";
     } else {
-      if (!visibleThreads.some(row => row.id === state.threadId)) state.threadId = visibleThreads.length === 1 ? visibleThreads[0].id : "";
+      if (!initialQueryIssues.length && !visibleThreads.some(row => row.id === state.threadId)) state.threadId = visibleThreads.length === 1 ? visibleThreads[0].id : "";
     }
   }
 
@@ -81,7 +113,16 @@
     copyText = [`MCC Thread Mill | Quick Pick selection`, `${side} thread: ${row.size}`, `Insert: ${insert.id} | ØD: ${numberText(insert.diameter)} mm`, `${standard.angle}° ${standard.kind} thread`, `Source: ${MCC_QUICK_PICK.source.title}, ${MCC_QUICK_PICK.source.revision}, p. ${row.page}`, `Holder fit, reach, machining depth and cutting conditions still need confirmation.`, pageURL.href].join("\n");
   }
 
-  function renderResults() {
+  function renderResults({ restoring = false } = {}) {
+    if (!restoring) initialQueryIssues = [];
+    if (initialQueryIssues.length) {
+      $("resultCount").textContent = "0 restored matches";
+      $("resultContext").textContent = `The supplied ${[...new Set(initialQueryIssues)].join(", ")} could not be matched to one listed pairing. Choose a listed condition or reset the selection.`;
+      $("resultList").innerHTML = "";
+      $("emptyState").hidden = false; $("moreButton").hidden = true; $("selectionDetail").hidden = true;
+      copyText = "";
+      return;
+    }
     const reverse = state.mode === "insert";
     const row = selector.getRow(state.threadId);
     const inserts = reverse ? [] : selector.getInserts({ threadId: state.threadId || "__none__" });
@@ -102,7 +143,7 @@
     renderDetail();
   }
 
-  function render() { updateFilters(); renderResults(); }
+  function render({ restoring = false } = {}) { if (!restoring) initialQueryIssues = []; updateFilters(); renderResults({ restoring }); }
   function reset() {
     Object.assign(state, { mode: "thread", side: "internal", standard: "M", threadId: MCC_QUICK_PICK.rows.find(row => row.side === "internal" && row.standard === "M" && normalizeSearch(row.size) === "m6x1")?.id || "", insertId: "R06005-05010", chosenInsert: "", threadQuery: "", insertQuery: "", reverseQuery: "", limit: 12 });
     ["threadSearch", "insertSearch", "reverseThreadSearch"].forEach(id => { $(id).value = ""; });
@@ -151,6 +192,13 @@
   $("sourceRevision").textContent = `${MCC_QUICK_PICK.source.revision.slice(0, 4)}.${MCC_QUICK_PICK.source.revision.slice(4)}`;
   $("sourceCount").textContent = `${MCC_QUICK_PICK.rows.length} thread entries · ${MCC_QUICK_PICK.inserts.length} insert models`;
   reset();
+  const initialQuery = readMccInitialQuery(location.search, MCC_QUICK_PICK);
+  if (initialQuery.present) {
+    Object.assign(state, initialQuery.values);
+    if (Object.hasOwn(initialQuery.values, "insertId")) state.chosenInsert = initialQuery.values.insertId;
+    initialQueryIssues = initialQuery.invalid;
+    render({ restoring: true });
+  }
 
   // 全站共用頁首頁尾；本頁只補齊手機選單狀態，不建立另一份 Header。
   async function loadLayout(part) {
