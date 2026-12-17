@@ -16,10 +16,10 @@
   const onlyAvailable = byId("onlyAvailable");
   const moreResults = byId("moreResults");
   const suggestions = byId("searchSuggestions");
-  const languageLinks = document.querySelectorAll("[data-language]");
+  const languageLinks = document.querySelectorAll(".locale-nav [data-language]");
   const narrow = window.matchMedia("(max-width: 767.98px)");
   const pageSize = 7;
-  let language = /^en(?:-|$)/i.test(initialParams.get("lang") ?? "") ? "en" : "zh-TW";
+  let language = /^(en|ja)(?:-|$)/i.test(initialParams.get("lang") ?? window.NINE9_I18N?.language ?? "") ? "en" : "zh-TW";
   let group = "all";
   let selectedId = null;
   let showingAll = false;
@@ -105,7 +105,7 @@
   }
 
   function syncShareableUrl() {
-    if (window.location.protocol !== "file:") history.replaceState(history.state, "", urlForLanguage(language));
+    if (window.location.protocol !== "file:") history.replaceState(history.state, "", urlForLanguage(window.NINE9_I18N?.language ?? language));
     syncLanguageLinks();
   }
 
@@ -363,16 +363,25 @@
   for (const example of document.querySelectorAll("[data-example]")) {
     example.addEventListener("click", () => setSearch(example.textContent.trim()));
   }
+  // 材料頁保留原有中英文資料，日文介面沿用英文內容。切換時保留篩選與選取狀態。
+  function changeLanguage(next) {
+    if (next === language) return;
+    language = next;
+    syncShareableUrl();
+    translatePage();
+    renderGroups();
+    renderResults({ refreshDetail: true });
+  }
+  document.addEventListener("nine9:languagechange", event => {
+    changeLanguage(event.detail === "zh-TW" ? "zh-TW" : "en");
+  });
   for (const link of languageLinks) {
     link.addEventListener("click", event => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (link.dataset.language === language) return;
-      language = link.dataset.language;
-      syncShareableUrl();
-      translatePage();
-      renderGroups();
-      renderResults({ refreshDetail: true });
+      const target = document.querySelector(`#siteLanguageMenu [data-language="${link.dataset.language}"]`);
+      if (target && window.NINE9_I18N?.language !== link.dataset.language) target.click();
+      else changeLanguage(link.dataset.language);
     });
   }
   groupButtons.addEventListener("click", event => {

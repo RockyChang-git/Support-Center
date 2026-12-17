@@ -60,7 +60,7 @@ async function open(target, input={}) {
   const languageButtons=['en','zh-TW','ja'].map(language=>Object.assign(new Field(),{dataset:{language}}));
   const header={}, menu=new Field();
   menu.hidden=true; menu.querySelectorAll=()=>languageButtons;
-  fields['header-placeholder'].querySelector=()=>({querySelector:key=>key==='#siteLanguageMenu'?menu:(header[key] ||= new Field())});
+  fields['header-placeholder'].querySelector=()=>Object.assign(new Field(),{querySelector:key=>key==='#siteLanguageMenu'?menu:(header[key] ||= new Field())});
   const document=Object.assign(new Field(),{
     readyState:'complete',body:Object.assign(new Field(),{dataset:{product:attr(html,'data-product')}}),
     getElementById:id=>fields[id],
@@ -112,7 +112,8 @@ async function open(target, input={}) {
     vm.runInContext(read('CuttingData/precision-detail.js'),c);
     return fields.material.nextElementSibling;
   }
-  return {fields,location,document,urls,api:c.NINE9_I18N,languageButtons,materialControls};
+  const triggerCode=header['#siteLanguageButton'].children.find(el=>el.className==='language-code');
+  return {fields,location,document,urls,api:c.NINE9_I18N,languageButtons,triggerCode,materialControls};
 }
 
 async function spot(folder, diameter, angle, material) {
@@ -156,6 +157,9 @@ function checkLanguage(page, engraving=false) {
   for (const button of [...page.languageButtons.slice(1),page.languageButtons[0]]) {
     button.fire('click');
     const lang=button.dataset.language;
+    assert.equal(page.triggerCode.textContent,{'zh-TW':'ZH',en:'EN',ja:'JA'}[lang]);
+    assert.equal(button.dataset.code,page.triggerCode.textContent);
+    assert.equal(button.getAttribute('aria-pressed'),'true');
     const query=new URLSearchParams(page.location.search);
     assert.equal(query.get('lang'),lang);
     query.delete('lang');
