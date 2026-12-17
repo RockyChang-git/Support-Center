@@ -1,0 +1,122 @@
+/* 首頁協作開場的所有圖形均為裝飾，不會覆蓋任何點擊區。 */
+.assembly {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+}
+.assembly > * { position: absolute; }
+.agent {
+  left: 0;
+  top: 0;
+  display: block;
+  color: var(--agent-color);
+  filter: drop-shadow(0 2px 4px #12335626);
+}
+.agent svg {
+  width: 25px;
+  height: 25px;
+  fill: currentColor;
+}
+.agent b {
+  position: absolute;
+  top: 19px;
+  left: 16px;
+  padding: .22rem .58rem;
+  background: var(--agent-color);
+  color: white;
+  font: 700 14px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  border-radius: 2px 8px 8px;
+}
+.agent-1 { --agent-color: #d9490c; }
+.agent-2 { --agent-color: #0067ad; }
+.agent-3 { --agent-color: #00786f; }
+
+.guide {
+  height: 1px;
+  background: #f05a1acc;
+  transform-origin: left;
+}
+.guide::before, .guide::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #ed581b;
+  background: white;
+}
+.guide::after { right: 0; }
+
+.scan {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #1491cf, #fff, #1491cf, transparent);
+  box-shadow: 0 -4px 17px #26b8ff91;
+}
+.scan::before {
+  position: absolute;
+  content: "";
+  inset: -46px 0 0;
+  background: linear-gradient(transparent, #00adff29);
+  mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+}
+.registration {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid #00857b;
+  outline: 1px solid #ffffffc4;
+  box-shadow: 0 0 15px #18b1ac42, inset 0 0 12px #18b1ac36;
+  height: 56px;
+  width: 56px;
+  border-radius: 50%;
+}
+.registration::before, .registration::after {
+  content: "";
+  position: absolute;
+  left: -22%;
+  top: 50%;
+  height: 1px;
+  width: 144%;
+  background: #00857b;
+  box-shadow: 0 1px white;
+}
+.registration::after { rotate: 90deg; }
+
+.replay {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3.25rem);
+  top: 1rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border: 1px solid #21385221;
+  background: #ffffffd1;
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+  border-radius: 2rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: .375rem .85rem;
+  font-weight: 650;
+  font-size: .875rem;
+}
+.replay svg { width: 1.2rem; height: 1.2rem; color: #bd4517; }
+.replay:hover { background: white; border-color: var(--orange); }
+
+@media (max-width: 700px) {
+  .replay { top: .75rem; padding-inline: .55rem; }
+  .replay span { position: absolute; clip-path: inset(50%); white-space: nowrap; }
+  .agent b { font-size: 12px; }
+  .agent-1 b { top: -1.35rem; border-radius: 8px 8px 8px 2px; }
+  .agent svg { width: 20px; height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assembly, .replay, .registration { display: none; }
+}

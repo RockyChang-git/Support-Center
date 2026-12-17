@@ -1,0 +1,379 @@
+/* 輪播版面固定，調整個別刀具的焦點只需改下方 data-shot。 */
+.stage-image-link {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.64;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-drag: none;
+}
+
+.stage-photo-frame {
+  display: block;
+  position: absolute;
+  inset: 0 -14% -4%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stage-photo-frame img {
+  position: absolute;
+  top: var(--y, 48%);
+  left: var(--x, 50%);
+  width: var(--size, 80%);
+  height: auto;
+  max-width: none;
+  translate: var(--origin, -50% -50%);
+}
+
+.stage-caption {
+  position: relative;
+  display: grid;
+  grid-template-areas: "details options link";
+  align-items: center;
+  gap: .25rem clamp(.75rem, 1.35vw, 1.25rem);
+  padding-top: 1.5rem;
+}
+
+#stage-details { grid-area: details; }
+#stage-name {
+  display: block;
+  font-size: clamp(1.1rem, 1.7vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+#stage-note {
+  display: block;
+  margin-top: .25rem;
+  color: var(--muted);
+  font-size: .9375rem;
+}
+.stage-cta {
+  grid-area: link;
+  justify-self: end;
+  font-size: .9375rem;
+  white-space: nowrap;
+}
+
+.stage-rotation:not([hidden]) {
+  display: flex;
+  grid-area: options;
+  align-items: center;
+  gap: .2rem;
+}
+
+.stage-rotation button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+}
+
+.stage-rotation .rotation-toggle {
+  border-color: #0c22372e;
+}
+
+/* 按下播放時會替換 SVG，讓滑鼠一直落在按鈕上，避免再次觸發懸停暫停。 */
+.stage-rotation svg {
+  pointer-events: none;
+}
+
+.stage-rotation button:hover {
+  border-color: var(--ink);
+  background: #fff9;
+}
+
+.rotation-prev svg {
+  transform: scaleX(-1);
+}
+
+#stage-position {
+  flex: 0 0 3.5rem;
+  color: var(--muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 有原生陰影的淺底照片只淡化四周，中央保留原始金屬紋理。 */
+[data-shot="helix"], [data-shot="nc-spot"], [data-shot="x060"],
+[data-shot="drill"] {
+  mix-blend-mode: multiply;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 10% 90%, transparent),
+    linear-gradient(180deg, transparent, #000 16% 81%, transparent 96%),
+    linear-gradient(145deg, transparent 15%, #000 39% 61%, transparent 88%);
+  mask-composite: intersect;
+}
+
+[data-shot="x060"] {
+  --size: 153%;
+  --origin: -41.2% -52.8%;
+  filter: contrast(1.13) brightness(1.04) saturate(1.15);
+}
+
+[data-shot="drill"] {
+  --size: 94%;
+  --y: 55%;
+  filter: contrast(1.13) brightness(1.035);
+}
+
+[data-shot="drill"] img {
+  rotate: 6deg;
+  /* 柔化右下方棚燈亮點，不影響刀片與切削刃。 */
+  mask-image: radial-gradient(ellipse 23% 22% at 87% 53%, transparent 55%, #000 94%);
+}
+
+/* 透明底圖各自投影，陰影跟著刀身輪廓。 */
+:is([data-shot="power"], [data-shot="ninebore"], [data-shot="ergo"]) {
+  overflow: visible;
+}
+
+[data-shot="power"] {
+  --size: 86%;
+  --y: 46%;
+}
+
+[data-shot="power"] img {
+  rotate: -17deg;
+  filter: drop-shadow(0 5px 4px #19253229) drop-shadow(-6px 24px 16px #19253247);
+}
+
+[data-shot="ninebore"] {
+  --size: 75%;
+}
+
+[data-shot="ninebore"] img {
+  filter: drop-shadow(0 3px 3px #1d32441f) drop-shadow(0 18px 14px #1d32443d);
+}
+
+/* 加工特寫向右、向上延伸。左側漸隱處避開刀刃，底部留出系列名稱及操控區。 */
+:is([data-shot="ace"], [data-shot="center"], [data-shot="micro"], [data-shot="thread"], [data-shot="chamfer"], [data-shot="deburring"]) {
+  inset: 0 -48% -6% -22%;
+  mask-image:
+    linear-gradient(90deg, transparent 6%, #0002 14%, #000c 31%, #000 40% 76%, transparent 88%),
+    linear-gradient(180deg, #000 67%, #000d 73%, transparent 93%);
+  mask-composite: intersect;
+}
+
+[data-shot="thread"] {
+  --size: 118%;
+  --x: 53%;
+  --y: 34%;
+  --origin: -68% -55%;
+}
+
+[data-shot="chamfer"] {
+  --size: 113%;
+  --x: 47%;
+  --y: 49%;
+  --origin: -62% -68%;
+}
+
+[data-shot="deburring"] {
+  --size: 92%;
+  --x: 45%;
+  --y: 54%;
+  --origin: -46% -61%;
+}
+
+
+[data-shot="nc-spot"] {
+  --size: 119%;
+  --origin: -48% -50%;
+  filter: contrast(1.09) brightness(1.04);
+}
+[data-shot="helix"] {
+  --size: 133%;
+  --origin: -42% -46%;
+  filter: contrast(1.11) brightness(1.035);
+}
+[data-shot="ergo"] {
+  --size: 69%;
+  filter: drop-shadow(0 15px 12px #19253236);
+}
+[data-shot="micro"] {
+  --size: 103%;
+  --x: 42%;
+  --origin: -36% -61%;
+}
+[data-shot="ace"] {
+  --size: 121%;
+  --origin: -66% -57%;
+}
+[data-shot="center"] {
+  --size: 106%;
+  --origin: -42% -51%;
+}
+
+/* NineSwiss 組圖右側為 DL 刀桿，遮罩避開相鄰系列與圖底的型號標註。 */
+[data-shot="swiss"] {
+  --size: 181%;
+  --origin: -82.5% -42%;
+  --y: 46%;
+  mix-blend-mode: multiply;
+  filter: brightness(1.17);
+  mask-image: linear-gradient(90deg, transparent 21%, black 25% 75%, transparent 79%),
+              linear-gradient(180deg, transparent, black 10% 83%, transparent 89%);
+  mask-composite: intersect;
+}
+
+/* 按鈕文字長短不一，讓上一張與下一張不必隨著產品左右移動。 */
+@media (min-width: 1200px) {
+  .stage-caption {
+    grid-template-columns: minmax(0, 1fr) auto var(--link-space, 6.5rem);
+  }
+
+  .stage-caption:lang(en) {
+    --link-space: 11.5rem;
+  }
+
+  .stage-caption:lang(ja) {
+    --link-space: 12rem;
+  }
+}
+
+.stage-track:not([hidden]) {
+  position: absolute;
+  inset: -1.375rem 0 auto;
+  display: flex;
+}
+
+.stage-track button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 .2rem;
+  border: 0;
+  background: transparent;
+}
+
+.stage-track button::before {
+  content: "";
+  width: 100%;
+  height: 3px;
+  background: #182f471f;
+  border-radius: 2px;
+}
+
+.stage-track button:hover::before {
+  background: var(--blue);
+}
+
+.stage-track button[aria-pressed="true"]::before {
+  background: var(--orange);
+}
+
+/* 橘色填滿時間與自動換圖共用同一個時鐘。暫停時仍明確標示選中項。 */
+.playing .stage-track button[aria-pressed="true"]::before {
+  background: linear-gradient(90deg, var(--orange) 50%, #ef561644 50%) right / 200% 100%;
+  animation: elapsed var(--interval) linear forwards;
+}
+.playing.held .stage-track button[aria-pressed="true"]::before,
+.playing.held .stage-photo-frame:not([aria-hidden]) img {
+  animation-play-state: paused;
+}
+@keyframes elapsed { to { background-position: left; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .playing .stage-photo-frame:not([aria-hidden]) img {
+    animation: push-in var(--interval) ease-out forwards;
+  }
+  @keyframes push-in { from { scale: 1; } to { scale: 1.035; } }
+}
+
+@media (max-width: 1000px) {
+  .stage-track button { padding: 0 2px; }
+  .stage-rotation { gap: 0; }
+  #stage-position { flex-basis: 3rem; }
+}
+
+@media (min-width: 701px) and (max-width: 1199px) {
+  .product-stage {
+    align-self: start;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero {
+    background: linear-gradient(160deg, #fcf6eb, #fbfaf7 42%, #e3ebf0);
+  }
+
+  /* 手機照片在按鈕下方，漸層改為上下淡出，左右保留完整加工區。 */
+  :is([data-shot="ace"], [data-shot="center"], [data-shot="micro"], [data-shot="thread"], [data-shot="chamfer"], [data-shot="deburring"]) {
+    inset: -5% -8% -5%;
+    --x: 57%;
+    mask-image: linear-gradient(180deg, transparent, #000 26% 72%, transparent 96%);
+  }
+
+  [data-shot="ace"] { --size: 143%; --origin: -65% -55%; }
+  [data-shot="micro"] { --size: 147%; --x: 51%; }
+  [data-shot="center"] { --size: 132%; --x: 51%; }
+  [data-shot="thread"] {
+    --size: 126%;
+    --origin: -64% -47%;
+  }
+
+  [data-shot="chamfer"] {
+    --size: 134%;
+    --origin: -62% -63%;
+  }
+
+  [data-shot="deburring"] {
+    --size: 118%;
+    --x: 51%;
+  }
+
+  .stage-caption {
+    padding-top: 1.25rem;
+    grid-template-areas: "details link" "options options";
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: .2rem;
+  }
+
+  .stage-rotation {
+    justify-self: center;
+  }
+
+  .stage-cta {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 510px), (min-width: 701px) and (max-width: 1199px) {
+  .stage-caption {
+    grid-template-areas: "details details" "options link";
+    grid-template-columns: max-content minmax(0, 1fr);
+    row-gap: .2rem;
+    padding-top: 1.25rem;
+  }
+
+  .stage-rotation {
+    justify-self: start;
+  }
+
+  .stage-cta {
+    justify-self: end;
+    white-space: normal;
+    text-align: end;
+    text-wrap: balance;
+    gap: .4rem;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 381px) {
+  /* 極窄螢幕用分段進度條標示位置，讀屏仍可取得張數。 */
+  #stage-position {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

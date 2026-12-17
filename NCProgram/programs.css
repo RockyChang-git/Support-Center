@@ -1,0 +1,258 @@
+/* NC 入口獨立設定顏色與圖文比例，網格由共用頁首載入。 */
+.nc-portal {
+  --ink: #0c2237;
+  --body: #43586b;
+  --blue: #0067ad;
+  --orange: #f05a1a;
+  --inset: clamp(32px, 3.45vw, 50px);
+  width: min(1220px, 90%);
+  color: var(--ink);
+  font: 16px/1.6 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+.nc-portal:lang(ja) { font-family: "Yu Gothic", Meiryo, system-ui, sans-serif; }
+.nc-portal a { color: inherit; text-decoration: none; }
+.nc-portal :is(a,button):focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.nc-portal strong { font-weight: inherit; }
+.nc-portal svg:not(.thread-scene) { width: 22px; height: 22px; flex: none; }
+.nc-portal .arrow { max-width: 18px; }
+.intro { padding: clamp(32px, 3.4vw, 52px) 0 30px; gap: 16px; }
+.intro h1 {
+  font-size: clamp(40px, 4vw, 58px);
+  font-weight: 900;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+  margin: 0 0 10px;
+}
+.intro p { font-size: clamp(17px, 1.32vw, 19px); color: var(--body); text-wrap: pretty; }
+.nc-portal :where(.data-link,.classic,.simulator,.launch,.assistance a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 46px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.nc-portal :is(.data-link,.assistance a,.launch) { color: var(--blue); }
+.data-link { margin-bottom: -7px; }
+.surface {
+  display: block;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px #203b5710, 0 10px 32px #203a5810, 0 2px 4px #203a5807;
+}
+.nc-portal .series {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 12px;
+  font: 750 14px/1.4 system-ui, sans-serif;
+  letter-spacing: .095em;
+  color: var(--blue);
+  text-transform: uppercase;
+}
+.series::before { content: ""; width: 22px; height: 3px; background: var(--orange); }
+.surface h2 {
+  margin: 0;
+  font-size: clamp(26px, 2.28vw, 34px);
+  line-height: 1.25;
+  font-weight: 850;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.summary {
+  color: var(--body);
+  margin: 14px 0 0;
+  line-height: 1.7;
+  text-wrap: pretty;
+  word-break: normal;
+}
+
+/* 照片的刀尖在右側，中間螺孔的動態線條與底圖共用相同 SVG 視窗。 */
+.thread { background: linear-gradient(115deg, #fff 10%, #faf9f6 48%, #f1ede9); }
+.thread-copy { position: relative; padding: var(--inset); width: 49%; }
+.thread h2 { font-size: clamp(36px, 3.3vw, 46px); }
+.thread .summary { max-width: 25em; font-size: 1.09rem; }
+.thread-links { gap: 6px 26px; margin-top: 30px; }
+.nc-portal .simulator {
+  background: var(--orange);
+  padding: 0 21px 0 16px;
+  min-height: 52px;
+  border-radius: 10px;
+  color: #111e2b;
+  gap: 7px;
+}
+.simulator svg { max-width: 20px; }
+.nc-portal .simulator:hover { background: #ff783b; }
+.workpiece {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 62%;
+}
+.thread-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent 6%, #0001 13%, #0004 19%, #000 29%);
+}
+.motion {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  background: #09131cad;
+  color: white;
+  backdrop-filter: blur(8px);
+}
+.motion:hover { color: #ffb08d; background: #0c2237; }
+.nc-portal .motion:focus-visible { outline-color: var(--orange); }
+/* 用意：牙形路徑已正規化為 1。起訖都用明確的長度，避免瀏覽器把無單位的 calc 結果當成跳格動畫。 */
+.sweep {
+  --offset: -.43px;
+  stroke-dasharray: .078 .922;
+  animation: thread-trace 6s linear infinite paused;
+}
+.spark { --offset: -.507px; stroke-dasharray: .001 .999; }
+.is-playing .sweep { animation-play-state: running; }
+@keyframes thread-trace {
+  from { stroke-dashoffset: var(--offset); }
+  to { stroke-dashoffset: calc(var(--offset) - 1px); }
+}
+
+
+/* 兩把刀的原圖留白不同，分開設定取景，縮放只在圖片容器內進行。 */
+.more-methods { margin-top: 0; }
+.method {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 268px;
+  height: 100%;
+  padding: 34px 0 24px calc(var(--inset) * .78);
+  background: linear-gradient(110deg,white 38%,#edf3f9);
+}
+.method-copy { width: 100%; margin-bottom: 16px; }
+.method h2 { font-size: clamp(24px, 2vw, 30px); }
+.method .summary { width: 50%; max-width: 16em; }
+.method .program-version {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #ffecdf;
+  color: #ae3b09;
+  font: 750 14px/1.1 system-ui, sans-serif;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+.product {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg,transparent,#000 15%);
+  mix-blend-mode: multiply;
+}
+.product img {
+  position: absolute;
+  width: 146%;
+  height: auto;
+  left: 51%;
+  top: 50%;
+  transform: translate(-42%, -45%);
+  filter: brightness(1.09) contrast(1.27) saturate(1.3);
+  mask-image: radial-gradient(ellipse 43% 54% at 42% 45%, black 66%, transparent 100%);
+}
+.engraving .product img {
+  width: 156%;
+  transform: translate(-42%, -53%);
+  filter: brightness(1.065) contrast(1.22) saturate(1.2);
+  mask-image: radial-gradient(ellipse 42% 28% at 42% 53%, black 70%, transparent 100%);
+}
+.method .launch { margin-top: auto; }
+.assistance { padding: 28px 0 36px; color: var(--body); }
+@media (hover:hover) {
+  .nc-portal :is(.data-link,.classic,.assistance a):hover { color: #ae3908; }
+  .method:hover { box-shadow: 0 0 0 1px #0067ad70, 0 12px 28px #12345615; }
+  .method:hover .launch { color: #ae3908; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .method, .launch, .nc-portal a, .nc-portal .motion { transition: background-color .2s, box-shadow .2s, color .2s; }
+  .method .arrow, .classic .arrow { transition: transform .2s; }
+  .method:hover .arrow, .classic:hover .arrow { transform: translateX(4px); }
+}
+@media (max-width: 1199.98px) {
+  .nc-portal { width: 93%; --inset: 32px; }
+  .thread-links { column-gap: 16px; }
+  .thread-copy { width: 51%; }
+  .workpiece { width: 60%; }
+  .method { padding-left: 26px; padding-top: 28px; }
+  .method .summary { width: 53%; }
+  .product { width: 47%; }
+}
+@media (max-width: 991.98px) {
+  .nc-portal { width: min(92%, 820px); --inset: 28px; }
+  .intro { padding: 32px 0 22px; }
+  .intro p { font-size: 1rem; }
+  .thread-copy { width: 57%; }
+  .thread h2:lang(ja) { font-size: min(4.15vw, 36px); }
+  .thread-links { column-gap: 14px; margin-top: 20px; }
+  .nc-portal .simulator { padding-inline: 12px 16px; }
+  .workpiece { width: 55%; }
+  .thread-scene { mask-image: linear-gradient(90deg, transparent 6%, #0002 16%, black 33%); }
+  .motion { bottom: 12px; right: 12px; }
+  .thread .summary { font-size: 1rem; }
+  .method { min-height: 228px; padding: var(--inset) 0 18px var(--inset); }
+  .method h2 { font-size: 28px; }
+  .method .summary { max-width: 22em; }
+  .method-copy { margin-bottom: 10px; }
+  .more-methods { --bs-gutter-y: 18px; }
+}
+@media (max-width: 767.98px) {
+  .nc-portal { width: min(100% - 32px, 580px); --inset: 22px; }
+  .intro { padding-block: 26px 16px; }
+  .intro h1 { font-size: 34px; margin-bottom: 8px; }
+  .intro p { font-size: 1rem; }
+  .nc-portal .data-link { margin: 2px 0 -8px; font-size: .95rem; }
+  .surface { border-radius: 16px; }
+  .thread { background: white; }
+  .workpiece { position: relative; width: 100%; height: clamp(150px, 43vw, 230px); }
+  .thread-scene { mask-image: none; }
+  .thread-copy { width: auto; padding: var(--inset); }
+  .thread h2, .thread h2:lang(ja), .method h2 { font-size: 26px; }
+  .nc-portal .series { font-size: 13px; margin-bottom: 8px; }
+  .summary { margin-top: 9px; }
+  .thread-links { margin-top: 16px; }
+  .nc-portal .simulator { min-height: 48px; }
+  .method { padding: var(--inset) var(--inset) 14px; min-height: 0; }
+  .method-copy { margin-bottom: 6px; }
+  .method .summary { width: 56%; min-height: 5.1em; }
+  .product { width: 45%; }
+  .product img { top: 55%; }
+  .assistance { padding: 24px 0 32px; font-size: .95rem; }
+}
+@media (max-width: 420px) {
+  .nc-portal .thread-links { column-gap: 12px; }
+  .nc-portal :is(.classic,.simulator) { font-size: 15px; }
+  .nc-portal .simulator { gap: 3px; padding-inline: 8px 12px; }
+}
+@media (max-width: 379.98px) {
+  .nc-portal { width: calc(100% - 24px); --inset: 17px; }
+  .thread h2, .thread h2:lang(ja), .method h2 { font-size: 23px; }
+  .method .summary { width: 60%; }
+  .product { width: 42%; }
+}
+@media (max-width: 354px) {
+  .thread-links a { width: 100%; }
+  .engraving h2:lang(en) { font-size: 21px; }
+}
