@@ -6,10 +6,13 @@
 
 - `Thread_Milling/`：Thread Milling 專屬頁面、資料、運算程式、樣式與測試。
 - `Thread_Milling_V2/`：預設英文的同步雙視圖模擬器，與原版並列；共用原版資料與 NC 產生器。
-- `NC_Helix/`：NC Helix Drill 專屬頁面、資料、運算程式、樣式與測試。
-- `index.html`：NC Program 入口，提供 Thread Milling、Thread Milling V2.0 與 NC Helix。
-- `header/`：所有 NC Program 頁面共用的頁首元件與樣式。
-- `footer/`：所有 NC Program 頁面共用的頁尾元件與樣式。
+- `NC_Helix/` 提供 NC Helix Drill V1.0 與共用的刀具資料、計算及程式產生器。
+- [NC_Helix_V2/](NC_Helix_V2/README.md) 提供 NC Helix Drill V2.0 Beta 的三語工作區、3D 刀路與 NC 回放。
+- `Engraving_Beta/` 提供雕刻 CAD/CAM 測試版。
+- `index.html` 依螺紋銑削、螺旋鑽孔、雕刻分組。報表從五個靜態 `a.program-card` 連結取得網址和 `strong` 中的工具名稱。
+- `programs.css` 管理入口排版與螺紋示意動畫。圖片來自網站根目錄的 `assets/home-products/`。
+- `scripts/programs.js` 使用網站共用的 `/header/language.js`，切換繁中、英文、日文及站內連結的語系。各工具仍使用自己的操作介面。
+- 網站根目錄的 `header/`、`footer/` 提供共用頁首與頁尾。
 - `scripts/layout.js`：共用頁首頁尾載入器。
 - `scripts/dev-server.js`：本機開發伺服器；目前首頁會轉往 Thread Milling。
 

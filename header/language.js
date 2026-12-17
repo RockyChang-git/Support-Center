@@ -38,6 +38,13 @@
     'zh-TW':['切換語言','語言','技術支援中心','產品','切削資料','NC 程式','聯絡我們','全球官網','開啟選單','關閉選單'],
     ja:['言語を切り替える','言語','テクニカルサポート','製品','切削データ','NCプログラム','お問い合わせ','グローバルサイト','メニューを開く','メニューを閉じる']
   };
+  const panelLabels = {
+    en: ['Choose language','Navigation','Close'],
+    'zh-TW': ['選擇語言','網站導覽','關閉'],
+    ja: ['言語を選択','サイトメニュー','閉じる']
+  };
+  // 兩處代號共用同一個來源，網址和工具仍使用完整的 zh-TW。
+  const shortCode = value => value.split('-')[0].toUpperCase();
   function mount(header) {
     const area = header.querySelector('#siteLanguage');
     const button = header.querySelector('#siteLanguageButton');
@@ -45,8 +52,48 @@
     const options = [...menu.querySelectorAll('[data-language]')];
     const hamburger = header.querySelector('#mobileMenuBtn');
     const nav = header.querySelector('#topNav');
+    const mobile = window.matchMedia('(max-width: 991.98px)');
+    const shade = document.createElement('div');
+    shade.className = 'menu-shade';
+    shade.setAttribute('aria-hidden','true');
+    shade.hidden = true;
+    header.prepend(shade);
+    const codeLabel = document.createElement('span');
+    codeLabel.className = 'language-code';
+    codeLabel.setAttribute('aria-hidden','true');
+    button.append(codeLabel);
+    options.forEach(option => { option.dataset.code = shortCode(option.dataset.language); });
+
+    // 保留原本的語言標題與連結，手機版加上可還原焦點的關閉鍵。
+    function heading(panel,title,trigger) {
+      const row = document.createElement('div');
+      row.className = 'menu-heading';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'menu-close';
+      close.addEventListener('click',() => {
+        closePanels();
+        trigger.focus({preventScroll:true});
+      });
+      row.append(title,close);
+      panel.prepend(row);
+      return close;
+    }
+    const title = header.querySelector('#siteLanguageLabel');
+    const navTitle = document.createElement('span');
+    navTitle.className = 'menu-name';
+    const closeLang = heading(menu,title,button);
+    const closeNav = heading(nav,navTitle,hamburger);
+    nav.querySelectorAll('a').forEach(link => {
+      if (link.origin === location.origin && link.pathname === location.pathname) {
+        link.setAttribute('aria-current','page');
+      }
+      link.addEventListener('click',closePanels);
+    });
+    // 各頁已綁定漢堡按鈕，以導覽列的實際狀態同步遮罩，避免重複開關。
     function mobileLabel() {
       const active = nav.classList.contains('active');
+      shade.hidden = !mobile.matches || (menu.hidden && !active);
       hamburger.setAttribute('aria-expanded',String(active));
       hamburger.setAttribute('aria-label',labels[language][active ? 9 : 8]);
     }
@@ -55,7 +102,13 @@
       header.lang = api.htmlLanguage;
       button.title = words[0];
       button.setAttribute('aria-label',words[0]);
-      header.querySelector('#siteLanguageLabel').textContent = words[1];
+      const [chooseLabel,navLabel,closeLabel] = panelLabels[language];
+      codeLabel.textContent = shortCode(language);
+      title.textContent = mobile.matches ? chooseLabel : words[1];
+      navTitle.textContent = navLabel;
+      nav.setAttribute('aria-label',navLabel);
+      closeLang.setAttribute('aria-label',closeLabel);
+      closeNav.setAttribute('aria-label',closeLabel);
       header.querySelector('.logo-sub').textContent = words[2];
       nav.querySelectorAll('a').forEach((link,index) => {
         link.textContent = words[index+3];
@@ -65,9 +118,14 @@
       mobileLabel();
     }
     function show(open) {
-      if (open && nav.classList.contains('active')) hamburger.click();
+      if (open) nav.classList.remove('active');
       menu.hidden = !open;
       button.setAttribute('aria-expanded',String(open));
+      mobileLabel();
+    }
+    function closePanels() {
+      nav.classList.remove('active');
+      show(false);
     }
     function choose(code) {
       if (!codes.includes(code)) return;
@@ -96,11 +154,6 @@
     button.addEventListener('click',() => show(menu.hidden));
     options.forEach(option => option.addEventListener('click',() => choose(option.dataset.language)));
     area.addEventListener('keydown',event => {
-      if (event.key === 'Escape' && !menu.hidden) {
-        event.preventDefault();
-        show(false);
-        button.focus();
-      }
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         show(true);
@@ -109,9 +162,25 @@
         options[index < 0 ? (step > 0 ? 0 : options.length-1) : (index + step + options.length) % options.length].focus();
       }
     });
-    const dismiss = event => { if (!menu.hidden && !area.contains(event.target)) show(false); };
+    const dismiss = event => {
+      if (!menu.hidden && !area.contains(event.target)) show(false);
+      if (nav.classList.contains('active') && !nav.contains(event.target) && !hamburger.contains(event.target)) {
+        closePanels();
+      }
+    };
     document.addEventListener('click',dismiss);
     document.addEventListener('focusin',dismiss);
+    document.addEventListener('keydown',event => {
+      if (event.key !== 'Escape' || (menu.hidden && !nav.classList.contains('active'))) return;
+      event.preventDefault();
+      const trigger = menu.hidden ? hamburger : button;
+      closePanels();
+      trigger.focus({preventScroll:true});
+    });
+    mobile.addEventListener('change',() => {
+      closePanels();
+      paint();
+    });
     new MutationObserver(mobileLabel).observe(nav,{attributes:true,attributeFilter:['class']});
     if (bilingual) {
       const alternate = document.querySelector('a#languageSwitch,a#languageToggle');
@@ -124,6 +193,7 @@
       remember(language);
       paint();
     });
+    header.classList.add('menus-ready');
     paint();
     area.hidden = false;
   }
