@@ -10,6 +10,7 @@
   if(isChinese){document.title='NineBore｜搪孔選型與切削設定';document.querySelector('meta[name="description"]').content='輸入完工孔徑、搪孔深度、材料與夾持介面，配對NineBore刀桿、刀柄及切削設定。';}
   const ids = ['diameter','toleranceUpper','toleranceLower','depth','material','holderId','shankDiameter','insertId','condition','vc','feed','prebore','machineMaxRpm'];
   const controls = Object.fromEntries(ids.map(id => [id,$(id)]));
+  let syncMaterials;
   const pdf = './sources/13_NineBore%20Boring%20Tool_p148-166.pdf';
   const esc = core.escapeHTML;
   const fmt = (value,digits=3) => Number.isFinite(value) ? Number(value.toFixed(digits)).toLocaleString('en-US',{maximumFractionDigits:digits}) : '—';
@@ -17,7 +18,7 @@
   const toleranceFmt=value=>Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:12}):'—';
   const seriesNames = {'99101':'Adjustable straight shank','99121':'Fine-adjustment straight shank','99146':'Quick-change boring bar','99151':'Deep-hole boring bar'};
   const drawingPreviews=new Map();
-  let model, drawingManifest, findings, selected, selectedId='', calculation, diameterTolerance, origin='median', example=true, copyText='', rejectedInsert=null, manualCuttingValues=false;
+  let model, drawingManifest, findings, selected, selectedId='', calculation, diameterTolerance, origin='median', example=true, copyText='', rejectedInsert=null;
   const straightShank = () => controls.holderId.value==='straight_shank';
   const input = () => {
     const values=Object.fromEntries(ids.map(id => [id,controls[id].value]));
@@ -50,11 +51,15 @@
     if(model.shankOrdering)$('shankHint').textContent+=` ${translate('Standard supplied shank')}: Ø${fmt(model.shankOrdering.standard_shank_diameter_mm)} mm. ${model.shankOrdering.explicit_request_shank_diameters_mm.map(size=>`Ø${fmt(size)}`).join(' / ')} mm: ${translate('Specify a different shank when ordering.')}`;
     const material=model.materials.find(item=>item.id===controls.material.value);
     $('materialBadge').textContent=material?.iso||'—';$('materialBadge').dataset.iso=material?.iso||'';
+    syncMaterials?.();
   }
   function renderFind({resetValues=false,restoreBar='',restoreInsert=''}={}) {
     clampUI();findings=core.find(model,input());
     const candidates=findings.criteria.diameter!==null ? findings.candidates : [];
-    selectedId=candidates.some(item=>item.id===(restoreBar||selectedId)) ? restoreBar||selectedId : candidates[0]?.id||'';
+    // 初篩可只選刀桿。缺孔徑時保留通過其餘條件的指定料號供後續補填及切語系；
+    // 此時 candidates 仍為空，不能顯示孔徑符合、推算轉速或帶入其他刀桿。
+    const requestedBar=restoreBar||selectedId;
+    selectedId=findings.candidates.some(item=>item.id===requestedBar) ? requestedBar : candidates[0]?.id||'';
     selected=candidates.find(item=>item.id===selectedId)||null;
     const missingDepth=findings.criteria.depth===null;
     $('resultCount').textContent=findings.criteria.diameter===null ? '' : `${candidates.length} bars fit the diameter${missingDepth?' · add depth':''}`;
@@ -90,7 +95,7 @@
     const nextInsert=rejectedInsert?'':insertItems.some(item=>item.id===oldInsert) ? oldInsert : recommended.length===1?recommended[0].id:'';
     options(controls.insertId,insertItems,nextInsert,'Choose an insert / grade');controls.insertId.disabled=!selected;
     // 手動值（含刻意清空）不因材料篩選被覆寫；自動值才隨新條件重算。
-    if(resetValues&&!manualCuttingValues){origin='median';controls.vc.value='';controls.feed.value='';}
+    if(resetValues&&origin!=='manual'){origin='median';controls.vc.value='';controls.feed.value='';}
     if(origin==='median')fillMedian();
     renderSetup();
   }
@@ -165,10 +170,28 @@
     const messages={'invalid-number':'Enter a signed decimal deviation.','inverted':'Upper deviation must be greater than or equal to lower deviation.','nonpositive-limit':'Both hole limits must be greater than zero.','invalid-diameter':'Enter the nominal hole diameter to calculate limits.'};
     hint.textContent=state.status==='valid'?`${translate('Hole limits:')} ${toleranceFmt(state.min)}–${toleranceFmt(state.max)} mm`:state.status==='invalid'?translate(messages[errors[0]?.code]||'Enter a signed decimal deviation.'):state.status==='partial'?translate('Enter both deviations to show hole limits.'):state.status==='missing-diameter'?translate('Enter the nominal hole diameter to calculate limits.'):translate('Tolerance optional · upper / lower');
   }
+  // p162 適材、實體幾何及切削列須同時對上。多組只列候選，不能把試切參考標成建議。
+  function renderInsertAdvice(c) {
+    const host=$('insertAdvice'), material=controls.material.value;
+    host.hidden=!selected||!material||!!rejectedInsert;
+    if(host.hidden){host.innerHTML='';return;}
+    const verified=core.applicableInserts(model,selected,material).filter(i=>i.materialSuitable===true && i.exactGeometry && i.recommended);
+    const shown=c.insert ? verified.filter(i=>i.id===c.insert.id) : verified;
+    const unique=shown.length===1;
+    const label=!shown.length?'Pending manufacturer confirmation':unique?'Recommended grade':'Matching inserts';
+    host.classList.toggle('is-pending',!shown.length);
+    host.innerHTML=`<span>${label}</span>${shown.map(i=>`<strong>${esc(i.parts)} · ${esc(i.grade)}</strong>`).join('')}
+      <small><span>${esc(translate(material))}</span> · <span>${esc(translate(controls.condition.value))}</span>
+      ${!shown.length?'':unique && shown[0].conditionEquivalent?' · <span>'+esc(translate('User-confirmed shared cutting parameters'))+'</span>':' · p. 162'}</small>`;
+  }
   function renderSetup() {
     renderTolerance();
+    // 未提供 Vc、f 時不自動帶入中間值。手動模式也可能是使用者清空兩欄，
+    // 輸入來源與提醒須以欄位實際是否有值判斷。
+    const hasManualInput=origin==='manual'&&[controls.vc,controls.feed].some(field=>field.value.trim()!=='');
     calculation=calculate(origin==='median');const c=calculation,b=selected?.bar,toleranceComplete=['empty','valid'].includes(diameterTolerance.status);
-    $('setupTitle').textContent=b?.id||'Select a boring bar';$('selectedType').textContent=b?`${b.series} · ${seriesNames[b.series]} · ${b.type}`:'Your assembly and cutting values will appear here.';
+    renderInsertAdvice(c);
+    $('setupTitle').textContent=selectedId||'Select a boring bar';$('selectedType').textContent=b?`${b.series} · ${seriesNames[b.series]} · ${b.type}`:'Your assembly and cutting values will appear here.';
     $('setupStatus').textContent=!selected?'':c.errors.length||diameterTolerance.status==='invalid'?'Check inputs':c.referenceMode&&origin==='median'?'Trial reference values':Number.isFinite(c.rpm)?'Cutting values calculated':'Select cutting values';
     $('setupStatus').dataset.state=c.referenceMode?'reference':c.canCopy&&toleranceComplete?'ready':'review';
     $('resultRpm').textContent=$('mobileRpm').textContent=fmt(c.rpm,0);$('resultFeed').textContent=$('mobileFeed').textContent=fmt(c.feedRate,1);
@@ -177,7 +200,7 @@
     renderChecks();
     $('referenceNote').hidden=!c.referenceMode&&!c.conditionEquivalent;
     // 已確認的共用條件與舊試切參考分開說明；型錄來源仍顯示實際採用的斷續切削列。
-    $('referenceNote').textContent=c.conditionEquivalent?`${translate('User-confirmed shared cutting parameters')} · ${c.conditionConfirmation.date}\n${translate('Regular and interrupted cutting use the same parameters for this material and NC30.')}${origin==='manual'?'\n'+translate('The displayed cutting values are your manual inputs.'):''}`:c.referenceMode?`${c.insert.parts} / NC30${isChinese?'：':': '}${translate('Suitable for the selected material.')}\n${translate('The regular-cutting table specifies')} ${c.cuttingRow.grade_candidates.join(' / ')}${isChinese?'；':'; '}${translate('this insert does not have that listed grade.')}\n${translate(origin==='manual'?'The displayed cutting values are your manual inputs.':'Shown values use the same-material NC30 interrupted-cutting row as a trial reference. Regular-cutting values are listed for manufacturer confirmation.')}`:'';
+    $('referenceNote').textContent=c.conditionEquivalent?`${translate('User-confirmed shared cutting parameters')} · ${c.conditionConfirmation.date}\n${translate('Regular and interrupted cutting use the same parameters for this material and NC30.')}${hasManualInput?'\n'+translate('The displayed cutting values are your manual inputs.'):''}`:c.referenceMode?`${c.insert.parts} / NC30${isChinese?'：':': '}${translate('Suitable for the selected material.')}\n${translate('The regular-cutting table specifies')} ${c.cuttingRow.grade_candidates.join(' / ')}${isChinese?'；':'; '}${translate('this insert does not have that listed grade.')}\n${translate(hasManualInput?'The displayed cutting values are your manual inputs.':origin!=='median'?'Enter cutting values':'Shown values use the same-material NC30 interrupted-cutting row as a trial reference. Regular-cutting values are listed for manufacturer confirmation.')}`:'';
     $('referenceQuestions').hidden=!selected||selected.cuttingStatus==='unavailable'||!!c.recommendation&&!c.referenceMode;
     $('insertMaterialNotice').hidden=!rejectedInsert;
     $('insertMaterialNotice').textContent=rejectedInsert?`${translate('This grade is not listed for the selected material:')} ${rejectedInsert.grade}${isChinese?'。 ':'. '}${translate('Choose an applicable grade from the insert list.')}`:'';
@@ -187,17 +210,24 @@
     if(selected?.cuttingStatus==='unavailable')$('insertHint').textContent='NC30 is not offered for size 0602. Automatic cutting values are unavailable for this material and cutting condition.';
     if(model.insertProfiles[c.insert?.parts])$('insertHint').textContent+=' · Non-ISO insert for fine surface finishing on aluminium, copper and non-metallic materials such as plastics.';
     $('medianButton').textContent=c.referenceMode?'Restore reference values':'Use median values';
-    $('valueOrigin').textContent=origin==='median'&&c.recommendation?(c.conditionEquivalent?'User-confirmed parameters · median':c.referenceMode?'Trial reference · catalog middle values':'Site median · adjustable'):origin==='manual'?'Your cutting values':'Enter cutting values';
+    $('valueOrigin').textContent=origin==='median'&&c.recommendation?(c.conditionEquivalent?'User-confirmed parameters · median':c.referenceMode?'Trial reference · catalog middle values':'Site median · adjustable'):hasManualInput?'Your cutting values':'Enter cutting values';
     const cut=c.usedCuttingRow||c.cuttingRow;
     $('cuttingSource').textContent=cut?`${cut.workpiece_material} · ${cut.cutting_condition_or_surface_finish}. Listed Vc: ${cut.cutting_speed.catalog_sequence.join(' / ')} m/min; f: ${cut.feed_per_revolution.catalog_sequence.join(' / ')} mm/rev. Catalog p. 162.`:'No confirmed cutting row for this material and condition. Manual values remain separate from catalog recommendations.';
     if(selected?.cuttingStatus==='unavailable')$('cuttingSource').textContent='NC30 is not offered for size 0602. Automatic cutting values are unavailable for this material and cutting condition.';
+    window.Nine9HoleDiagrams?.render($('holeSection'), {tool:b, diameter:c.diameter, depth:c.depth, ae:c.ae, prebore:c.prebore});
     $('aeResult').textContent=c.ae!==null?`Radial Ae ${(fmt(c.ae))} mm${c.aeLimit!==null?` · table value ${fmt(c.aeLimit)} mm for this Re`:''}.`:'Ae = (finished D − pre-bored D) / 2.';
     const messages=selected?[...new Set([...c.errors,...c.warnings.filter(text=>!text.includes('user-entered cutting values')&&!text.includes('manually entered cutting'))])]:[];
     $('setupIssues').hidden=!messages.length;
     // 材料參考與一般夾持的長篇依據可展開閱讀；真正輸入錯誤與超量警告仍直接顯示。
     const detailedNotes=!c.errors.length&&(c.referenceMode||straightShank())&&!c.warnings.some(text=>text.includes('exceeds the listed')||text.includes('HRC < 50')||text.includes('physical geometry'));
     $('setupIssues').innerHTML=messages.length?detailedNotes?`<details><summary>Pairing evidence & pending checks (${messages.length})</summary><ul class="mt-2">${messages.map(text=>`<li>${esc(text)}</li>`).join('')}</ul></details>`:`<ul>${messages.slice(0,3).map(text=>`<li>${esc(text)}</li>`).join('')}</ul>${messages.length>3?`<details class="mt-2"><summary>More setup notes (${messages.length-3})</summary><ul class="mt-2">${messages.slice(3).map(text=>`<li>${esc(text)}</li>`).join('')}</ul></details>`:''}`:'';
-    for(const id of ['vc','feed']){const invalid=origin==='manual'&&(!Number.isFinite(Number(controls[id].value))||Number(controls[id].value)<=0);controls[id].classList.toggle('is-invalid',invalid&&!!selected);controls[id].setAttribute('aria-invalid',String(invalid&&!!selected));}
+    for(const id of ['vc','feed']){
+      const field=controls[id], value=field.value.trim();
+      const invalid=!!selected&&origin==='manual'&&(!!field.validity?.badInput||
+        (value!==''&&(!Number.isFinite(Number(value))||Number(value)<=0)));
+      field.classList.toggle('is-invalid',invalid);
+      field.setAttribute('aria-invalid',String(invalid));
+    }
     $('copyButton').disabled=!c.canCopy||!toleranceComplete;$('copyFeedback').textContent='';copyText=c.canCopy&&toleranceComplete?buildCopy():'';
     $('barSource').hidden=!b;if(b)$('barSource').href=`${pdf}#page=${b.sourcePage-147}`;
     renderCatalogDrawings();
@@ -231,20 +261,21 @@
   function saveURL() {
     const params=new URLSearchParams();for(const id of ids)if(controls[id].value&&(id!=='shankDiameter'||straightShank()))params.set(id,controls[id].value);
     if(isChinese)params.set('lang','zh-TW');
+    else if(globalThis.NINE9_I18N?.language==='ja')params.set('lang','ja');
     if(selectedId)params.set('bar',selectedId);params.set('values',origin);history.replaceState(null,'',location.pathname+'?'+params+location.hash);
     const alternate=new URL(location.href);if(isChinese)alternate.searchParams.delete('lang');else alternate.searchParams.set('lang','zh-TW');
     $('languageSwitch').href=alternate.href;$('languageSwitch').textContent=isChinese?'English':'繁體中文';$('languageSwitch').setAttribute('hreflang',isChinese?'en':'zh-Hant');$('languageSwitch').setAttribute('lang',isChinese?'en':'zh-Hant');
   }
   function loadExample() {
-    rejectedInsert=null;manualCuttingValues=false;
+    rejectedInsert=null;
     controls.diameter.value='8';controls.depth.value='12';controls.material.value='Non-ferrous metal';controls.holderId.value='00-99146-BT40H';
     for(const id of ['toleranceUpper','toleranceLower','shankDiameter','prebore','machineMaxRpm','insertId'])controls[id].value='';conditions('Regular cutting');selectedId='';example=true;origin='median';renderFind({resetValues:true});
   }
   for(const id of ['diameter','depth','material','holderId','shankDiameter'])controls[id].addEventListener(['diameter','depth'].includes(id)?'input':'change',()=>{if(!model)return;example=false;if(id==='material'){conditions();controls.insertId.value='';rejectedInsert=null;}renderFind({resetValues:true});});
   $('candidateList').addEventListener('change',event=>{if(event.target.name!=='barChoice')return;selectedId=event.target.value;example=false;controls.insertId.value='';rejectedInsert=null;renderFind({resetValues:true});});
-  controls.insertId.addEventListener('change',()=>{rejectedInsert=null;example=false;if(!manualCuttingValues){origin='median';fillMedian();}renderSetup();});
+  controls.insertId.addEventListener('change',()=>{rejectedInsert=null;example=false;if(origin!=='manual'){origin='median';fillMedian();}renderSetup();});
   controls.condition.addEventListener('change',()=>{example=false;controls.insertId.value='';rejectedInsert=null;renderFind({resetValues:true});});
-  for(const id of ['vc','feed','prebore','machineMaxRpm'])controls[id].addEventListener('input',()=>{if(!model)return;example=false;if(id==='vc'||id==='feed'){origin='manual';manualCuttingValues=true;}renderSetup();});
+  for(const id of ['vc','feed','prebore','machineMaxRpm'])controls[id].addEventListener('input',()=>{if(!model)return;example=false;if(id==='vc'||id==='feed'){origin='manual';}renderSetup();});
   for(const id of ['toleranceUpper','toleranceLower']){
     controls[id].addEventListener('input',()=>{if(!model)return;example=false;$('exampleNote').hidden=true;renderSetup();});
     controls[id].addEventListener('blur',()=>{if(!model)return;const value=NINEBORE_DIAMETER_TOLERANCE.evaluate({diameter:controls.diameter.value,upper:controls.toleranceUpper.value,lower:controls.toleranceLower.value});const field=id==='toleranceUpper'?'upper':'lower';if(Number.isFinite(value[field]))controls[id].value=value[field+'Text'];renderSetup();});
@@ -255,10 +286,19 @@
     control.addEventListener('keydown',event=>{if(!['ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();adjust(event.key==='ArrowUp'?1:-1);});
     control.addEventListener('wheel',event=>{if(document.activeElement!==control||!event.deltaY||event.ctrlKey)return;event.preventDefault();adjust(event.deltaY<0?1:-1);},{passive:false});
   }
-  $('medianButton').addEventListener('click',()=>{origin='median';manualCuttingValues=false;example=false;fillMedian();renderSetup();});$('exampleButton').addEventListener('click',loadExample);
-  $('resetButton').addEventListener('click',()=>{for(const id of ids)controls[id].value='';selectedId='';origin='manual';manualCuttingValues=false;example=false;rejectedInsert=null;conditions('Regular cutting');renderFind();});
+  $('medianButton').addEventListener('click',()=>{origin='median';example=false;fillMedian();renderSetup();});$('exampleButton').addEventListener('click',loadExample);
+  $('resetButton').addEventListener('click',()=>{for(const id of ids)controls[id].value='';selectedId='';origin='pending';example=false;rejectedInsert=null;conditions('Regular cutting');renderFind();});
   $('finderForm').addEventListener('submit',event=>event.preventDefault());
-  $('copyButton').addEventListener('click',async()=>{if(!copyText)return;const text=copyText;try{await navigator.clipboard.writeText(text);if(copyText===text)$('copyFeedback').textContent=translate('Boring setup copied.');}catch{$('copyFeedback').textContent=translate('Copy is unavailable. Select the displayed values to copy.');}});
+  $('copyButton').addEventListener('click',async()=>{
+    if(!copyText)return;
+    const text=copyText;
+    try {
+      await navigator.clipboard.writeText(globalThis.NINE9_I18N?.holeSetupText?.(text) ?? text);
+      if(copyText===text)$('copyFeedback').textContent=translate('Boring setup copied.');
+    } catch {
+      $('copyFeedback').textContent=translate('Copy is unavailable. Select the displayed values to copy.');
+    }
+  });
   async function layout(part) {
     const response=await fetch(`../../${part}/${part}.html`);if(!response.ok)return;$(part+'-placeholder').innerHTML=await response.text();
     localize();
@@ -270,16 +310,23 @@
       const data=await Promise.all(paths.map(async path=>{const response=await fetch(path);if(!response.ok)throw Error(path);return response.json();}));
       model=core.normalize(...data.slice(0,4));drawingManifest=data[4];
       options(controls.material,model.materials,'','Choose material');
+      // 從正式型錄產生材料快選，與原生選單共用 change 事件，保留選刀與刀片驗證。
+      syncMaterials=window.Nine9Cutting?.materials(controls.material,
+        model.materials.map(({id,iso,label})=>({value:id,iso,label})));
+      if(syncMaterials)$('shankGroup').before(controls.material.nextElementSibling);
       options(controls.holderId,[...model.holders.map(holder=>({id:holder.id,label:`${holder.machineInterface==='SB32'?'Ø32 Weldon':holder.machineInterface} · ${holder.partsNo}`})),{id:'straight_shank',label:'Straight shank · Ød'}],'','Choose holder / shank');
       // 只提供來源明列的直柄尺寸；99121圖面選項與已確認柄徑仍分開標示。
       const generalBars=model.bars.filter(bar=>['99101','99121'].includes(bar.series));
       const shankSizes=[...new Set(generalBars.flatMap(bar=>Number.isFinite(bar.shankD)?[bar.shankD]:bar.shankOptions||[]))].sort((a,b)=>b-a);
       options(controls.shankDiameter,shankSizes.map(size=>({id:String(size),label:`Ø${fmt(size)} mm${generalBars.some(bar=>bar.shankD===size||(bar.shankOptionsConfirmed&&bar.shankOptions.includes(size)))?'':' · confirm part number'}`})),'','Choose shank diameter');
       const params=new URLSearchParams(location.search);
-      if(!ids.some(id=>params.has(id))&&!params.has('bar'))loadExample();else {
+      if(!ids.some(id=>params.has(id))&&!params.has('bar')&&!params.has('values'))loadExample();else {
         for(const id of ids)if(params.has(id))controls[id].value=params.get(id);
         conditions(params.get('condition')||'Regular cutting');
-        origin=params.get('values')==='median'?'median':'manual';manualCuttingValues=origin==='manual'&&(params.get('values')==='manual'||params.has('vc')||params.has('feed'));example=false;renderFind({restoreBar:params.get('bar')||'',restoreInsert:params.get('insertId')||''});
+        // 初篩僅交接工件與刀具時保留待填狀態，換語系或重開網址也不誤標為手動輸入。
+        const mode=params.get('values');
+        origin=mode==='median'?'median':mode==='manual'||params.has('vc')||params.has('feed')?'manual':'pending';
+        example=false;renderFind({restoreBar:params.get('bar')||'',restoreInsert:params.get('insertId')||''});
       }
       $('loading').hidden=true;$('workbench').hidden=false;
     } catch(error) {$('loading').hidden=true;$('loadError').hidden=false;$('loadError').textContent=translate('NineBore catalog data could not be loaded. Reload the page to try again.');console.error(error);}

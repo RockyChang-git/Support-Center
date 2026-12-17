@@ -3,16 +3,16 @@
   'use strict';
   const categories={
     centering:{title:'Centering',image:'centering.png',intro:'Choose the center-hole form and pilot diameter. Compare listed inserts before setting the cut.',adapter:'verified',product:'icenter',legacy:'/CuttingData/ICenter/index.html'},
-    boring:{title:'Boring',image:'boring.png',intro:'Start with the finished hole and depth. Compare boring-bar families, then check the complete assembly.',adapter:'verified',product:'nine-bore',products:['nine-swiss-boring'],legacy:'/CuttingData/NineBore/index.html'},
+    boring:{title:'Boring',image:'boring.png',intro:'Enter the finished hole diameter and depth to compare NineBore bars.',adapter:'verified',product:'nine-bore',legacy:'/CuttingData/NineBore/index.html'},
     helix:{title:'Helical Drilling',image:'helix.png',intro:'Define the hole and coolant. Select a cutter before setting the helical cutting conditions.',adapter:'verified',product:'nc-helix-drill'},
     threading:{title:'Threading',image:'threading.png',intro:'Choose the thread application and size. Compare listed MCC inserts before opening Cutting Data.',adapter:'verified',product:'mcc-thread-mill'},
-    chamfering:{title:'Chamfering & Corner Radii',image:'chamfering.png',intro:'Choose the operation, then compare the listed tools for your edge.',adapter:'chamfer',products:['chamfer-mill','corner-rounding-rc','corner-rounding-r']},
-    milling:{title:'Milling',image:'milling.png',intro:'Choose a milling product family, then review its available cutting data.',adapter:'directory',products:['power-mill']},
-    deburring:{title:'Deburring',image:'deburring.png',intro:'Choose a deburring product family before reviewing the cutting-data requirements.',adapter:'directory',products:['nc-deburring','mcc-deburring']},
-    turning:{title:'Turning',image:'turning.png',intro:'Choose external turning or internal boring, then review the NineSwiss product family.',adapter:'directory',products:['nine-swiss-turning','nine-swiss-boring']},
-    er:{title:'ER Taper-Shank Cutter',image:'Ergo.png',intro:'Choose the ER taper-shank system before reviewing product-specific cutting data.',adapter:'directory',products:['ergo-er']}
+    chamfering:{title:'Chamfering & Corner Radii',image:'chamfering.png',intro:'Choose chamfering or corner rounding to compare tools for your edge.',adapter:'chamfer',products:['chamfer-mill','corner-rounding-rc','corner-rounding-r']},
+    milling:{title:'Milling',image:'milling.png',intro:'Find a Power Mill cutter for your application.',adapter:'directory',products:['power-mill']},
+    deburring:{title:'Deburring',image:'deburring.png',intro:'Compare NC and MCC inserts for the edge you need to deburr.',adapter:'directory',products:['nc-deburring','mcc-deburring']},
+    turning:{title:'Turning',image:'turning.png',intro:'Choose a lathe operation and compare NineSwiss DM12 heads or DL internal turning bars.',adapter:'catalog',source:'nineswiss',products:['nine-swiss-turning','nine-swiss-boring']},
+    er:{title:'ER Taper-Shank Cutter',image:'Ergo.png',intro:'Match an Ergo cutter to your ER interface, nut thread and application.',adapter:'catalog',source:'ergo',products:['ergo-er']}
   };
-  const applications={turning:[{value:'turning',label:'External turning',ids:['nine-swiss-turning']},{value:'boring',label:'Internal boring',ids:['nine-swiss-boring']}]};
+  const applications={turning:[{value:'turning',label:'External turning',ids:['nine-swiss-turning']},{value:'parting',label:'Parting',ids:['nine-swiss-turning']},{value:'boring',label:'Internal turning · DL',ids:['nine-swiss-boring']}]};
   function createDirectory(key,products){
     const config=categories[key];
     if(!config)throw Error('Unknown machining category');

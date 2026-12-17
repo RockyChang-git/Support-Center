@@ -3,6 +3,7 @@
  */
 const ICENTER_DIAGRAMS = (() => {
   "use strict";
+  const art = typeof module !== "undefined" && module.exports ? require("../precision-section.js") : globalThis.Nine9Section;
   const escape = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
   const finite = value => {
     if (!["number", "string"].includes(typeof value) || String(value).trim() === "") return null;
@@ -33,7 +34,8 @@ const ICENTER_DIAGRAMS = (() => {
     if (!info) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 104" role="img" aria-label="Choose a center-hole form"><rect x="8" y="8" width="104" height="88" rx="10" fill="#eef7fd"/><text x="60" y="63" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" fill="#0067ad">?</text></svg>';
     const profile = iconPaths[id];
     const fill = `${profile}H111V94H9V22Z`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 104" role="img" aria-label="${escape(`${info.label}: ${info.note}`)}" class="icenter-form-icon"><title>${escape(info.label)}</title><desc>${escape(info.note)} Concept only; not to scale.</desc><path d="${fill}" fill="#e0edf6" stroke="#adcadf"/><path d="${profile}" fill="none" stroke="#0067ad" stroke-width="3.3" stroke-linejoin="round"/><path d="M60 13V94" fill="none" stroke="#9fbdd2" stroke-dasharray="4 3"/>${id === "AB" ? '<path d="M13 22L34 35M86 35L107 22" stroke="#f05a1a" stroke-width="4" fill="none"/>' : id === "R" ? '<path d="M28 22Q46 30 52 63M68 63Q74 30 92 22" stroke="#f05a1a" stroke-width="4" fill="none"/>' : '<path d="M29 22L52 61M68 61L91 22" stroke="#f05a1a" stroke-width="4"/>'}${id === "ANSI" ? '<rect x="82" y="71" width="32" height="26" rx="6" fill="#0067ad"/><text x="98" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="white">#</text>' : ""}</svg>`;
+    const key = "ic-icon-" + id;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 104" role="img" aria-label="${escape(`${info.label}: ${info.note}`)}" class="icenter-form-icon"><title>${escape(info.label)}</title><desc>${escape(info.note)} Concept only; not to scale.</desc>${art.defs(key, key + "-hatch", key + "-arrow", 5)}${art.workpiece(key + "-hatch", fill)}${art.steel(key, profile + "Z", true)}<path d="${profile}" fill="none" stroke="#0067ad" stroke-width="3.3" stroke-linejoin="round"/><path d="M60 13V94" fill="none" stroke="#9fbdd2" stroke-dasharray="4 3"/>${id === "AB" ? '<path d="M13 22L34 35M86 35L107 22" stroke="#f05a1a" stroke-width="4" fill="none"/>' : id === "R" ? '<path d="M28 22Q46 30 52 63M68 63Q74 30 92 22" stroke="#f05a1a" stroke-width="4" fill="none"/>' : '<path d="M29 22L52 61M68 61L91 22" stroke="#f05a1a" stroke-width="4"/>'}${id === "ANSI" ? '<rect x="82" y="71" width="32" height="26" rx="6" fill="#0067ad"/><text x="98" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="white">#</text>' : ""}</svg>`;
   }
 
   function unavailable(message) {
@@ -63,14 +65,37 @@ const ICENTER_DIAGRAMS = (() => {
     const shapeLeft = selectedForm === "AB" ? 43 : 80, shapeRight = selectedForm === "AB" ? 247 : 210;
     const mouthLeft = selectedForm === "AB" ? 85 : 80, mouthRight = selectedForm === "AB" ? 205 : 210;
     const arrow = `url(#${prefix}-arrow)`;
-    const dimension = (x1, x2, y, text) => `<path d="M${x1} ${y - 8}V${y + 8}M${x2} ${y - 8}V${y + 8}M${x1} ${y}H${x2}" fill="none" stroke="#0067ad" marker-start="${arrow}" marker-end="${arrow}"/><text x="${(x1 + x2) / 2}" y="${y - 10}" text-anchor="middle" class="icd-label">${escape(text)}</text>`;
-    const axial = (x, upper, text) => `<path d="M${x - 6} ${upper}H${x + 6}M${x - 6} 274H${x + 6}M${x} ${upper}V274" stroke="#0067ad" fill="none" marker-start="${arrow}" marker-end="${arrow}"/><text x="${x + 18}" y="${(upper + 274) / 2}" text-anchor="middle" transform="rotate(-90 ${x + 18} ${(upper + 274) / 2})" class="icd-label">${escape(text)}</text>`;
+    const dimension = (x1, x2, y, text) => `<path d="M${x1} ${y - 8}V${y + 8}M${x2} ${y - 8}V${y + 8}" stroke="#6796b7"/><path d="M${x1} ${y}H${x2}" fill="none" stroke="#0067ad" marker-start="${arrow}" marker-end="${arrow}"/><text x="${(x1 + x2) / 2}" y="${y - 10}" text-anchor="middle" class="icd-label">${escape(text)}</text>`;
+    const axial = (x, upper, text) => `<path d="M${x - 6} ${upper}H${x + 6}M${x - 6} 274H${x + 6}" stroke="#6796b7"/><path d="M${x} ${upper}V274" stroke="#0067ad" fill="none" marker-start="${arrow}" marker-end="${arrow}"/><text x="${x + 18}" y="${(upper + 274) / 2}" text-anchor="middle" transform="rotate(-90 ${x + 18} ${(upper + 274) / 2})" class="icd-label">${escape(text)}</text>`;
     const pilotDimension = dimension(129, 161, 245, "d1");
     const upperDimensions = selectedForm === "AB" ? `${dimension(mouthLeft, mouthRight, 48, "d2")}${dimension(shapeLeft, shapeRight, 80, "d3")}` : dimension(mouthLeft, mouthRight, 80, "d2");
     const bearingLabel = selectedForm === "R" ? `<text x="145" y="164" text-anchor="middle" class="icd-main">R profile</text><path d="M78 173L111 185" stroke="#f05a1a"/><text x="34" y="169" class="icd-label">R</text>` : `<text x="145" y="178" text-anchor="middle" class="icd-main">60°</text>`;
     const guard = selectedForm === "AB" ? '<path d="M43 100L85 135M205 135L247 100" stroke="#f05a1a" stroke-width="4" fill="none"/><text x="145" y="121" text-anchor="middle" class="icd-guard">120° guard</text>' : "";
     const axialDims = `${axial(292, 215, "L1")}${axial(334, selectedForm === "AB" ? 135 : 100, "L2")}${selectedForm === "AB" ? axial(376, 100, "L3") : ""}`;
-    const diagram = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 330" role="img" aria-labelledby="${prefix}-title ${prefix}-desc" class="icenter-profile-svg" style="display:block;width:100%;height:auto;max-width:520px;margin:0 auto"><title id="${prefix}-title">${escape(`${info.label} catalog profile: ${label}`)}</title><desc id="${prefix}-desc">${escape(`${selectedNote} Catalog profile schematic, not to scale. Diagram letters refer to the unchanged catalog dimensions listed below. The complete form shown is not computed from manual drilling depth. The pilot drill-point shape is separate from the bearing and protective surfaces.`)}</desc><style>.icd-label{font:18px Arial,sans-serif;fill:#365b75;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.icd-main{font:700 20px Arial,sans-serif;fill:#0067ad}.icd-guard{font:700 18px Arial,sans-serif;fill:#bf4210}</style><defs><pattern id="${prefix}-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="9" stroke="#c9dce9" stroke-width="2"/></pattern><marker id="${prefix}-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#0067ad"/></marker></defs><path d="M20 100H${shapeLeft}${plotted.slice(plotted.indexOf("L") >= 0 && selectedForm !== "R" ? plotted.indexOf("L") : plotted.indexOf("Q"))}H270V300H20Z" fill="#eff5f9"/><path d="M20 100H${shapeLeft}${plotted.slice(selectedForm === "R" ? plotted.indexOf("Q") : plotted.indexOf("L"))}H270V300H20Z" fill="url(#${prefix}-hatch)" stroke="#9bb8cc"/><path class="icd-profile" data-form="${selectedForm}" d="${plotted}" fill="none" stroke="#0067ad" stroke-width="3" stroke-linejoin="round"/>${guard}<path d="M145 28V298" stroke="#9fb8ca" stroke-dasharray="5 4"/><text x="145" y="21" text-anchor="middle" class="icd-label">${escape(info.short)}${selectedForm === "ANSI" ? ` ${escape(insert.size_designation || "")}` : ""}</text>${upperDimensions}${pilotDimension}${bearingLabel}${axialDims}<text x="210" y="325" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#536d82">Catalog profile · schematic · not to scale</text></svg>`;
+    // 僅在型錄孔形內著色。A+B 的保護錐面與主錐面各有自己的深度基準。
+    const boundary = plotted.slice(plotted.indexOf(selectedForm === "R" ? "Q" : "L"));
+    const workpiece = `M20 100H${shapeLeft}${boundary}H270V300H20Z`;
+    const guides = selectedForm === "AB"
+      ? "M43 88V99M247 88V99M85 56V135M205 56V135H334M247 100H376M161 274H376"
+      : "M80 88V99M210 88V100H334M161 274H334";
+    const diagram = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${art.box(330, true, 420)}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc" class="icenter-profile-svg" style="display:block;width:100%;height:auto;max-width:520px;margin:0 auto"><title id="${prefix}-title">${escape(`${info.label} catalog profile: ${label}`)}</title><desc id="${prefix}-desc">${escape(`${selectedNote} Catalog profile schematic, not to scale. Diagram letters refer to the unchanged catalog dimensions listed below. The complete form shown is not computed from manual drilling depth. The pilot drill-point shape is separate from the bearing and protective surfaces.`)}</desc>
+      <style>
+        .icd-label,.icd-main,.icd-guard{paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
+        .icd-label{font:700 17px Arial,sans-serif;fill:#005d9d}
+        .icd-main{font:700 20px Arial,sans-serif;fill:#0c2237}
+        .icd-guard{font:700 18px Arial,sans-serif;fill:#bf4210}
+      </style>
+      ${art.defs(prefix, prefix + "-hatch", prefix + "-arrow", 6)}
+      ${art.assembly(prefix, "center", label, null, selectedForm)}
+      ${art.workpiece(prefix + "-hatch", workpiece)}
+      ${art.steel(prefix, plotted + "Z", true)}
+      <path class="icd-profile" data-form="${selectedForm}" d="${plotted}" fill="none" stroke="#f05a1a" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M161 215H292${guides}" stroke="#6796b7" stroke-width=".9" fill="none"/>
+      <path d="M145 28V298" stroke="#507492" stroke-dasharray="10 4 2 4"/>
+      <text x="402" y="30" text-anchor="end" class="icd-label">${escape(info.short)}${selectedForm === "ANSI" ? ` ${escape(insert.size_designation || "")}` : ""}</text>
+      ${guard}${upperDimensions}${pilotDimension}${bearingLabel}${axialDims}
+      <text x="210" y="325" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#536d82">Catalog profile · schematic · not to scale</text>
+    </svg>`;
 
     // 尺寸保留原表值。A 的 d3/L3 屬刀片外形尺寸，不把它畫成 Form B 保護沉錐。
     const keys = ["d1", "d2", "d3", "L1", "L2", "L3", "R"];

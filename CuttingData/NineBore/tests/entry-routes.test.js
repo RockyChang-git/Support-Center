@@ -28,11 +28,23 @@ test('legacy detailed boring shares preserve all job, language and anchor parame
   }
 });
 
-test('Boring offers initial filters while the detailed tool and other boring product remain reachable', () => {
+test('legacy DL selection returns to lathe filtering without importing NineBore job limits', () => {
+  const script = fs.readFileSync(path.join(root, 'Machining/shared/finder.js'), 'utf8');
+  const catalog = require('../../../Machining/shared/finder-catalog.js');
+  let target;
+  const location = {search:'?family=nineswiss&diameter=8&depth=12&dlHolder=22',hash:'#resultsTitle',replace(url){target=url;}};
+  vm.runInNewContext(script, {FINDER_CATALOG:catalog,URLSearchParams,document:{body:{dataset:{finder:'boring'}}},matchMedia:()=>({}),location});
+  assert.equal(target, '/Machining/Turning/index.html?application=boring&dlHolder=22#resultsTitle');
+});
+
+test('Boring offers NineBore filters and keeps lathe tooling in Turning', () => {
   assert.match(entry, /data-finder="boring"/);
   assert.match(entry, /id="filterForm"/);
   assert.match(entry, /shared\/finder\.js/);
-  assert.match(tool, /href="\.\.\/\.\.\/Products\/NineSwissBoring\/index\.html"/);
+  const {categories} = require('../../../Machining/shared/finder-catalog.js');
+  assert.doesNotMatch(entry + tool, /nineswiss/i);
+  assert.doesNotMatch(JSON.stringify(categories.boring), /nine-swiss/);
+  assert.deepEqual(categories.turning.products, ['nine-swiss-turning','nine-swiss-boring']);
   assert.ok(fs.existsSync(path.join(root, 'Products/NineSwissBoring/index.html')));
   assert.doesNotMatch(entry, /location\.replace/);
 });

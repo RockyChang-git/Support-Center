@@ -53,9 +53,10 @@ const NC_SPOT_DATA = (() => {
       NC9076: [0, 0, 0, 0, 2, 0, 3, 2, 0, 0]
     },
     standard: {
-      NC40: [3, 3, 3, 0, 1, 3, 0, 0, 0, 0],
-      NC10: [0, 0, 0, 2, 3, 3, 2, 0, 0, 0],
-      NC60: [0, 0, 2, 3, 0, 0, 0, 0, 0, 3],
+      // 2025–26 英文版印刷 p.53 下表。p.34／36 的通用鋼材敘述不能補上空白的個別評級。
+      NC40: [3, 0, 3, 0, 1, 3, 0, 0, 0, 0],
+      NC10: [0, 0, 0, 0, 3, 3, 2, 0, 0, 0],
+      NC60: [0, 0, 2, 2, 0, 0, 0, 0, 0, 3],
       "H-NC5071": [0, 3, 0, 3, 1, 3, 0, 0, 2, 1],
       "H-NC40": [3, 0, 3, 0, 3, 2, 2, 3, 1, 0],
       "H-NC9076": [0, 0, 0, 0, 2, 0, 3, 2, 0, 0]
@@ -99,7 +100,7 @@ const NC_SPOT_DATA = (() => {
       maxDiameter: 5, maxDepth: 3, sourcePage: 30, pdfPage: 3,
       feedTable: "standard", cuttingPresetAvailable: true, manualInput: false,
       // 使用者確認 P60 由 N9MT11T3CT 改製；只引用同牌號切削起始值，幾何與材料評級仍獨立管理。
-      cuttingReference: { familyLabel: "N9MT0802 / N9MT11T3CT", parentInsert: "N9MT11T3CT-NC40", grade: "NC40", materialIds: ["carbonLow", "carbonHigh", "lowAlloy", "castIron"], basis: "user-confirmed-parent", confirmedOn: "2026-11-05", sourcePdf: "./sources/NC-Spot-Drill-2025-2026-ENG.pdf", sourcePage: 53, pdfPage: 18, note: "User confirmed P60 is reground from N9MT11T3CT. Use the NC40 CT table as reference starting values, not a dedicated P60 cutting table." },
+      cuttingReference: { familyLabel: "N9MT0802 / N9MT11T3CT", parentInsert: "N9MT11T3CT-NC40", grade: "NC40", materialIds: ["carbonLow", "lowAlloy", "castIron"], basis: "user-confirmed-parent", confirmedOn: "2026-11-05", sourcePdf: "./sources/NC-Spot-Drill-2025-2026-ENG.pdf", sourcePage: 53, pdfPage: 18, note: "User confirmed P60 is reground from N9MT11T3CT. Use the NC40 CT table as reference starting values, not a dedicated P60 cutting table." },
       maxHardness: null,
       materialCompatibilityNote: "Catalog p. 30 lists unhardened steel and cast iron. CT reference values require a matching NC40 material entry.",
       holders: [

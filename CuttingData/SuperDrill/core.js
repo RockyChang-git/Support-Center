@@ -104,6 +104,11 @@
     var row = rows.find(function (x) { return x.tool_depth_class_raw === r.depthClass; });
     if (!row) { note(r, 'missing', '沒有對應材料與刀體分區的切削資料列。'); return r; }
     r.rowId = row.id || null; r.sourcePage = page(row.source) || r.sourcePage; r.sourcePdfPage = row.source ? row.source.pdf_page : r.sourcePdfPage; r.insertGrade = row.insert_grade || null;
+    // p141 是切削列，p140 才是實體刀片。僅兩者對上且可同時用於內、外刃時提供牌號。
+    r.insertVerified = !!r.insertGrade && (catalog.raw?.inserts || []).some(function (insert) {
+      return insert.part_no === tool.insertModel && insert.grade === r.insertGrade &&
+        insert.for_positions?.includes('inner') && insert.for_positions.includes('outer');
+    });
     r.baseVcRange = range(row.vc); r.baseFeedRange = range((row.feed_per_revolution || {})[band.id]);
     r.vcRange = r.baseVcRange ? r.baseVcRange.slice() : null; r.feedRange = r.baseFeedRange ? r.baseFeedRange.slice() : null;
     if (!r.baseVcRange) note(r, 'missing', '此資料列未刊載切削速度 Vc。');

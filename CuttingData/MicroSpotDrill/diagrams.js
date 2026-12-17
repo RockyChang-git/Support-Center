@@ -4,6 +4,7 @@
  */
 const MICRO_SPOT_DIAGRAMS = (() => {
   "use strict";
+  const art = typeof module !== "undefined" && module.exports ? require("../precision-section.js") : globalThis.Nine9Section;
   const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
   const finite = value => {
     if (!["number", "string"].includes(typeof value) || String(value).trim() === "") return null;
@@ -13,15 +14,28 @@ const MICRO_SPOT_DIAGRAMS = (() => {
   // 微小正切深不能因四位小數顯示成零；極小值保留有效位數。
   const number = value => value !== 0 && Math.abs(value) < .001
     ? String(Number(value.toPrecision(6))) : String(Number(value.toFixed(4)));
-  const styles = `<style>.ms-label{font:16px Arial,sans-serif;fill:#536d82}.ms-key{font:700 18px Arial,sans-serif;fill:#0c2237}.ms-contact{font:700 18px Arial,sans-serif;fill:#c34610}.ms-note{font:14px Arial,sans-serif;fill:#536d82}.ms-value{font:700 19px Arial,sans-serif;fill:#0c2237}</style>`;
+  const styles = `<style>.ms-key,.ms-contact,.ms-label,.ms-value,.ms-note{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}.ms-label{font:16px Arial,sans-serif;fill:#536d82}.ms-key{font:700 18px Arial,sans-serif;fill:#0c2237}.ms-contact{font:700 18px Arial,sans-serif;fill:#c34610}.ms-note{font:14px Arial,sans-serif;fill:#536d82}.ms-value{font:700 19px Arial,sans-serif;fill:#0c2237}</style>`;
 
-  function frame(prefix, title, description, content, height = 420) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc" class="micro-section-svg" style="display:block;width:100%;height:auto"><title id="${prefix}-title">${escape(title)}</title><desc id="${prefix}-desc">${escape(description)}</desc>${styles}${content}</svg>`;
+  function frame(prefix, title, description, content, height = 420, tool = "") {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${art.box(height, !!tool)}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc" class="micro-section-svg" style="display:block;width:100%;height:auto"><title id="${prefix}-title">${escape(title)}</title><desc id="${prefix}-desc">${escape(description)}</desc>${styles}${tool}${content}</svg>`;
   }
 
   const messageText = value => typeof value === "string" ? value : String(value?.message || value?.text || "");
   function lines(value, length = 76) {
     const result = [];
+    // 先翻譯完整句子再切行，避免英文句子切開後無法依字典翻譯。
+    const translated = typeof window !== "undefined" && window.NINE9_I18N?.translate?.(value);
+    if (translated && translated !== value) {
+      let row = "", width = 0;
+      for (const token of translated.match(/[a-zA-Z0-9.,/−–°]+|./gu) || []) {
+        const size = token.charCodeAt(0) > 255 ? 2 : token.length;
+        if (width + size > length && row) {result.push(row.trim());row = "";width = 0;}
+        row += token;
+        width += size;
+      }
+      if (row) result.push(row.trim());
+      return result;
+    }
     for (const word of String(value).split(/\s+/)) {
       if (!result.length || result[result.length - 1].length + word.length + 1 > length) result.push(word);
       else result[result.length - 1] += ` ${word}`;
@@ -61,22 +75,24 @@ const MICRO_SPOT_DIAGRAMS = (() => {
     const datum = valid ? `<path class="ms-depth-dimension" d="M430 ${surface}V${number(tipY)}" stroke="#0067ad" fill="none" marker-start="${marker}" marker-end="${marker}"/><path d="M${measured ? 250 : number(innerRight)} ${number(tipY)}H439" stroke="${measured ? "#f05a1a" : "#0067ad"}" stroke-dasharray="${measured ? "5 3" : "none"}"/><text x="451" y="${number((surface + tipY) / 2)}" text-anchor="middle" class="ms-label" transform="rotate(-90 451 ${number((surface + tipY) / 2)})">t ${number(targetDepth)} mm</text>${measured ? `<path d="M198 ${number(tipY)}H242M220 ${number(tipY - 7)}V${number(tipY + 7)}" stroke="#f05a1a" stroke-width="2.5"/><text x="${number(Math.min(outerRight + 12, 322))}" y="${number(tipY + 20)}" class="ms-note">Measured datum</text>` : ""}` : "";
 
     return frame(prefix, title, description, `
-      <defs><pattern id="${prefix}-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="10" stroke="#ccdfec" stroke-width="2"/></pattern><marker id="${prefix}-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#0067ad"/></marker></defs>
+      ${art.defs(prefix, prefix + "-hatch", prefix + "-arrow", 6)}
+      <rect x="466" y="16" width="246" height="323" rx="10" fill="#edf6fe"/>
+      <path d="M478 166H700" stroke="#bad5ec"/>
       <text x="220" y="20" text-anchor="middle" class="ms-label">Tool / hole center</text>
-      <path d="${fill}" fill="#edf4f8"/><path d="${fill}" fill="url(#${prefix}-hatch)" stroke="#adc6d8"/>
-      <path d="M${number(outerLeft)} ${number(top)}L${number(innerLeft)} ${number(flat)}H${number(innerRight)}L${number(outerRight)} ${number(top)}Z" fill="#e8f4fc"/>
-      <path class="ms-tool-edge" d="M${number(outerLeft)} ${number(top)}L${number(innerLeft)} ${number(flat)}M${number(innerRight)} ${number(flat)}L${number(outerRight)} ${number(top)}" stroke="#f05a1a" stroke-width="3" stroke-dasharray="${measured ? "6 4" : "none"}" fill="none"/>
+      ${art.workpiece(prefix + "-hatch", fill)}
+      ${art.steel(prefix, `M${number(outerLeft)} ${number(top)}L${number(innerLeft)} ${number(flat)}H${number(innerRight)}L${number(outerRight)} ${number(top)}Z`)}
+      <path class="ms-tool-edge" d="M${number(outerLeft)} ${number(top)}L${number(innerLeft)} ${number(flat)}M${number(innerRight)} ${number(flat)}L${number(outerRight)} ${number(top)}" stroke="#f05a1a" stroke-width="4" stroke-dasharray="${measured ? "6 4" : "none"}" fill="none"/>
       <path class="ms-nominal-flat" d="M${number(innerLeft)} ${number(flat)}H${number(innerRight)}" stroke="#0067ad" stroke-width="2"/>
       <path d="M220 30V359M38 ${surface}H439" stroke="#9cb9cc" stroke-dasharray="5 4" fill="none"/><text x="38" y="150" class="ms-label">Work surface · Z0</text>
-      <path d="M${number(left)} 117V158M${number(right)} 117V158M${number(left)} 126H${number(right)}" stroke="#0067ad" fill="none" marker-start="${marker}" marker-end="${marker}"/><text x="220" y="109" text-anchor="middle" class="ms-contact">D Ø${number(target)} mm</text>
+      <path d="M${number(left)} 117V158M${number(right)} 117V158" fill="none" stroke="#6298bf"/><path d="M${number(left)} 126H${number(right)}" stroke="#0067ad" fill="none" marker-start="${marker}" marker-end="${marker}"/><text x="220" y="109" text-anchor="middle" class="ms-contact">D Ø${number(target)} mm</text>
       <path d="M${number(axis - arcX)} ${number(arcY)}A${arcRadius} ${arcRadius} 0 0 1 ${number(axis + arcX)} ${number(arcY)}" stroke="#0067ad" fill="none"/><text x="220" y="${number(arcY - 10)}" text-anchor="middle" class="ms-key">${number(angle)}°</text>
-      <path d="M${number(innerLeft)} ${number(flat + 7)}V${number(flat + 39)}M${number(innerRight)} ${number(flat + 7)}V${number(flat + 39)}M${number(innerLeft)} ${number(flat + 29)}H${number(innerRight)}" stroke="#0067ad" fill="none" marker-start="${marker}" marker-end="${marker}"/><text x="220" y="${number(flat + 57)}" text-anchor="middle" class="ms-label">Nominal flat Wmin ${number(minimum)} mm</text>
+      <path d="M${number(innerLeft)} ${number(flat + 7)}V${number(flat + 39)}M${number(innerRight)} ${number(flat + 7)}V${number(flat + 39)}" fill="none" stroke="#6298bf"/><path d="M${number(innerLeft)} ${number(flat + 29)}H${number(innerRight)}" stroke="#0067ad" fill="none" marker-start="${marker}" marker-end="${marker}"/><text x="220" y="${number(flat + 57)}" text-anchor="middle" class="ms-label">Nominal flat Wmin ${number(minimum)} mm</text>
       ${datum}
       <text x="490" y="47" class="ms-label">${measured ? "MEASURED REFERENCE" : "NOMINAL MODEL"}</text><text x="490" y="82" class="ms-contact">${valid ? `Z ${number(z)} mm` : "Z unavailable"}</text>
       <text x="490" y="115" class="ms-label">${valid ? `Depth t ${number(targetDepth)} mm` : "Check depth / datum"}</text><text x="490" y="146" class="ms-note">${measured ? "Same assembled-tool reference" : "Nominal flat-tip reference"}</text>
       <text x="490" y="196" class="ms-label">Catalog Wmax ${number(maximum)} mm</text><text x="490" y="229" class="ms-label">Catalog Tmax ${number(catalogDepth)} mm</text><text x="490" y="262" class="ms-label">Corner Re ${number(radius)} mm</text><text x="490" y="294" class="ms-note">Re transition not reconstructed.</text><text x="490" y="316" class="ms-note">Profile uses equal X/Z scale.</text>
       ${lines(footer, 86).slice(0, 3).map((line, index) => `<text x="38" y="${390 + index * 23}" class="ms-note">${escape(line)}</text>`).join("")}
-      <text x="38" y="464" class="ms-note">Catalog p. 25 · Confirm tool-length datum, radius effects and actual cutting depth.</text>`, 480);
+      <text x="38" y="464" class="ms-note">Catalog p. 25 · Confirm tool-length datum, radius effects and actual cutting depth.</text>`, 480, art.assembly(prefix, "micro", insert.id, angle));
   }
 
   function renderSection({ insert, diameter, geometry } = {}) {
@@ -118,11 +134,13 @@ const MICRO_SPOT_DIAGRAMS = (() => {
     }
 
     return frame(prefix, title, description, `
-      <defs><pattern id="${prefix}-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="10" stroke="#ccdfec" stroke-width="2"/></pattern><marker id="${prefix}-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#0067ad"/></marker></defs>
+      ${art.defs(prefix, prefix + "-hatch", prefix + "-arrow", 6)}
+      <rect x="466" y="16" width="246" height="323" rx="10" fill="#edf6fe"/>
+      <path d="M478 252H700" stroke="#bad5ec"/>
       ${requiredDimension}
-      <path d="${path}" fill="#edf4f8"/><path d="${path}" fill="url(#${prefix}-hatch)" stroke="#adc6d8"/>
-      <path d="M${number(outerLeft)} ${top}L${number(innerLeft)} ${number(bottom)}H${number(innerRight)}L${number(outerRight)} ${top}Z" fill="#e8f4fc"/>
-      <path class="ms-tool-edge" d="M${number(outerLeft)} ${top}L${number(innerLeft)} ${number(bottom)}M${number(innerRight)} ${number(bottom)}L${number(outerRight)} ${top}" stroke="#f05a1a" stroke-width="3.5" fill="none"/>
+      ${art.workpiece(prefix + "-hatch", path)}
+      ${art.steel(prefix, `M${number(outerLeft)} ${top}L${number(innerLeft)} ${number(bottom)}H${number(innerRight)}L${number(outerRight)} ${top}Z`)}
+      <path class="ms-tool-edge" d="M${number(outerLeft)} ${top}L${number(innerLeft)} ${number(bottom)}M${number(innerRight)} ${number(bottom)}L${number(outerRight)} ${top}" stroke="#f05a1a" stroke-width="4" fill="none"/>
       <path d="M${number(innerLeft)} ${number(bottom)}H${number(innerRight)}" stroke="#0067ad" stroke-width="2"/>
       <path d="M220 100V350M38 ${top}H420" stroke="#9cb9cc" stroke-dasharray="5 4" fill="none"/>
       <path d="M${number(outerLeft)} 109V137M${number(outerRight)} 109V137" stroke="#0067ad"/>${dimension(outerLeft, outerRight, 119)}<text x="220" y="110" text-anchor="middle" class="ms-label">Wmax ${number(maximum)} mm</text>
@@ -132,7 +150,7 @@ const MICRO_SPOT_DIAGRAMS = (() => {
       <text x="480" y="209" class="ms-label">Corner radius Re</text><text x="480" y="237" class="ms-value">${number(radius)} mm</text>
       <text x="480" y="273" class="ms-note">Re transition not reconstructed.</text><text x="480" y="296" class="ms-note">Tmax is a catalog limit,</text><text x="480" y="317" class="ms-note">not a programmed Z value.</text>
       <text x="38" y="378" class="${atMinimum ? "ms-contact" : "ms-note"}">${atMinimum ? "Nominal lower bound: positive cutting depth is unconfirmed." : "Idealized straight-face envelope · X/Z shown at the same scale."}</text>
-      <text x="38" y="402" class="ms-note">Catalog p. 25 · Nominal selection only; no machine-depth output.</text>`);
+      <text x="38" y="402" class="ms-note">Catalog p. 25 · Nominal selection only; no machine-depth output.</text>`, 420, art.assembly(prefix, "micro", insert.id, angle));
   }
   return Object.freeze({ renderSection });
 })();

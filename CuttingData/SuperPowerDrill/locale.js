@@ -301,10 +301,11 @@ function translateMarkup(markup,lang){
 function renderScoped(scope,lang){
  if(!scope)return;
  function walk(node){
-  if(node.nodeType===3){node.nodeValue=translate(node.nodeValue,lang);return;}
+  // 保留全站語系已轉換的節點，僅翻譯本次重新產生的中英內容。
+  if(node.nodeType===3){if(!globalThis.NINE9_I18N?.isTranslated?.(node))node.nodeValue=translate(node.nodeValue,lang);return;}
   if(node.nodeType!==1)return;
   if(['SCRIPT','STYLE','TEXTAREA'].includes(node.tagName))return;
-  for(const key of ['title','placeholder','aria-label','alt'])if(node.hasAttribute(key))node.setAttribute(key,translate(node.getAttribute(key),lang));
+  for(const key of ['title','placeholder','aria-label','alt'])if(node.hasAttribute(key)&&!globalThis.NINE9_I18N?.isTranslated?.(node,key))node.setAttribute(key,translate(node.getAttribute(key),lang));
   for(const child of Array.from(node.childNodes||[]))walk(child);
  }
  walk(scope);

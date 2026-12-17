@@ -1,0 +1,212 @@
+/* 只套用於精密加工工具，避免干擾其他產品和共用頁首頁尾。 */
+[data-precision] {
+  --pd-blue: #0067ad;
+  --pd-ink: #0c2237;
+  --pd-line: #bdd6e9;
+  --pd-wash: #e9f4ff;
+  color: var(--pd-ink);
+}
+[data-precision] header { margin-bottom: 1.1rem !important; }
+[data-precision] :is(.page-trail,.breadcrumb) { margin-bottom: 1rem; }
+[data-precision] .surface {
+  border-radius: 16px;
+  border: 1px solid #cbddec;
+  box-shadow: 0 6px 22px #1336550c;
+  scroll-margin-top: 84px;
+}
+[data-precision] :is(form.surface,.job-panel,.tool-panel) {
+  background: var(--pd-wash);
+  border-color: #bedaf1;
+}
+[data-precision] :is(.result-panel,.cutting-panel) {
+  background: white;
+  border-top: 4px solid var(--pd-blue);
+}
+[data-precision] :is(.result-specs, .selected-specs, .key-results, .output-panel, .geometry-values, .stage-panel) {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+[data-precision] :is(.key-results,.output-panel) strong { color: #005a98; }
+[data-precision] :is(.panel-title,.section-title) { color: var(--pd-ink); line-height: 1.3; }
+[data-precision] :is(.field-hint,.field-help,.field-error,.muted,.section-note) {
+  font-size: .9rem;
+  line-height: 1.5;
+}
+[data-precision] .condition-group {
+  scroll-margin-top: 84px;
+  margin-bottom: 1.35rem;
+}
+[data-precision] .condition-group + .condition-group {
+  border-top: 1px solid var(--pd-line);
+  padding-top: 1rem;
+}
+[data-precision] .condition-group legend {
+  color: #083d65;
+  font-size: 1.06rem;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: .8rem;
+}
+[data-precision] .condition-group legend > span:first-child {
+  background: var(--pd-blue);
+  color: #fff;
+  border-radius: 8px;
+  min-width: 2rem;
+  padding: .25rem .4rem;
+  font-size: .9rem;
+  line-height: 1.5;
+  text-align: center;
+}
+[data-precision] :is(.form-select,.form-control,.input-group-text) {
+  min-height: 46px;
+  font-size: 1rem;
+  scroll-margin-block: 88px 120px;
+}
+[data-precision] :is(.form-select,.form-control):enabled { background-color: #fff; }
+[data-precision] .input-group-text { color: #305678; background: #f7fbff; }
+[data-precision] .btn { min-height: 44px; font-size: .935rem; }
+[data-precision] .copy-button:not(:disabled) {
+  background: #f05a1a;
+  color: #081929;
+  font-weight: 750;
+  border-color: #e05215;
+}
+[data-precision] .copy-button:not(:disabled):hover { background: #ff7838; }
+[data-precision] .copy-button:disabled { background: #e1ebf3; color: #50677b; opacity: 1; }
+[data-precision] .copy-button svg { fill: currentColor; }
+[data-precision] :is(button, summary, .form-control, .form-select):focus-visible {
+  outline: 3px solid var(--pd-blue);
+  outline-offset: 3px;
+}
+[data-precision] :is(.condition-group,.surface)[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--pd-blue);
+  outline-offset: 3px;
+}
+
+/* 以相同入口在長表單之間跳轉，不隱藏即時結果及產品原有的底部摘要。 */
+.pd-jumps:not([hidden]) {
+  position: sticky;
+  top: 8px;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 4px;
+  padding: 5px;
+  margin-bottom: 1.25rem;
+  border-radius: 13px;
+  border: 1px solid #c7ddf0;
+  background: white;
+  box-shadow: 0 4px 12px #103a6010;
+}
+.pd-jump,.pd-choice,.pd-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  color: #12486f;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  min-height: 44px;
+  padding: .45rem .75rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: white;
+}
+.pd-jump svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pd-jump:last-child { background: var(--pd-blue); color: white; }
+.pd-jump:disabled { color: #667989; cursor: default; }
+.pd-jump:hover { background: var(--pd-wash); }
+.pd-jump:last-child:hover { background: #00568f; }
+
+/* 短選單可直接按下，更長的型錄清單仍沿用瀏覽器的搜尋與捲動操作。 */
+[data-precision] select.pd-native { display: none; }
+/* 保留目前材料的 ISO 標章與下拉選單，快選獨占下方一列，長材料名可自行折行。 */
+[data-precision] :is(.material-control,.iso-material-control):has(.n9-materials) {
+  display: grid;
+  grid-template-columns: 40px minmax(0,1fr);
+}
+[data-precision] .n9-materials { grid-column: 1 / -1; margin-bottom: 0; }
+[data-precision] .n9-materials:empty { display: none; }
+/* 原生選單左側標章與下方材料快選採用相同的 ISO 前景色與底色。 */
+[data-precision] #materialBadge[data-iso="P"] { color: #0459a2; background: #e1efff; }
+[data-precision] #materialBadge[data-iso="M"] { color: #805b02; background: #fff2bf; }
+[data-precision] #materialBadge[data-iso="K"] { color: #ab3534; background: #ffe7e4; }
+[data-precision] #materialBadge[data-iso="N"] { color: #007449; background: #daf5e8; }
+[data-precision] #materialBadge[data-iso="S"] { color: #884d1b; background: #ffeddd; }
+[data-precision] #materialBadge[data-iso="H"] { color: #344758; background: #dfe8f3; }
+.pd-choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-choices[aria-invalid="true"] { outline: 2px solid #ba2636; outline-offset: 1px; border-radius: 9px; }
+.pd-choice {
+  flex: 1 1 auto;
+  min-height: 46px;
+  border-color: #abc8df;
+  padding-inline: .68rem;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  font-size: .93rem;
+}
+.pd-choice[aria-pressed="true"] {
+  background: var(--pd-blue);
+  color: white;
+  border-color: var(--pd-blue);
+}
+.pd-choice:disabled { background: #dce8f1; color: #51697c; }
+.pd-choice:hover:enabled,.pd-zoom:hover { box-shadow: 0 0 0 2px var(--pd-blue); }
+[data-precision] .row:has(> div > #operation.pd-native) > div,
+[data-precision] .row:has(> div > #insertSize.pd-native) > div,
+[data-precision="nc"] .row:has(> div > #angle.pd-native) > div,
+[data-precision="micro"] .row:has(> div > #angle.pd-native) > div { width: 100%; }
+
+/* 雕刻型號將寬深配對與刀片資料集中在左欄。 */
+[data-precision] .result-workspace { margin-top: calc(-1 * var(--bs-gutter-y)); }
+[data-precision] .result-workspace aside { align-self: stretch; }
+[data-precision] .cutting-panel { margin-top: 0; }
+[data-precision] .selected-specs {
+  background: white;
+  padding: 1rem;
+  border-radius: 10px;
+}
+[data-precision] .selected-specs:empty { display: none; }
+[data-precision] .additional-fields { margin-top: 0; padding-top: 0; border: 0; }
+[data-precision] .job-panel .row > div:has(> .pd-native, > #material) { width: 100%; }
+@media (min-width: 992px) {
+  [data-precision] :is(.result-panel,.cutting-panel) { top: 80px; }
+  [data-precision] .job-panel .row > div { width: 50%; }
+}
+@media (max-width: 767.98px) {
+  .pd-jump { padding: .4rem .1rem; font-size: .875rem; }
+  .pd-jump svg { display: none; }
+  .pd-jumps:not([hidden]) { top: 4px; margin-bottom: 1rem; gap: 1px; }
+  [data-precision] .surface { padding: 1.1rem .95rem; }
+  [data-precision] .surface > .d-flex:first-child { flex-wrap: wrap; gap: .4rem !important; }
+  [data-precision] .condition-group legend { font-size: 1rem; }
+  [data-precision] .pd-choice { font-size: .9rem; }
+}
+@media (max-width: 575.98px) {
+  [data-precision] .row div:has(> #operation) .pd-choice { flex-basis: 100%; }
+}
+/* 橫放手機或螢幕鍵盤開啟時，讓出輸入及原有底部摘要所需的高度。 */
+@media (max-height: 500px) {
+  .pd-jumps:not([hidden]) { position: static; }
+  [data-precision] :is(.surface,.condition-group) { scroll-margin-top: 10px; }
+}
+
+/* 圖面原尺寸留在產品頁，僅檢視器放大與平移。 */
+.pd-zoom { border-color: #b9d5ed; color: #005d9d; }
+.pd-review:not([hidden]) { width: 100%; margin-bottom: .7rem; }
+.pd-review[hidden] { display: none; }
+[data-precision] .pd-drawing.n9-diagram { padding: 0; margin: 0; }
+[data-precision] .pd-drawing > svg { margin-block: 0; }
+@media print {
+  .pd-jumps,.pd-zoom { display: none !important; }
+}

@@ -1,196 +1,113 @@
-:root {
-  --nine9-orange: #f05a1a;
-  --page-bg: #f3f6fa;
-  --text-main: #111;
-  --text-muted: #3f4650;
-  --border-soft: rgba(0, 0, 0, 0.12);
-  --shadow-soft: 0 12px 28px rgba(15, 23, 42, 0.08);
-}
-
-body {
-  margin: 0;
-  background: var(--page-bg);
-  color: var(--text-main);
-  font-family: Arial, "Microsoft JhengHei", sans-serif;
-}
-
+/* 7：4：1 以白色承載產品，淡藍集中操作，橘色只引導下一步。 */
 .cutting-data-page {
-  max-width: 1180px;
-  width: 100%;
+  --ink: #0c2237;
+  --blue: #0067ad;
+  --orange: #f05a1a;
+  --line: #c9dfea;
+  width: min(1280px,94%);
   margin: 0 auto;
-  padding: 34px 24px 88px;
+  padding: clamp(22px,3vw,42px) 0 56px;
+  color: var(--ink);
+  font: 16px/1.45 Arial,"Microsoft JhengHei",sans-serif;
 }
-
-.cutting-hero {
-  padding: 30px 34px;
-  color: #fff;
-  background: #111;
-  border-radius: 8px;
+.cutting-data-page :is(button,a):focus-visible { outline: 3px solid #003f72; outline-offset: 3px; }
+.cutting-data-page button { color: inherit; background: none; border: 0; font-weight: 700; min-height: 44px; }
+.cutting-hero,.directory-tools,.directory-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cutting-hero { margin-bottom: 26px; gap: 24px; }
+.cutting-hero h1 { font-weight: 800; font-size: clamp(34px,3.8vw,52px); letter-spacing: -.035em; margin: 0 0 6px; }
+.cutting-hero p { margin: 0; color: #466177; }
+.product-search {
+  flex: 0 0 37%; display: flex; align-items: center; gap: 12px; color: var(--blue);
+  border: 1px solid #92bcd6; background: white; border-radius: 12px; padding: 0 16px;
+  box-shadow: 0 4px 16px #1444670a;
 }
-
-.cutting-hero span {
-  display: inline-block;
-  margin-bottom: 10px;
-  color: #ff9a68;
-  font-size: 14px;
-  font-weight: 900;
-  text-transform: uppercase;
+.product-search input { border: none; outline: none; min-width: 0; flex: 1; height: 54px; color: var(--ink); background: transparent; }
+.product-search input::placeholder { color: #567087; }
+.product-search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px #0067ad30; }
+.cutting-workspace { display: grid; grid-template-columns: 265px minmax(0,1fr); gap: clamp(18px,2vw,30px); align-items: start; }
+.application-panel {
+  padding: 18px 10px 10px; border-radius: 14px; background: #e6f3fc;
+  border: 1px solid #bcdbee; border-top: 4px solid var(--blue);
 }
-
-.cutting-hero h1 {
-  margin: 0 0 12px;
-  font-size: clamp(34px, 5vw, 58px);
-  font-weight: 900;
-  line-height: 1;
+.application-panel h2 { font-size: 19px; margin: 0 10px 16px; font-weight: 750; }
+#applicationMenu { display: none; }
+#applicationList { display: grid; gap: 3px; }
+#applicationList button,#applicationMenu {
+  color: #294f69; font-size: 15px; align-items: center; justify-content: space-between;
+  gap: 6px; border-radius: 9px; text-align: start; padding: 9px 12px;
 }
-
-.cutting-hero p {
-  max-width: 720px;
-  margin: 0;
-  color: #e8e8e8;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.55;
+#applicationList button { display: flex; }
+#applicationList button:hover { background: #f7fcff; }
+#applicationList button[aria-pressed="true"] { background: var(--blue); color: white; }
+#applicationList b,#productCount {
+  text-align: center; display: inline-block; border-radius: 20px; min-width: 28px;
+  font-size: 14px; line-height: 24px; background: #ffffffb0; color: #19567f;
 }
+#applicationList button[aria-pressed="true"] b { color: white; background: #ffffff30; }
+.type-filter { display: flex; padding: 4px; border-radius: 10px; background: #deeffa; gap: 2px; }
+.type-filter button { border-radius: 7px; padding: 6px 19px; font-size: 15px; color: #225579; }
+.type-filter button:hover { background: #f4faff; }
+.type-filter button[aria-pressed="true"] { color: var(--ink); background: white; box-shadow: 0 2px 6px #1b56781f,inset 0 -3px var(--orange); }
+.cutting-data-page .clear-filters,#finderLink { color: var(--blue); font-size: 15px; font-weight: bold; text-decoration: none; }
+.directory-tools,.directory-heading { flex-wrap: wrap; }
+#finderLink { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+#finderLink::after { content: "→"; }
+.cutting-data-page .clear-filters:hover,#finderLink:hover { text-decoration: underline; }
+.directory-heading { margin: 10px 0; gap: 0 12px; }
+#productTitle { margin: 0; font-size: 23px; font-weight: 750; }
+#productCount { background: #daedfb; color: #005892; padding: 1px 9px; vertical-align: middle; }
 
-.cutting-workspace {
-  margin-top: 24px;
-}
-
-.product-selector {
-  background: #fff;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-}
-
-.product-selector {
-  padding: 24px;
-}
-
-.section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.section-heading h2 {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 900;
-}
-
-.section-heading p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.cutting-product-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
+/* 統一操作列位置，長產品名與日文換行均不截字。 */
+.cutting-product-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
 .cutting-product-card {
-  display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
-  grid-template-areas:
-    "image category"
-    "image title"
-    "image status";
-  gap: 4px 14px;
-  min-height: 118px;
-  padding: 16px;
-  color: #111;
-  background: #f7f8fa;
-  border: 1px solid #dfe4eb;
-  border-radius: 8px;
-  text-align: left;
-  cursor: pointer;
-  text-decoration: none;
+  display: grid; grid-template-columns: 56px minmax(0,1fr);
+  grid-template-rows: auto 1fr auto; gap: 5px 14px; align-items: start;
+  padding: 19px 16px; border: 1px solid var(--line); border-radius: 13px; background: #fff;
+  color: var(--ink); text-decoration: none; box-shadow: 0 4px 14px #164d7309;
+  overflow-wrap: anywhere; transition: transform .15s,border-color .15s,box-shadow .15s;
 }
-
-.cutting-product-card.is-available:hover,
-.cutting-product-card.is-available:focus-visible {
-  border-color: var(--nine9-orange);
-  background: #fff6f1;
+.cutting-product-card img { grid-row: 1 / 4; align-self: center; padding: 6px; background: #eff7fd; border-radius: 12px; object-fit: contain; }
+.cutting-product-card span { font-size: 14px; font-weight: 600; color: #526880; }
+.cutting-product-card strong { font-size: 19px; line-height: 1.25; font-weight: 750; }
+.cutting-product-card em { font: 700 14px/1.45 Arial,"Microsoft JhengHei",sans-serif; margin-top: 5px; color: var(--blue); }
+.cutting-product-card em.is-available { color: #b63b05; }
+.cutting-product-card:hover { color: var(--ink); border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 7px 16px #153e5c17; }
+.cutting-product-card:hover em { text-decoration: underline; }
+#directoryEmpty { padding: 36px 16px; text-align: center; background: white; border: 1px solid var(--line); border-radius: 12px; }
+#directoryEmpty p { font-weight: 700; margin: 0; }
+@media (min-width: 992px) and (min-height: 810px) {
+  .application-panel { position: sticky; top: 18px; }
 }
-
-.cutting-product-card:focus-visible {
-  outline: 3px solid #0067ad;
-  outline-offset: 3px;
+@media (max-width: 1210px) {
+  .cutting-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-
-/* 資料待備的產品可查看狀態與產品資源，不會進入空白計算器。 */
-.cutting-product-card.is-unavailable {
-  cursor: pointer;
+@media (max-width: 991.98px) {
+  .cutting-workspace { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .application-panel { padding: 6px; border-top-width: 1px; }
+  .application-panel h2 { display: none; }
+  #applicationMenu { display: flex; width: 100%; color: var(--blue); font-size: 16px; }
+  #applicationMenu::after { content: ""; width: 10px; height: 10px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+  #applicationMenu[aria-expanded="true"]::after { transform: rotate(225deg); }
+  #applicationMenu[aria-expanded="false"] + #applicationList { display: none; }
+  #applicationList { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-
-.cutting-product-card img {
-  grid-area: image;
-  width: 64px;
-  height: 64px;
-  align-self: center;
-  object-fit: contain;
+@media (max-width: 767.98px) {
+  .cutting-hero { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; margin-bottom: 12px; }
+  .product-search input { height: 48px; }
+  .type-filter { flex: 1 0 auto; }
+  .type-filter button { padding: 4px 6px; flex: 1 0 auto; font-size: 14px; }
+  .directory-tools { gap: 0 8px; }
+  #finderLink,.cutting-data-page .clear-filters { font-size: 14px; }
+  #productTitle { font-size: 19px; }
+  .directory-heading { margin: 6px 0 10px; }
 }
-
-.cutting-product-card span {
-  grid-area: category;
-  color: var(--nine9-orange);
-  font-size: 14px;
-  font-weight: 900;
-  text-transform: uppercase;
+@media (max-width: 640px) {
+  .cutting-data-page { width: calc(100% - 28px); }
+  .cutting-product-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .cutting-product-card { padding: 14px 16px; row-gap: 3px; }
+  .cutting-product-card em { margin-top: 1px; }
+  #applicationList button { padding: 7px; font-size: 14px; }
 }
-
-.cutting-product-card strong {
-  grid-area: title;
-  font-size: 20px;
-  font-weight: 900;
-  line-height: 1.15;
-}
-
-.cutting-product-card em {
-  grid-area: status;
-  color: #66707c;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 900;
-}
-
-.cutting-product-card em.is-available {
-  color: #12803a;
-}
-
-@media (max-width: 900px) {
-  .cutting-product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .cutting-data-page {
-    padding: 18px 12px 54px;
-  }
-
-  .cutting-hero,
-  .product-selector {
-    padding: 20px;
-  }
-
-  .cutting-hero p {
-    font-size: 16px;
-  }
-
-  .section-heading {
-    display: grid;
-    gap: 4px;
-  }
-
-  .cutting-product-grid {
-    grid-template-columns: 1fr;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .cutting-product-card,.cutting-product-card:hover { transition: none; transform: none; }
 }

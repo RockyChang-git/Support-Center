@@ -10,14 +10,14 @@
   const formNames = { radius_angled: "圓角 V 形／小平底", radius: "圓弧底", angled: "角形刀尖" };
   const numericIds = ["width", "depth", "hrc", "rpm", "feed", "machineMax"];
   const queryIds = ["width", "depth", "material", "angle", "form", "hrc", "materialDetail", "insertId", "holderId", "machineMax"];
-  let catalog = null, lastFilter = null, lastResult = null, manual = false, pendingInsert = "", pendingHolder = "", diagramMarkup = "", diagramContext = null;
+  let catalog = null, lastFilter = null, lastResult = null, manual = false, pendingInsert = "", pendingHolder = "";
   let queryNotice = "";
 
   function readState() {
     const values = Object.fromEntries(queryIds.concat(["rpm", "feed"]).map(id => [id, $(id).value]));
     numericIds.forEach(id => { if ($(id).validity.badInput) values[id] = "invalid"; });
     values.valueMode = manual ? "manual" : "site_midpoint";
-    values.lang = "zh-TW";
+    values.lang = window.NINE9_I18N?.language || "zh-TW";
     return values;
   }
 
@@ -41,10 +41,6 @@
     return `${insert.partBase} · ${insert.grade} · ${insert.angle}°${insert.status === "review" ? " · 需核對" : ""}`;
   }
 
-  function closeZoom() {
-    if ($("diagramDialog").open) $("diagramDialog").close();
-  }
-
   function updateURL(state) {
     const url = new URL(window.location.href);
     queryIds.forEach(id => {
@@ -53,8 +49,8 @@
       else url.searchParams.delete(id);
     });
     ["rpm", "feed"].forEach(id => { if (manual && state[id] !== "") url.searchParams.set(id, state[id]); else url.searchParams.delete(id); });
-    if (url.searchParams.has("lang")) url.searchParams.set("lang", "zh-TW");
-    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+    const href = window.NINE9_I18N?.withLanguage(url) || url.href;
+    if (href !== window.location.href) window.history.replaceState(null, "", href);
   }
 
   function renderSelected(insert, holder) {
@@ -107,32 +103,61 @@
     $("cuttingSource").href = cutting.valid ? `${pdf}#page=${cutting.sourcePage - 67}` : pdf;
     renderPasses(cutting);
     if (window.EngravingDiagrams) {
-      diagramContext = { family: product, insert, holder, state: { ...state } };
-      diagramMarkup = window.EngravingDiagrams.render(diagramContext);
-      $("diagramCanvas").innerHTML = diagramMarkup;
+      const diagramContext = { family: product, insert, holder, state };
+      $("diagramCanvas").innerHTML = window.EngravingDiagrams.cards(diagramContext);
+      $("fullDimensions").innerHTML = window.EngravingDiagrams.render(diagramContext);
     }
+  }
+
+  // 型錄可選的牌號與當前刀片分開列出，避免把清單順序誤當作優先順序。
+  function renderAdvice(filter, insert) {
+    const advice = $("engravingAdvice");
+    advice.hidden = !filter.input.material || !filter.valid;
+    if (advice.hidden) { advice.textContent = ""; return; }
+    advice.className = "n9-recommendation" + (insert?.status === "match" ? "" : " is-pending");
+    if (!insert || insert.status !== "match") {
+      advice.textContent = insert?.reviewReasons[0] || "沒有符合條件的刀片";
+      return;
+    }
+    // 同系列可有不同角度與刃形。只把當前刀型本身可用的牌號放在一起。
+    const grades = unique(filter.matches.filter(item => item.partBase === insert.partBase).map(item => item.grade));
+    const pages = unique(insert.cuttingRows.map(row => row.sourcePage));
+    advice.innerHTML = `<span>${grades.length === 1 ? "Recommended grade" : "此刀型適用牌號"}</span>
+      <strong>${escapeHTML(grades.join(" / "))}</strong>
+      <small><span>目前刀片</span> · <b>${escapeHTML(insert.partBase)} · ${escapeHTML(insert.grade)}</b> · p.${escapeHTML(pages.join(" / "))}</small>`;
   }
 
   // 依賴條件改變時重新取得配對及中間值，避免保留上一個材料的手動S/f。
   function update(resetValues = true, preservePreferences = true) {
     if (!catalog) return;
-    closeZoom();
     if (resetValues) manual = false;
     let state = readState();
     $("hardnessGroup").hidden = state.material !== "hardened_steel";
     $("materialDetailGroup").hidden = state.material !== "non_ferrous";
     const filter = window.EngravingCore.filterInserts(catalog, state);
     lastFilter = filter;
-    const candidates = filter.ready ? filter.candidates : [];
     const preferredInsert = pendingInsert || (preservePreferences ? $("insertId").value : "");
+    // 僅選料號或角度進入時保留指定刀片，等線寬或深度填妥再計算，不能自動換成同角度的第一款。
+    const canList = filter.ready || Boolean(filter.input.material);
+    const candidates = canList ? filter.candidates : filter.candidates.filter(item => item.id === preferredInsert);
     const preferredHolder = pendingHolder || (preservePreferences ? $("holderId").value : "");
-    const foundInsert = renderOptions($("insertId"), candidates.map(item => ({ value: item.id, label: insertLabel(item) })), preferredInsert, filter.ready ? "沒有符合條件的刀片" : "請先設定加工需求");
-    if (pendingInsert && !foundInsert && filter.ready) queryNotice = "原連結指定的刀片不符合目前條件，已依可用規格重新配對。";
+    // 換材料優先保留原刀型，僅換成有直接切削表配對的牌號。未填寬深前仍禁止計算。
+    const original = catalog.inserts.find(item => item.id === preferredInsert);
+    const foundInsert = candidates.some(item => item.id === preferredInsert);
+    const preferred = foundInsert ? preferredInsert : filter.matches.find(item => item.partBase === original?.partBase)?.id;
+    renderOptions($("insertId"), candidates.map(item => ({ value: item.id, label: insertLabel(item) })), preferred, canList ? "沒有符合條件的刀片" : "請先設定加工需求");
+    if (pendingInsert && !foundInsert && canList && candidates.length) queryNotice = "原連結指定的刀片不符合目前條件，已依可用規格重新配對。";
     const insert = candidates.find(item => item.id === $("insertId").value) || null;
     const holders = insert ? window.EngravingCore.getHolders(catalog, insert, state) : [];
     const foundHolder = renderOptions($("holderId"), holders.map(item => ({ value: item.id, label: `${item.partNumber} · ${item.shankLabel} · L ${numberText(item.length)} mm` })), preferredHolder, insert ? "沒有適用刀柄" : "請先選擇刀片");
     if (pendingHolder && !foundHolder && insert) queryNotice = "原連結刀柄不符合目前刀片或材料限制，已重新配對。";
     const holder = holders.find(item => item.id === $("holderId").value) || null;
+    // 分享連結若已失去原配對，舊手動值不可寫回新刀具，也不能進入換算。
+    if (manual && ((pendingInsert && !foundInsert) || (pendingHolder && !foundHolder) || insert?.status !== "match")) {
+      manual = false;
+      resetValues = true;
+      $("rpm").value = $("feed").value = "";
+    }
     pendingInsert = ""; pendingHolder = "";
     state = readState();
     const cutting = window.EngravingCore.selectCutting(catalog, insert, state);
@@ -154,6 +179,7 @@
     const insertNotes = unique((insert?.status === "review" ? insert.notes || [] : []).concat(queryNotice));
     $("pairingNotice").hidden = insertNotes.length === 0;
     $("pairingNotice").textContent = insertNotes.join(" ");
+    renderAdvice(filter, insert);
     renderSelected(insert, holder);
     renderCalculation(state, filter, insert, holder, cutting, recommendation);
     updateURL(state);
@@ -161,7 +187,6 @@
 
   function updateValues() {
     if (!catalog || !lastFilter) return;
-    closeZoom();
     manual = true;
     const state = readState();
     const insert = lastFilter.candidates.find(item => item.id === state.insertId) || null;
@@ -210,7 +235,7 @@
       `F=${numberText(result.feedRate, 3)} mm/min；Z下刀進給=${numberText(result.plungeFeed, 3)} mm/min`,
       `${manual ? "手動數值換算" : "型錄範圍中間值：網站可調整起始參考"}；來源：Engraving Tool p.${result.sourcePage}`,
       "寬深僅分別比對型錄範圍；需依刀片確認實際槽形、裝夾及組合額定。單道Ap表不構成完整NC循環。"
-    ].join("\n");
+    ].map(line => window.NINE9_I18N?.translate(line) || line).join("\n");
     try { await navigator.clipboard.writeText(content); $("copyStatus").textContent = "已複製雕刻設定。"; }
     catch { $("copyStatus").textContent = "瀏覽器無法寫入剪貼簿，請使用畫面上的設定值。"; }
   }
@@ -259,7 +284,8 @@
       $("material").insertAdjacentHTML("beforeend", catalog.materials.map(item => `<option value="${escapeHTML(item.id)}">${escapeHTML(item.iso)} · ${escapeHTML(item.label)}</option>`).join(""));
       $("angle").insertAdjacentHTML("beforeend", unique(catalog.inserts.map(item => item.angle)).sort((a, b) => a - b).map(value => `<option value="${value}">${value}°</option>`).join(""));
       $("form").insertAdjacentHTML("beforeend", unique(catalog.inserts.map(item => item.form)).map(value => `<option value="${escapeHTML(value)}">${escapeHTML(formNames[value] || value)}</option>`).join(""));
-      $("notesLink").href = `../Engraving/catalog-notes.html?product=${encodeURIComponent(product)}`;
+      const notes = `../Engraving/catalog-notes.html?product=${encodeURIComponent(product)}`;
+      $("notesLink").href = window.NINE9_I18N?.withLanguage(notes) || notes;
       $("loadStatus").textContent = "";
       $("jobForm").addEventListener("submit", event => event.preventDefault());
       $("jobForm").addEventListener("input", event => { if (event.target.tagName === "INPUT") update(true); });
@@ -272,12 +298,7 @@
       $("exampleButton").addEventListener("click", loadExample);
       $("resetButton").addEventListener("click", reset);
       $("copyButton").addEventListener("click", copySetup);
-      $("zoomDiagram").addEventListener("click", () => { $("zoomCanvas").innerHTML = diagramContext && window.EngravingDiagrams ? window.EngravingDiagrams.render(diagramContext) : diagramMarkup; $("diagramDialog").showModal(); });
-      $("closeDiagram").addEventListener("click", () => $("diagramDialog").close());
-      $("diagramDialog").addEventListener("click", event => { if (event.target !== $("diagramDialog")) return; const rect = $("diagramDialog").getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $("diagramDialog").close(); });
-      // 細節說明共用一份warning來源；主要操作區只顯示阻擋與手動越界事項。
-      const detail = [...document.querySelectorAll(".reference-details")].find(item => item.querySelector("summary")?.textContent === "計算方式與裝夾條件");
-      if (detail) detail.querySelector("div").insertAdjacentHTML("beforeend", '<div id="setupWarnings"></div>');
+      // 詳細警告用固定的 setupWarnings 容器，不以會因語系切換而改變的標題尋找。
       restoreQuery();
     } catch (error) {
       console.error("雕刻資料載入失敗", error);

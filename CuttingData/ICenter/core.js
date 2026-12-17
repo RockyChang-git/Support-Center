@@ -21,12 +21,12 @@ const ICENTER_CORE = (() => {
     return [...distinct.values()];
   }
 
-  function findInserts(data, { standard, form, diameter } = {}) {
+  function findInserts(data, { standard, form, diameter, materialId } = {}) {
     if (!blank(standard) && !["DIN", "ANSI"].includes(standard)) return [];
     if (!blank(form) && !Object.hasOwn(formFamilies, form)) return [];
     const requestedDiameter = blank(diameter) ? null : positiveNumber(diameter);
     if (!blank(diameter) && requestedDiameter === null) return [];
-    return rows(data).filter(insert => {
+    const matches = rows(data).filter(insert => {
       // ANSI 獨立分表；明選 ANSI 時，DIN 的 form 控制不套用、不把它改稱 DIN Form A。
       if (standard === "ANSI" && insert.family !== "ANSI 60°") return false;
       if (standard === "DIN" && insert.family === "ANSI 60°") return false;
@@ -34,6 +34,11 @@ const ICENTER_CORE = (() => {
       // ANSI 也只比原表 mm 值；不重新換算英吋分數，不使用公差或最近值擴張名目配對。
       return requestedDiameter === null || insert.dimensions?.d1 === requestedDiameter;
     });
+    // 保留原孔形及所有可比對的料號。材料有指定時，先列用途明確的刀片，同級依導孔徑及型錄順序排列。
+    if (materialId) matches.sort((a,b) =>
+      Number(gradeListed(data,b.id,materialId)) - Number(gradeListed(data,a.id,materialId))
+      || a.dimensions.d1 - b.dimensions.d1);
+    return matches;
   }
 
   function holdersFor(data, insertId) {
@@ -41,6 +46,17 @@ const ICENTER_CORE = (() => {
     if (!insert) return [];
     return (data?.holders_accessories?.holders || []).filter(holder => holder.ic === insert.ic);
   }
+
+  // p.55 列牌號用途，pp.56–58 給料號和 IC，p.67 僅以 IC/d1 查 S/f。
+  // NC5074 只說明小徑用刀。未列的材料仍待確認，不能用公稱直徑或冷卻圖示補出評級。
+  function gradeListed(data, insertId, materialId) {
+    const insert = lookupInsert(data, insertId);
+    const rule = data?.grade_applications?.[insert?.grade_code];
+    return Boolean(rule?.ic?.includes(insert.ic) && rule.material_ids?.includes(materialId));
+  }
+
+  // 舊版 i center v.s. stainless steel.xls 的要求比 p.67 外冷圖例嚴格，另列提醒，不改寫原表。
+  const stainlessNotice = "Earlier stainless steel guidance requires internal coolant at 5 bar or more. Confirm with the manufacturer before using external coolant.";
 
   function cuttingFor(data, insertId, materialId) {
     const insert = lookupInsert(data, insertId);
@@ -127,7 +143,11 @@ const ICENTER_CORE = (() => {
     if (!withinCatalogRpm) warnings.push(`Entered S is outside the listed ${spindleRange[0]}–${spindleRange[1]} rpm range; it is a custom value.`);
     if (!withinCatalogFeed) warnings.push(`Entered f is outside the listed ${feedRange[0]}–${feedRange[1]} mm/rev range; it is a custom value.`);
     if (insert && material) warnings.push(cutting.reason);
-    if (insert) warnings.push("Material rows are not a per-insert grade approval matrix. Verify the selected grade for the actual workpiece.");
+    const gradeMatch = gradeListed(data,insert?.id,material?.id);
+    if (insert && material) warnings.push(gradeMatch
+      ? "Catalog p. 55 lists this grade for the selected material group."
+      : "Confirm the individual grade for this material.");
+    if (material?.id === 'M-stainless') warnings.push(stainlessNotice);
     if (holder) warnings.push("Same-IC holder pairing is inferred from the catalog interface. The actual holder/clamping speed limit must be confirmed; the pre-balance reference speed is not a maximum safe speed.");
     if (depthValue !== null) warnings.push("Z is the negative of your manually entered depth. It assumes the actual insert tip is touched off at work surface Z0; catalog L1/L2/L3 are not automatically programmed depths.");
     if (insert && depthValue !== null && Number.isFinite(insert.dimensions?.L3) && depthValue > insert.dimensions.L3) warnings.push(`Manual depth ${depthValue} mm exceeds the listed L3 dimension ${insert.dimensions.L3} mm. Check the insert drawing and intended hole form; the entered depth has not been clamped.`);
@@ -149,7 +169,7 @@ const ICENTER_CORE = (() => {
       };
     }
     return {
-      insert, holder, material, cutting, availableHolders, errors, fieldErrors, warnings, missingFields,
+      insert, holder, material, cutting, gradeMatch, availableHolders, errors, fieldErrors, warnings, missingFields,
       valid, canCopy: valid, cuttingValid, status: errors.length ? "invalid" : missingFields.length ? "empty" : "valid",
       rpm: cuttingValid ? rpmValue : null, feed: cuttingValid ? feedValue : null, feedRate: cuttingValid ? rpmValue * feedValue : null,
       depth: valid ? depthValue : null, z: valid ? -depthValue : null,
@@ -158,6 +178,6 @@ const ICENTER_CORE = (() => {
       depthBasis: "User-entered positive depth from work surface Z0, assuming the actual insert tip tool-length reference. Z = −depth; no automatic hole-form depth is derived."
     };
   }
-  return Object.freeze({ finiteNumber, materials, findInserts, holdersFor, cuttingFor, recommendation, calculate });
+  return Object.freeze({ finiteNumber, materials, findInserts, holdersFor, gradeListed, stainlessNotice, cuttingFor, recommendation, calculate });
 })();
 if (typeof module !== "undefined") module.exports = ICENTER_CORE;

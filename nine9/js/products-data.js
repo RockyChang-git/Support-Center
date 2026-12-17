@@ -56,7 +56,7 @@ const PRODUCT_FAMILIES = [
     image: "../img/milling.png",
     href: "../Machining/Milling/index.html",
     products: [
-      { name: "Power Mill", href: "../CuttingData/product.html?product=power-mill" }
+      { name: "Power Mill", href: "../CuttingData/PowerMill/index.html" }
     ]
   },
 
@@ -87,7 +87,7 @@ const PRODUCT_FAMILIES = [
       { name: "V060 / V045", href: "../CuttingData/V060/index.html" },
       { name: "W060", href: "../CuttingData/W060/index.html" },
       { name: "N9MT-W", href: "../CuttingData/N9MTW/index.html" },
-      { name: "NC Spot Drill", href: "../Products/NCSpotDrill/index.html" }
+      { name: "NC Spot Drill (product resources)", href: "../Products/NCSpotDrill/index.html" }
     ]
   },
 
@@ -99,8 +99,8 @@ const PRODUCT_FAMILIES = [
       { name: "Chamfer Mill", href: "../CuttingData/product.html?product=chamfer-mill" },
       { name: "ACE Spot Drill", href: "../CuttingData/AceSpotDrill/index.html?operation=chamfering" },
       { name: "NC Spot Drill", href: "../CuttingData/NCSpotDrill/index.html?operation=chamfering" },
-      { name: "Corner Rounding_RC Type", href: "../CuttingData/product.html?product=corner-rounding-rc" },
-      { name: "Corner Rounding_R Type", href: "../CuttingData/product.html?product=corner-rounding-r" }
+      { name: "Corner Rounding RC Type", href: "../CuttingData/product.html?product=corner-rounding-rc" },
+      { name: "Corner Rounding R Type", href: "../CuttingData/product.html?product=corner-rounding-r" }
     ]
   },
 
@@ -119,8 +119,8 @@ const PRODUCT_FAMILIES = [
     image: "../img/turning.png",
     href: "../Machining/Turning/index.html",
     products: [
-      { name: "NineSwiss Modular Head Turning Tool", href: "../CuttingData/product.html?product=nine-swiss-turning" },
-      { name: "NineSwiss Modular Head Boring Tool", href: "../CuttingData/product.html?product=nine-swiss-boring" }
+      { name: "NineSwiss DM12 · External turning & parting", href: "../CuttingData/product.html?product=nine-swiss-turning" },
+      { name: "NineSwiss DL · Internal turning", href: "../CuttingData/product.html?product=nine-swiss-boring" }
     ]
   },
 

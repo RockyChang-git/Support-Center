@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 背面倒角，橘色標出工件下緣，視角由下往上。 -->
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="#93b6cf" d="M106 6L154 28V93L124 79L106 52Z"/>
+    <path fill="#b6d3e9" d="M23 79L53 93H154L124 79Z"/>
+    <path fill="#d5e9f7" d="M5 6H106V52H5Z"/>
+    <path fill="#f05a1a" stroke="#bc470e" d="M5 52L23 79H124L106 52Z"/>
+  </g>
+</svg>

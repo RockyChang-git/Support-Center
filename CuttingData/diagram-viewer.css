@@ -1,0 +1,73 @@
+/* 與 Power Mill 共用的淺色剖面閱讀方式。只限制示意圖，不改變原廠尺寸圖面板。 */
+button.n9-diagram {
+  display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;
+  padding:12px 14px;border:1px solid #c6dded;border-radius:12px;cursor:zoom-in;
+  font:inherit;font-size:1rem;text-align:left;line-height:1.5;color:#0c2237;
+  background:linear-gradient(180deg,#fff 0%,#f2f8fd 100%);
+}
+button.n9-diagram:hover {border-color:#0067ad;background:#f3f9ff}
+.n9-diagram .n9-diagram-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+  font-size:1rem;font-weight:700;color:#075b96;overflow-wrap:anywhere;
+}
+.n9-diagram .n9-diagram-heading::after {
+  content:"";width:20px;height:20px;flex:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230067ad' stroke-width='1.35'%3E%3Ccircle cx='6.5' cy='6.5' r='5'/%3E%3Cpath d='M10.3 10.3L15 15M4 6.5H9M6.5 4V9'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.n9-diagram > svg {display:block;width:100%;height:auto;align-self:center;margin:6px auto}
+.n9-diagram .n9-diagram-caption {display:block;color:#264962;font-size:.94rem;font-weight:600;overflow-wrap:anywhere;text-align:center;font-variant-numeric:tabular-nums}
+.n9-diagram-caption:empty {display:none}
+[data-diagram-zoom]:focus-visible,.n9-diagram-dialog :is(button,.n9-zoom-pane):focus-visible {outline:3px solid #0067ad;outline-offset:2px}
+html:has(.n9-diagram-dialog[open]) {overflow:hidden}
+.n9-diagram-dialog {
+  width:min(940px,96vw);max-width:none;max-height:94vh;max-height:94dvh;
+  background:#fff;color:#0c2237;margin:auto;border:0;border-radius:16px;
+  padding:0;box-shadow:0 15px 70px #00142645;overscroll-behavior:contain;
+  font:1rem/1.45 Arial,"Microsoft JhengHei","Yu Gothic",sans-serif;
+}
+.n9-diagram-dialog[open] {display:flex;flex-direction:column}
+.n9-diagram-dialog::backdrop {background:rgba(6,27,46,.56)}
+.n9-dialog-top,.n9-zoom-actions,.n9-scale-controls {display:flex;align-items:center}
+.n9-dialog-top {flex:none;justify-content:space-between;gap:12px;padding:12px 16px 10px 22px}
+.n9-dialog-top h2 {margin:0;font-size:clamp(1.07rem,2.5vw,1.34rem);line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.n9-diagram-dialog button {
+  flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;
+  color:#005f9e;font-size:1.45rem;font-weight:600;line-height:1;
+  cursor:pointer;padding:0 10px;background:transparent;border:0;border-radius:9px
+}
+.n9-diagram-dialog button:disabled {color:#879bad;cursor:default}
+.n9-diagram-dialog button[data-switch] {margin-left:auto;font-size:1rem;background:#edf6ff;border:1px solid #b4d8f1}
+.n9-diagram-dialog button[hidden] {display:none}
+.n9-diagram-dialog button:enabled:hover {background:#e0f0ff}
+.n9-dialog-bottom {padding:12px 22px 16px;flex:none}
+.n9-diagram-dialog #n9-zoom-info {margin:0 auto 10px;text-align:center;font-size:1.05rem;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.n9-zoom-actions {flex-wrap:wrap;gap:8px 16px;justify-content:space-between}
+.n9-scale-controls {background:#f2f8fe;border:1px solid #c8deef;border-radius:10px}
+.n9-scale-controls button[data-scale="0"] {min-width:72px;font-size:1rem;font-variant-numeric:tabular-nums}
+.n9-pan-hint,.n9-zoom-actions small {font-size:.9rem;color:#49657c}
+.n9-zoom-pane {
+  min-height:80px;flex:0 1 auto;outline-offset:-3px!important;overflow:auto;overscroll-behavior:contain;
+  background:#f4f9fd;user-select:none;scrollbar-color:#9fbccf #ebf4fc;
+}
+.n9-zoom-pane.n9-can-pan {cursor:grab}
+.n9-zoom-pane.n9-can-pan:active {cursor:grabbing}
+.n9-zoom-pane > svg {display:block;height:auto!important;min-width:0!important;max-width:none!important;max-height:none!important;margin:0 auto}
+@media (max-width:575.98px){
+  button.n9-diagram {padding:10px}
+  .n9-dialog-top {padding:6px 8px 6px 14px}
+  .n9-dialog-bottom {padding:10px 12px}
+  .n9-zoom-actions {justify-content:center;gap:6px 12px}
+  .n9-zoom-actions small {width:100%;text-align:center}
+  .n9-diagram-dialog #n9-zoom-info {font-size:.95rem}
+}
+@media (max-height:490px){
+  .n9-diagram-dialog {max-height:98vh;max-height:98dvh}
+  .n9-dialog-top,.n9-dialog-bottom {padding:3px 12px}
+  .n9-dialog-bottom {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .n9-diagram-dialog #n9-zoom-info {font-size:.875rem;margin:0;max-height:4.6em;overflow:auto}
+  .n9-pan-hint,.n9-zoom-actions small {display:none}
+}
+@media print {
+  .n9-diagram-dialog[open],.n9-diagram .n9-diagram-heading::after {display:none}
+  button.n9-diagram {break-inside:avoid}
+}

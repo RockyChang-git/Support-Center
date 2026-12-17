@@ -250,7 +250,9 @@
       var peripheryIsListed = (catalog.product.periphery_inserts || []).some(function (insert) {
         return insert.part_no_as_printed === tool.peripheryModel && insert.grade === result.peripheryGrade;
       });
-      if (!centerIsListed || !peripheryIsListed) {
+      // 初篩及詳頁共用此核對結果，不能用一側已列的刀片替另一側背書。
+      result.insertVerified = centerIsListed && peripheryIsListed;
+      if (!result.insertVerified) {
         addNote(result, 'missing', '資料列牌號尚未找到對應的實體中心或外周刀片，不自動拼造訂購料號。');
         result.vcRange = null;
         result.feedRange = null;

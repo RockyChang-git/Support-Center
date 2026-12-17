@@ -1,10 +1,199 @@
-/* 沿用已確認的 Spotting 外觀，讓其他加工分類維持相同欄位、卡片與手機操作。 */
-@import url('../Spotting/styles.css');
-.setup-details{margin:18px 0;color:var(--finder-muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.setup-details>div{margin-bottom:12px}.setup-details dt{font-weight:700;color:var(--finder-ink)}.setup-details dd{margin:3px 0 0}
-.finder-card[open]{display:flex;flex-direction:column}.finder-card .card-body-content{display:flex;flex-direction:column;flex:1}.finder-card .card-action{margin-top:auto}
-.card-kicker{font-size:14px}.filter-errors{color:#a33c12;background:#fff5ef;border-left:3px solid var(--finder-orange);padding:12px 16px;margin:18px 0 0;font-size:16px}
-.status-surface{padding:28px;border:1px solid #d7e6f0;border-top:3px solid var(--finder-blue);border-radius:14px;background:white;box-shadow:0 10px 30px #0c223707}
-.status-surface p,.status-surface li{font-size:16px;line-height:1.6}.status-surface .btn{min-height:44px;display:inline-flex;align-items:center;font-size:16px}
-.finder-page .status-surface .btn-primary{color:#fff;background:#f05a1a;border-color:#f05a1a}.finder-page .status-surface .btn-primary:hover{background:#d84b0f;border-color:#d84b0f}
-@media(max-width:575.98px){.status-surface{padding:20px}.finder-card:not([open]) .card-body-content{display:none}}
+/* 加工初篩 7:4:1 配色，白底的比較清單、淡藍的操作面板、橘色的重點動作。
+   保留網站共用網格，顏色和控制項限於分類頁。 */
+@import url("./material-options.css");
+.finder-page {
+  --ink:#0c2237;--blue:#0067ad;--action:#f05a1a;--soft:#e9f4ff;--muted:#48657c;--line:#c9dce9;
+  color:var(--ink);font-family:Arial,"Microsoft JhengHei",sans-serif;
+  font-variant-numeric:tabular-nums;padding:16px 0 48px
+}
+.finder-page .container-xl{max-width:1260px;padding-inline:clamp(14px,2vw,24px)}
+.finder-page [hidden]{display:none!important}
+.finder-page :is(h1,h2,h3,p){margin:0}
+.finder-page :is(a,button,summary){text-decoration:none;color:var(--blue)}
+.finder-page :is(button,summary){min-height:44px;cursor:pointer;border:none;background:none;padding:0;font-weight:600}
+.finder-page :is(button,a,summary,input,select,[tabindex]):focus-visible{outline:3px solid #0067ad;outline-offset:3px}
+.finder-page :is(button,input,select){scroll-margin-top:76px}
+.finder-page summary{display:flex;align-items:center;list-style:none}
+.finder-page summary::-webkit-details-marker{display:none}
+.finder-trail{font-size:.9rem;margin-bottom:16px;color:#34536a}
+.finder-trail a:hover,.finder-page .text-control:hover{text-decoration:underline;text-underline-offset:4px}
+.finder-heading h1{font-size:clamp(2.1rem,4vw,3rem);line-height:1.08;font-weight:800;letter-spacing:-.035em}
+.finder-heading .lead-note{font-size:1.06rem;color:var(--muted);line-height:1.4}
+.finder-examples{position:relative;z-index:5;flex:none}
+.finder-examples summary,.finder-lookup{display:flex;align-items:center;gap:9px;border-radius:10px;border:1px solid #bdd4e6;background:#fff;min-height:44px;padding:0 14px;font-size:.95rem}
+.finder-examples summary::after,.finder-advanced summary::after,.finder-page .mobile-chevron::after{
+  content:"";display:block;border:solid currentColor;border-width:0 1.8px 1.8px 0;width:8px;height:8px;transform:translateY(-2px) rotate(45deg)
+}
+.finder-page details[open]>summary::after,.finder-page details[open]>summary .mobile-chevron::after{transform:translateY(2px) rotate(225deg)}
+#exampleList{position:absolute;top:calc(100% + 6px);right:0;width:max-content;min-width:100%;max-width:min(310px,90vw);border-radius:12px;border:1px solid var(--line);background:white;padding:6px;box-shadow:0 10px 32px #0c22371f}
+#exampleList button{display:block;text-align:left;padding:8px 12px;width:100%;border-radius:8px;color:var(--ink);font-size:.94rem}
+#exampleList button:hover,.finder-examples summary:hover{background:var(--soft)}
+.finder-layout{display:grid;grid-template-columns:minmax(358px,36%) minmax(0,1fr);align-items:start;gap:clamp(18px,2.3vw,32px)}
+.finder-page :is(.filter-panel,.finder-card,.empty-state){min-width:0;border-radius:15px;border:1px solid var(--line);box-shadow:0 5px 20px #07385909;background:white}
+.finder-page .filter-panel{background:var(--soft);padding:12px clamp(16px,1.7vw,23px) 22px;border-top:3px solid var(--blue);scroll-margin-top:8px}
+.finder-toolbar,.field-top,.results-bar,.finder-advanced summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.finder-toolbar{border-bottom:1px solid #c3daec;margin-bottom:14px;padding-bottom:9px}
+.finder-page h2{display:flex;align-items:center;gap:10px;font-size:1.36rem;line-height:1.25;font-weight:700;letter-spacing:-.025em}
+.finder-toolbar h2 svg{color:var(--blue)}
+.finder-page .text-control{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.9rem}
+.finder-page .text-control span[aria-hidden]{font-size:1.3rem}
+.finder-page #showResults,.finder-page #editFilters{display:none}
+.finder-field{min-width:0}
+#filterFields,.finder-advanced[open]{display:flex;gap:16px;flex-direction:column}
+.finder-field .form-label{display:block;color:var(--ink);font-size:1rem;line-height:1.35;font-weight:700;margin-bottom:9px}
+.finder-page .field-number{color:var(--blue);font-weight:bold;font-size:.875rem;margin-right:8px}
+.field-top{margin-top:-9px}
+.field-top .form-label{margin:0}
+.field-top button[aria-pressed=true]{color:var(--muted);font-weight:400}
+.choice-list{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice-list.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choice-list .finder-choice{
+  position:relative;display:flex;justify-content:center;align-items:center;gap:6px;text-align:center;
+  min-width:0;overflow-wrap:anywhere;padding:8px;font-size:.93rem;line-height:1.3;background:#fff;color:#1b405e;border-radius:9px;border:1px solid #bfd6e7
+}
+.choice-list.illustrated .finder-choice{flex-direction:column;padding:10px 5px 9px}
+.choice-list.illustrated img{max-width:80%;object-fit:contain}
+.choice-list .finder-choice:hover{border-color:#4188bd;background:#f8fcff}
+.choice-list .finder-choice[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.illustrated .finder-choice[aria-pressed=true]{background:white;box-shadow:inset 0 0 0 1.5px var(--blue);color:#004d89}
+.illustrated .finder-choice[aria-pressed=true]::before{content:"";width:9px;height:9px;background:var(--blue);border-radius:50%;position:absolute;top:7px;right:7px}
+.choice-list:is([data-kind=material],[data-kind=rcMaterial],[data-kind=erApplication]) button{justify-content:flex-start;text-align:left;font-weight:500;font-size:.9rem}
+.choice-list[data-kind=erApplication]{grid-template-columns:1fr}
+.choice-list[data-kind=erApplication] .finder-choice{flex-direction:row;padding:7px 20px 7px 11px;gap:12px}
+.choice-list[data-kind=erApplication] img{width:37px;height:37px;flex:none}
+.finder-page :is(.form-control,.form-select){border:1px solid #b5cde1;min-height:46px;border-radius:9px;color:var(--ink);font-size:1rem;background-color:white;min-width:0}
+.finder-input{display:block;position:relative}
+.finder-input>span{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.875rem;pointer-events:none}
+.finder-input input[type=number]{padding-right:38px}
+.finder-page :is(.field-help,.criteria,.group-note,.source-notes){color:var(--muted);font-size:.91rem;line-height:1.45}
+.finder-page .field-help{margin-top:7px}
+.finder-advanced{background:#fff;border:1px solid var(--line);padding:0 13px;border-radius:10px}
+.finder-advanced summary{min-height:48px;font-size:.95rem}
+.finder-advanced[open]{padding-bottom:14px}
+.finder-advanced .finder-field+.finder-field{margin-top:17px}
+.dimension-block{display:grid;align-items:center;grid-template-columns:1fr minmax(0,1.9fr);gap:14px}
+.dimension-block img{width:100%;height:auto}
+.dimension-block .finder-field+.finder-field{margin-top:14px}
+.dimension-block .field-help{font-size:.875rem}
+.finder-page .filter-errors{padding:10px 12px;margin-top:12px;background:#fff4ef;border-left:3px solid var(--action);color:#863706;font-size:.94rem}
+
+/* 白底比較區，保留相同欄寬與刀具代號，整行可點往同一組切削資料。 */
+.finder-results,.results-bar h2,.finder-lookup input{min-width:0}
+#resultCount,.count-tag,#mobileCount{border-radius:24px;padding:5px 11px;color:#00518b;background:#dcefff;white-space:nowrap;font-weight:700;letter-spacing:0;font-size:.96rem}
+.results-bar{margin-bottom:6px}
+#resultsTitle,.finder-card{scroll-margin-top:16px}
+.finder-lookup{width:min(44%,273px);color:#54728a;padding-inline:12px;flex:none}
+.finder-lookup:focus-within{outline:3px solid #0067ad;outline-offset:2px}
+.finder-lookup svg{flex:none}
+.finder-lookup input{width:100%;border:none;min-height:40px;color:var(--ink);outline:none!important;font-size:1rem}
+#activeFilters,.list-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#activeFilters:not(:empty){margin:10px 0}
+#activeFilters button,#recovery button{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;background:#e5f2ff;color:#084c82;padding:5px 10px;min-height:34px;border:1px solid #b7d8f1;border-radius:9px;overflow-wrap:anywhere;text-align:left;line-height:1.3}
+#activeFilters button:hover,#recovery button:hover{background:white;border-color:var(--blue)}
+#activeFilters button span[aria-hidden]{font-size:1.15rem}
+.chip-label{font-weight:400}
+.finder-page .criteria{margin:5px 0 14px}
+.finder-card+.finder-card{margin-top:16px}
+.finder-card summary{padding:16px 18px;gap:11px;color:var(--ink);cursor:default}
+.finder-card summary>img{background:#ebf5fd;padding:6px;border-radius:10px;object-fit:contain;flex:none}
+.finder-card summary>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.finder-card .group-title{display:block;font-size:1.17rem;font-weight:700;line-height:1.3;letter-spacing:-.015em}
+.finder-card .group-note{display:block;margin-top:2px;font-weight:400}
+.finder-card .count-tag{margin-left:auto;font-size:.875rem;background:#eaf5ff}
+.finder-card .mobile-chevron{display:none}
+.spec-table{--layout:1.6fr 1fr 1fr 1fr 32px}
+.spec-table.cols-3{--layout:1.55fr 1fr 1fr 32px}
+.spec-table.cols-5{--layout:1.9fr 1fr 1fr 1fr 1fr 32px}
+/* 倒角指定材質及寬度時保留牌號與接觸徑，避免操作箭頭掉到下一行。 */
+.spec-table.cols-6{--layout:1.85fr 1fr .84fr 1fr .85fr 1fr 32px}
+.spec-table :is(.spec-head,.spec-row){display:grid;grid-template-columns:var(--layout);gap:12px;align-items:center;padding:10px 18px;line-height:1.32;color:#1d405b;font-size:.94rem;overflow-wrap:anywhere}
+.spec-table .spec-head{padding-block:8px;background:#eef6fd;color:#435f75;font-weight:600;font-size:.875rem;line-height:1.3}
+.spec-table .spec-row{min-height:60px;border-top:1px solid #e5edf4}
+.spec-table .spec-row:last-child{border-radius:0 0 14px 14px}
+.spec-cell:first-child{font-weight:700;color:#06375f}
+.spec-cell small{display:block;font-weight:400;margin-top:3px;color:var(--muted);font-size:.875rem}
+.next-mark{display:grid;place-items:center;border-radius:50%;width:32px;height:32px;color:var(--ink);background:var(--action)}
+.spec-table .spec-row:is(:hover,:focus-visible,[aria-current]){background:#f1f8ff}
+.spec-row:is(:hover,:focus-visible) .next-mark{background:#ff793e;box-shadow:0 0 0 4px #ffeadc}
+.spec-row:is(:hover,:focus-visible) .spec-cell:first-child>span:nth-child(2){text-decoration:underline;text-underline-offset:3px}
+.list-controls{border-top:1px solid var(--line);justify-content:center;font-size:.9rem}
+.list-controls button{min-width:44px;padding-inline:12px}
+.list-controls button[aria-label]{font-size:1.4rem}
+.list-controls button:disabled{opacity:.38;cursor:default}
+.list-controls button:enabled:hover{background:var(--soft);border-radius:8px}
+.empty-state{text-align:center;padding:30px 19px;margin-top:15px}
+.empty-state h3{font-size:1.2rem;font-weight:bold}
+.empty-state p{margin:9px auto;color:var(--muted)}
+#recovery button{margin:4px;min-height:44px}
+.source-notes{border-top:1px solid var(--line);padding-top:10px}
+.source-notes summary{gap:10px}
+.source-notes summary::before{content:"+";font-size:1.3rem}
+.source-notes[open] summary::before{content:"−"}
+@media(min-width:900px){
+  /* 較長的一欄先捲至底，另一欄繼續操作時才固定，避免遮住末端欄位。 */
+  .finder-layout> :is(.finder-results,.filter-panel){position:sticky;top:min(12px,calc(100vh - var(--panel-height,100vh) - 10px))}
+}
+@media(min-width:646px){
+  .spec-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+}
+@media(min-width:900px) and (max-width:1110px){
+  .finder-layout{grid-template-columns:330px minmax(0,1fr);gap:16px}
+  .spec-table :is(.spec-head,.spec-row){padding-inline:12px;gap:7px;font-size:.875rem}
+  .finder-card summary{padding:13px}
+  .finder-card .group-title{font-size:1.08rem}
+}
+@media(max-width:899.98px){
+  .finder-page .container-xl{max-width:740px}
+  .finder-layout{grid-template-columns:minmax(0,1fr);gap:20px}
+  .finder-toolbar{position:sticky;top:0;z-index:2;background:var(--soft);padding:9px 0;margin-top:-8px}
+  .finder-toolbar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .finder-page #showResults{display:flex;align-items:center;gap:8px;border-radius:9px;padding:0 13px;min-height:46px;background:var(--action);color:var(--ink)}
+  #showResults #mobileCount{background:#fff;padding:2px 8px}
+  .finder-page #editFilters{display:flex;margin:12px auto}
+  #activeFilters button{min-height:44px}
+  .dimension-block{grid-template-columns:minmax(84px,132px) 1fr}
+  .choice-list[data-kind=erApplication]{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+}
+@media(max-width:645.98px){
+  .finder-page{padding-top:11px}
+  .finder-trail{margin-bottom:10px}
+  .finder-heading{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px!important;margin-bottom:16px!important}
+  .finder-heading>div{display:contents}
+  .finder-heading h1{font-size:clamp(1.55rem,6.5vw,2.1rem);letter-spacing:-.025em;margin-bottom:0!important;overflow-wrap:anywhere}
+  .finder-heading .lead-note{grid-column:1/-1;grid-row:2;font-size:1rem}
+  .finder-examples summary{font-size:.875rem;padding-inline:9px}
+  .finder-examples summary svg{display:none}
+  .finder-page .filter-panel{padding:10px 14px 18px}
+  .choice-list.illustrated img{width:62px;height:40px}
+  .choice-list .finder-choice{font-size:.875rem;padding:7px}
+  .results-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .finder-lookup{width:100%}
+  .finder-results h2{font-size:1.18rem}
+  .finder-page .criteria{margin-top:10px}
+  .finder-card summary{padding:12px;gap:9px}
+  .finder-card .group-title{font-size:1.06rem}
+  .finder-card .group-note{font-size:.875rem}
+  .spec-table .spec-head{display:none}
+  .spec-table .spec-row{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.91rem;padding:12px 52px 12px 14px;position:relative}
+  .spec-cell:first-child{width:100%;font-size:1rem}
+  .spec-cell small{display:inline-block;margin-left:8px}
+  .spec-cell:first-child .spec-label{display:none}
+  .spec-label{color:var(--muted);font-size:.875rem}
+  .next-mark{position:absolute;right:12px}
+}
+@media(max-width:575.98px){
+  .finder-card summary{cursor:pointer;display:grid;grid-template-columns:42px minmax(0,1fr) 28px;gap:6px 10px;border-left:3px solid var(--action);border-radius:13px}
+  .finder-card summary>img{grid-row:1/3;width:42px;height:42px}
+  .finder-card .count-tag{grid-column:2;margin:0;justify-self:start;padding:3px 8px;white-space:normal}
+  .finder-card .mobile-chevron{grid-column:3;grid-row:1/3;display:grid;place-items:center;width:28px;height:28px;color:var(--blue);background:var(--soft);border-radius:50%}
+  .finder-card:not([open]) .group-note{display:none}
+}
+@media(max-width:380px){
+  .finder-heading{display:flex!important;flex-wrap:wrap}
+  .finder-heading .lead-note{order:3}
+  .finder-page #showResults{font-size:.875rem;padding:0 9px}
+  .finder-page #showResults span[aria-hidden]{display:none}
+  .choice-list.illustrated.cols-3{grid-template-columns:1fr}
+  .choice-list.illustrated.cols-3 button{flex-direction:row;justify-content:flex-start;padding:6px 16px 6px 8px}
+  #exampleList{right:auto;left:0;max-width:78vw}
+}

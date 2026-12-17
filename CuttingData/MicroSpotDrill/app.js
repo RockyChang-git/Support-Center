@@ -34,15 +34,31 @@
     if(d<min)return `Ø${fmt(d,6)} mm is too small. Minimum nominal opening: Ø${fmt(min)} mm.`;
     return "No insert and grade match this material, angle and diameter.";
   }
-  function refreshSelections({reportCleared=false}={}) {
+  let pendingVariant="";
+  function refreshSelections({reportCleared=false, materialChange=false}={}) {
     const values=input();
     const candidates=completeWorkpiece(values)?core.findCandidates(data,values):[];
-    const previousVariant=controls.variant.value, previousHolder=controls.holder.value;
-    fillOptions(controls.variant,candidates.map(candidate=>({value:candidate.id,label:`${candidate.insert.id} · ${candidate.variant.gradeId} · ${candidate.id}`})),previousVariant);
+    // 初篩未填齊材料或直徑時暫存料號，待條件完整才查表。換料只可切至同幾何的唯一相容牌號。
+    const previousVariant=controls.variant.value||pendingVariant, previousHolder=controls.holder.value;
+    pendingVariant=completeWorkpiece(values)?"":previousVariant;
+    let preferred=previousVariant;
+    if (materialChange && previousVariant && !candidates.some(candidate=>candidate.id===previousVariant)) {
+      const prior=data.inserts.find(item=>item.variants.some(variant=>variant.orderCode===previousVariant));
+      const sameGeometry=candidates.filter(item=>item.insert.id===prior?.id);
+      if(sameGeometry.length===1) preferred=sameGeometry[0].id;
+    }
+    fillOptions(controls.variant,candidates.map(candidate=>({value:candidate.id,label:`${candidate.insert.id} · ${candidate.variant.gradeId} · ${candidate.id}`})),preferred);
+    const advice=$("insertAdvice");
+    const pending=completeWorkpiece(values) && !candidates.length && core.findCandidates(data,{...values,material:""}).length>0;
+    advice.hidden=Boolean(values.material) && !pending && !candidates.length;
+    advice.classList.toggle("is-pending",pending||!values.material);
+    advice.innerHTML=candidates.length
+      ? `<span>Matching inserts</span><strong>${esc([...new Set(candidates.map(item=>item.variant.gradeId+(item.hardnessMax?" (HRC < "+item.hardnessMax+")":"")))].join(" · "))}</strong>${candidates.map(item=>`<small>${esc(item.variant.partNumber+" · "+item.id)}</small>`).join("")}`
+      : !values.material?"<span>Select a workpiece material to check the insert grade.</span>":pending?"<span>Pending manufacturer confirmation</span>":"";
     const holderOptions=core.holderOptions(data,values);
     fillOptions(controls.holder,holderOptions.map(holder=>({value:holder.partNumber,label:`${holder.partNumber} · Ø${holder.shankDiameterMm} · L${holder.lengthMm} · ${holder.shankMaterial}${holder.available?"":" · Al / Al-alloy only"}`,disabled:!holder.available})),previousHolder);
     const cleared=[];
-    if(previousVariant&&!controls.variant.value)cleared.push("The previous insert was cleared because it no longer matches the workpiece and spot.");
+    if(previousVariant&&!pendingVariant&&!controls.variant.value)cleared.push("The previous insert was cleared because it no longer matches the workpiece and spot.");
     if(previousHolder&&!controls.holder.value)cleared.push("The previous holder was cleared. The XL holder requires aluminum or aluminum alloy.");
     if(reportCleared){$("selectionNotice").textContent=cleared.join(" ");$("selectionNotice").hidden=!cleared.length;}
     controls.variant.disabled=!candidates.length;
@@ -118,16 +134,28 @@
     $("conversionNote").textContent=state.derivedVc!==null?`Converted Vc = π × D × S / 1000 = ${fmt(state.derivedVc,3)} m/min. This is a conversion, not a catalog Vc recommendation.`:"Converted Vc can be viewed after a complete cutting setup is entered.";
     $("assemblyNote").textContent=holder?`Screw ${holder.screw} · tightening torque ${holder.torqueNm} Nm · key ${holder.key}. A torque screwdriver is recommended.${holder.rawUnbalanceNote?` XL catalog note: ${holder.rawUnbalanceNote}.`:""}`:"Select a holder for its screw, torque and key information.";
     $("geometryFormula").textContent=measured?`t = tref + (D − Dref) / [2 × tan(α/2)]; Z = −t. Dref ${fmt(geometry.referenceDiameter,8)} mm at tref ${fmt(geometry.referenceDepth,8)} mm. Single-point calibration of the same assembly; Re is not modeled.`:"Nominal t = (D − Wmin) / [2 × tan(α/2)]; Z = −t. This is a derived straight-face / short-flat-tip model, not a manufacturer-verified Z formula. The tool axis is perpendicular to a flat/local-flat work surface; Re is not modeled.";
-    $("diagramCanvas").innerHTML=MICRO_SPOT_DIAGRAMS.renderSection({insert,diameter:core.finiteNumber(values.diameter),geometry});
+    drawSection();
     $("mobileResults").hidden=!state.cuttingValid;
     $("mobileResults").setAttribute("aria-label",`View cutting setup: spindle speed ${fmt(state.rpm,0)} rpm, feed rate ${fmt(state.feedRate,3)} mm/min, ${measured?"measured-reference":"nominal"} Z ${selected&&geometry.valid?`${fmt(geometry.z,8)} mm`:"unavailable"}.`);
     copyText=state.canCopy&&!urlIssues.size?buildCopy(values):"";
     if(!urlIssues.size)updateURL(values);
   }
+  // 只重繪有文字換行的 SVG，切換語言時保留使用者選型和校正值。
+  function drawSection() {
+    if (!state) return;
+    $("diagramCanvas").innerHTML=MICRO_SPOT_DIAGRAMS.renderSection({
+      insert:state.selected?.insert, diameter:core.finiteNumber(controls.diameter.value), geometry:state.geometry
+    });
+  }
+  document.addEventListener("nine9:languagechange",drawSection);
+  document.addEventListener("DOMContentLoaded",drawSection,{once:true});
   function updateURL(values) {
     const params=new URLSearchParams();
     for(const name of ids)if(values[name]!=="")params.set(name,values[name]);
-    const search=params.toString();history.replaceState(null,"",`${location.pathname}${search?`?${search}`:""}${location.hash}`);
+    // 未填材料或直徑之前仍保留明確帶入的訂購碼，重新整理後再依實際條件核對。
+    if (pendingVariant && !values.variant) params.set("variant",pendingVariant);
+    const search=params.toString(),url=`${location.pathname}${search?`?${search}`:""}${location.hash}`;
+    history.replaceState(null,"",window.NINE9_I18N?.withLanguage(url) || url);
   }
   function buildCopy(values) {
     const item=state.selected, insert=item.insert, geometry=state.geometry;
@@ -182,7 +210,11 @@
   async function start() {
     try {
       const response=await fetch("./data.json");if(!response.ok)throw Error("Catalog data failed to load");data=await response.json();
-      for(const material of data.materials)controls.material.add(new Option(material.catalogLabel,material.id));
+      for(const material of data.materials){
+        const option = new Option(material.catalogLabel,material.id);
+        option.dataset.iso = material.isoGroup;
+        controls.material.add(option);
+      }
       fillOptions(controls.variant,data.inserts.flatMap(insert=>insert.variants.map(variant=>({value:variant.orderCode,label:variant.partNumber}))),"");
       fillOptions(controls.holder,data.holders.map(holder=>({value:holder.partNumber,label:holder.partNumber})),"");
       for(const id of ids){const existing=controls[id].getAttribute("aria-describedby")||"";if($(`${id}Error`))controls[id].setAttribute("aria-describedby",`${existing} ${id}Error`.trim());}
@@ -195,7 +227,7 @@
     // 保留舊 S/f 時重新標示來源，不能仍宣稱它們是新材料／機台範圍的中點。
     if(["material","angle","variant","machineMaxRpm"].includes(id)&&origin!=="manual")origin="retained";
     if(id==="material"&&controls.material.value!=="nonFerrous")controls.nonFerrousType.value="";
-    if(["material","angle","diameter","nonFerrousType"].includes(id))refreshSelections({reportCleared:true});
+    if(["material","angle","diameter","nonFerrousType"].includes(id))refreshSelections({reportCleared:true,materialChange:id==="material"});
     if(["rpm","feedPerRev"].includes(id))origin="manual";render();
   });
   for(const [id,step,digits] of [["diameter",.001,6],["referenceDiameter",.001,6],["referenceDepth",.001,6],["rpm",100,0],["feedPerRev",.001,6]]) {
@@ -204,9 +236,9 @@
     controls[id].addEventListener("wheel",event=>{if(document.activeElement!==controls[id])return;event.preventDefault();adjust(event.deltaY<0?1:-1);},{passive:false});
   }
   $("exampleButton").addEventListener("click",loadExample);
-  $("resetButton").addEventListener("click",()=>{for(const id of ids)controls[id].value="";controls.geometryMode.value="nominal";calibrationAssembly=null;urlIssues.clear();origin="manual";example=false;$("selectionNotice").hidden=true;refreshSelections();render();});
+  $("resetButton").addEventListener("click",()=>{pendingVariant="";for(const id of ids)controls[id].value="";controls.geometryMode.value="nominal";calibrationAssembly=null;urlIssues.clear();origin="manual";example=false;$("selectionNotice").hidden=true;refreshSelections();render();});
   $("midpointButton").addEventListener("click",()=>{if(!state?.spindleRange||!state?.feedRange)return;controls.rpm.value=raw((state.spindleRange[0]+state.spindleRange[1])/2);controls.feedPerRev.value=raw((state.feedRange[0]+state.feedRange[1])/2);origin="midpoint";example=false;render();});
-  $("copyButton").addEventListener("click",async()=>{if(!copyText)return;const text=copyText;try{await navigator.clipboard.writeText(text);if(copyText===text)$("copyFeedback").textContent="Cutting setup copied.";}catch{$("copyFeedback").textContent="Copy is unavailable. Select the displayed results to copy them.";}});
+  $("copyButton").addEventListener("click",async()=>{if(!copyText)return;const text=copyText;try{await navigator.clipboard.writeText(text.split('\n').map(line => window.NINE9_I18N?.translate?.(line) ?? line).join('\n'));if(copyText===text)$("copyFeedback").textContent="Cutting setup copied.";}catch{$("copyFeedback").textContent="Copy is unavailable. Select the displayed results to copy them.";}});
   async function layout(part){const response=await fetch(`../../${part}/${part}.html`);if(!response.ok)return;$(`${part}-placeholder`).innerHTML=await response.text();if(part==="header"){const button=$("mobileMenuBtn"),nav=$("topNav");if(!button||!nav)return;button.setAttribute("aria-controls","topNav");button.setAttribute("aria-expanded","false");button.addEventListener("click",()=>{const open=nav.classList.toggle("active");button.setAttribute("aria-expanded",String(open));button.setAttribute("aria-label",open?"Close Menu":"Open Menu");});}}
   Promise.all([layout("header"),layout("footer")]).catch(()=>{});start();
 })();

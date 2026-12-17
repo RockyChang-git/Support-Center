@@ -1,0 +1,140 @@
+/* 加工選型和型錄資料頁專用。間距及欄位沿用 Bootstrap，背景與頁首頁尾由站台共用。 */
+.mill {
+  --ink:#0c2237; --blue:#0067ad; --orange:#f05a1a; --muted:#50687c; --line:#d2e2ef;
+  max-width:1220px; color:var(--ink); font-family:Arial,"Microsoft JhengHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.mill a {color:var(--blue);text-underline-offset:3px}
+.mill a:hover {color:#044c80}
+.mill h1 {font-size:clamp(2.1rem,4vw,3.25rem);letter-spacing:-.035em;font-weight:800;line-height:1.08}
+.mill .muted,.mill .subhead,.mill .end-notes,.mill .form-label span {color:var(--muted)}
+.mill .subhead {font-size:1.125rem}
+.mill .kicker,.mill .category-label {color:var(--blue);font-weight:700;font-size:.875rem}
+.mill .kicker {letter-spacing:.095em;text-transform:uppercase}
+.mill .trail {font-size:.9rem;min-height:46px;padding-top:14px}
+#tool-trail {margin-bottom:18px}
+.mill .trail a,.mill .link-btn {text-decoration:none}
+.mill .trail a:hover,.mill .link-btn:hover {text-decoration:underline}
+.mill .panel,.mill .surface {background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 26px #0c385709}
+.mill .btn,.mill .form-select,.mill .form-control,.mill summary,.mill .action-link,.mill .link-btn {min-height:44px;font-size:1rem}
+.mill .link-btn {font-weight:700;color:var(--blue);font-size:.9375rem}
+.mill .action-link {display:inline-flex;align-items:center}
+.mill .primary,.mill .action-primary {background:var(--orange);border-color:var(--orange);color:#111e29;font-weight:700}
+.mill .primary:hover,.mill .action-primary:hover {background:#ff773b;border-color:#ff773b;color:#111e29}
+.mill .form-label {font-weight:700}
+.mill .form-label span {font-size:.875rem;font-weight:400}
+.mill .form-select,.mill .form-control,.mill .search {border-color:#bed4e3;border-radius:8px;min-height:48px;color:var(--ink)}
+.mill :is(a,input,select,button,summary,[tabindex]):focus-visible,.mill .btn-check:focus-visible + label,.mill .search:focus-within {
+  outline:3px solid #0078c7;outline-offset:3px;box-shadow:none
+}
+.mill .pending-note {border-left:3px solid var(--orange);padding-left:14px}
+.mill .category-picture {width:72px;height:72px;padding:8px;object-fit:contain;background:#ebf6fe;border-radius:12px}
+.mill .catalog-table th {color:#315773;background:#edf6fc}
+.mill .catalog-table :is(td,th) {vertical-align:middle}
+.mill .end-notes {font-size:.9375rem}
+.mill .min-size-zero {min-width:0}
+.mill summary {cursor:pointer;padding-block:10px;color:var(--blue);font-weight:bold}
+.mill .total {background:#deeffd;color:#075990;font-weight:700;font-size:.9375rem;padding:.25rem .75rem;border-radius:2rem}
+/* 主視覺取自 p142 原廠產品實拍，僅用 CSS 取景。 */
+.mast {min-height:176px;padding:16px 0 24px}
+.mast .intro {max-width:59%}
+.product-shot {
+  position:absolute;right:0;top:-22px;bottom:0;width:42%;pointer-events:none;
+  background:url("../PowerMill/images/power-mill.jpg") no-repeat 25% 50% / 133% auto;
+  mix-blend-mode:multiply;
+  mask-image:linear-gradient(to right,transparent,#000 10%,#000 88%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);
+  mask-composite:intersect;
+}
+#filterForm {border-top:3px solid var(--blue)}
+#filterForm .op-choice {
+  height:100%;display:flex;align-items:center;gap:14px;line-height:1.3;cursor:pointer;
+  border:1px solid #cddfea;border-radius:12px;padding:10px 16px;position:relative;background:#fcfdff;
+}
+#filterForm .op-choice:hover {border-color:#76a8c9}
+#filterForm .op-choice strong {font-size:1.0625rem}
+.op-desc {display:block;font-size:.9rem;color:var(--muted);margin-top:5px}
+.op-choice .dot {height:18px;width:18px;flex-shrink:0;border-radius:50%;border:1.5px solid #9bb4c7;margin-left:auto;background:white}
+#filterForm .btn-check:checked + label {background:#edf7ff;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);color:#005a9e}
+.btn-check:checked + .op-choice .dot {border:5px solid var(--blue)}
+.profile {width:clamp(52px,5.2vw,72px);flex:none}
+.mill .search {background:white;border:1px solid #bed4e3;padding:0 14px;color:var(--muted)}
+.search input {background:transparent;border:none;min-width:0;width:235px;min-height:44px;color:var(--ink)}
+.mill .search input:focus-visible {outline:none}
+.mill .cutter-card {overflow:hidden;position:relative}
+.cutter-card::before {content:"";display:block;height:3px;background:linear-gradient(90deg,var(--orange) 26%,var(--blue) 26%)}
+.cutter-card header {padding:20px 22px 16px}
+.tool-crop {width:39%;max-width:240px;display:flex;justify-content:center}
+.holder-photo,.holder-drawing {display:block;max-width:100%;width:100%;height:auto}
+.tool-crop.screw .holder-photo {width:62%}
+.mill .model-line:not([hidden]) {
+  display:grid;align-items:center;grid-template-columns:minmax(184px,2.1fr) .53fr 1fr .5fr .26fr 26px;
+  min-height:50px;gap:8px;padding:8px 20px;color:var(--ink);font-size:.9375rem;text-decoration:none;
+}
+.mill .model-heading:not([hidden]) {background:#eff6fb;color:#415f78;font-size:.875rem;min-height:36px;font-weight:bold}
+.model-line + .model-line {border-top:1px solid #e3edf5}
+.model-no {font-weight:bold;color:#095687;overflow-wrap:anywhere}
+.model-line .go {color:var(--blue);font-size:1.3rem;font-weight:bold;text-align:right}
+.mill a.model-line:hover,.mill a.model-line:focus-visible {background:#fff5ef;outline-offset:-3px}
+.mill a.model-line:hover .go {color:var(--orange)}
+.mill .more {border-top:1px solid #e3edf5;border-radius:0}
+.mill .more:focus-visible {outline-offset:-4px}
+/* 詳細頁的刀體尺寸和切削範圍分區，圖一與圖二各自保留原表數據。 */
+.mill .detail-setup {border-top:3px solid var(--blue)}
+.mill .data-panel {border-top:3px solid var(--orange)}
+.mill .btn-outline-primary {--bs-btn-color:var(--blue);--bs-btn-border-color:var(--blue);--bs-btn-hover-bg:var(--blue)}
+.mill a.btn-outline-primary:hover {color:white}
+.drawing {padding:12px 0;text-align:center}
+.drawing .holder-drawing {max-height:120px;max-width:100%;margin-inline:auto;width:auto}
+.drawing figcaption {font-size:.875rem;color:var(--muted);margin-top:8px}
+.specs,.range-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.specs {border-block:1px solid var(--line);padding-block:14px}
+.param dt {color:var(--muted);font-size:.9375rem;font-weight:400}
+.param dd {font-size:1.125rem;font-weight:bold;margin:2px 0 0}
+.param dd span {font-size:.875rem;font-weight:400;color:var(--muted)}
+.range-pair .param {padding:14px 16px;background:#eef7fe;border-radius:10px}
+.range-pair dd {font-size:clamp(1.35rem,1.95vw,1.75rem);color:#075889;letter-spacing:-.02em}
+@media(max-width:480px){
+  .range-pair {grid-template-columns:1fr}
+  .mill .catalog-table {font-size:.9rem}
+  .mill .catalog-table :is(th,td) {padding:8px 4px}
+  #filterForm .form-label {font-size:.9375rem}
+  #filterForm .btn {flex-shrink:0}
+  #filterForm .form-select {background-position:right .55rem center;padding-right:1.85rem;padding-left:.6rem}
+}
+@media(max-width:399.98px){
+  #filterForm .col-6 {width:100%}
+  #filterForm .profile {width:42px}
+  #filterForm .op-choice {padding-top:18px}
+  #filterForm .op-choice strong {font-size:.875rem}
+  #op-title {font-size:1.0625rem}
+}
+@media(min-width:768px){.mill {padding-inline:24px}}
+@media(max-width:991.98px) {
+  #filterForm .op-choice {gap:6px;padding:10px;flex-direction:column;text-align:center}
+  #filterForm .op-choice .dot {position:absolute;right:10px;top:10px}
+  .mast {min-height:146px}
+  .product-shot {background-size:145% auto;top:0}
+}
+@media(max-width:575.98px) {
+  .mill .subhead {font-size:1rem}
+  .mast {min-height:130px}
+  .mast .intro {max-width:100%}
+  .mast .kicker {font-size:.875rem}
+  .product-shot {height:94px;top:-2px;width:42%;background-position:26% 50%}
+  .mill .trail {padding-top:6px}
+  #filterForm .op-choice {padding:14px 3px 10px}
+  #filterForm .op-choice strong {font-size:.9rem}
+  #filterForm .op-choice .dot {width:13px;height:13px;right:5px;top:5px}
+  #filterForm .btn-check:checked + label .dot {border-width:4px}
+  .op-desc {display:none}
+  .mill .search,.search input {width:100%}
+  .mill .model-line:not([hidden]) {padding:10px 15px;grid-template-columns:1fr 1.4fr 1fr .8fr 32px;gap:3px 7px;font-size:.9rem}
+  .mill .model-line .model-no {grid-column:1/5;font-size:1rem}
+  .model-line .go {grid-row:1/3;grid-column:5}
+  .mill .model-heading:not([hidden]) {display:none}
+  .cutter-card header {padding:18px 14px 12px;background:#f5faff}
+  .cutter-card h3 {font-size:1.05rem}
+  .tool-crop {width:32%;mix-blend-mode:multiply;flex-shrink:0}
+  .tool-crop.screw .holder-photo {width:88%}
+  .mill .category-picture {width:56px;height:56px}
+}

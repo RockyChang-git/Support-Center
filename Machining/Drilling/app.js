@@ -4,7 +4,7 @@
   const scriptRoot = new URL('.', document.currentScript.src);
   const siteRoot = new URL('../../', scriptRoot);
   const Selector = window.DrillingSelector;
-  // 對外預設英文；繁體中文只由網址明確指定，切換時保留目前的加工需求。
+  // 保留工具原有的繁中資料來源。日文由分類字典轉譯英文介面，料號和條件不變。
   const language = new URLSearchParams(location.search).get('lang') === 'zh-TW' ? 'zh-TW' : 'en';
   const chinese = language === 'zh-TW';
   const t = (zh, en) => chinese ? zh : en;
@@ -17,7 +17,7 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   const number = Selector.number;
   const fmt = (value, decimals = 2) => Number.isFinite(value) ? value.toLocaleString(chinese ? 'zh-TW' : 'en-US', { maximumFractionDigits: decimals }) : '—';
-  let packages, materials, state = { ...Selector.defaults };
+  let packages, materials, syncMaterial, state = { ...Selector.defaults };
   const selected = { sd: '', spd: '' };
 
   async function fetchJson(path) {
@@ -45,6 +45,9 @@
     materials = [...new Map(Object.values(packages).flatMap(entry => entry.catalog.materials).map(material => [material.id, material])).values()]
       .filter(material => Object.values(packages).some(entry => entry.core.getMaterialSupport(entry.catalog, material.id, language).supported === true));
     $('material').innerHTML = `<option value="">${t('請選擇材料', 'Select material')}</option>` + materials.map(material => `<option value="${esc(material.id)}">${esc(material.iso)} · ${esc(chinese ? material.label_zh : material.catalog_label)}</option>`).join('');
+    syncMaterial = window.mountFinderMaterials?.($('material'), materials.map(m => ({
+      id:m.id, iso:m.iso, label:chinese ? m.label_zh : m.catalog_label
+    })));
     const query = new URLSearchParams(location.search);
     // 舊網址的不適用材料僅保留狀態，不列入選單；避免清空後誤當成未指定材料而推薦。
     const requestedMaterial = query.get('material');
@@ -58,6 +61,12 @@
       if (query.has(key)) state[key] = query.get(key);
       if ($(key)) { $(key).value = state[key]; state[key] = $(key).value; }
     });
+    $('tolerances').open = Boolean(state.toleranceUpper || state.toleranceLower);
+    // 名目孔徑以兩份實際型錄去重排序，不推估中間缺少的尺寸。
+    const diameters=[...new Set(Object.values(packages).flatMap(({catalog})=>catalog.tools.map(tool=>tool.D)))].sort((a,b)=>a-b);
+    const renderSize=d=>`<button type="button" data-size="${esc(d)}" aria-pressed="false">Ø${esc(d)}</button>`;
+    $('quickDiameter').innerHTML=diameters.filter(d=>[12,16,20,24,30,36].includes(d)).map(renderSize).join('');
+    $('allDiameter').innerHTML=diameters.map(renderSize).join('');
     selected.sd = query.get('sdTool') || '';
     selected.spd = query.get('spdTool') || '';
   }
@@ -73,31 +82,78 @@
   }
 
   function render() {
+    syncMaterial?.();
     const issue = validation();
     const diameter = number(state.diameter), upper = number(state.toleranceUpper), lower = number(state.toleranceLower);
     $('toleranceSummary').textContent = diameter > 0 && upper !== null && lower !== null && lower <= upper ? t(`要求孔徑範圍：${fmt(diameter + lower, 4)}–${fmt(diameter + upper, 4)} mm；公差作為加工需求紀錄。`, `Required hole range: ${fmt(diameter + lower, 4)}–${fmt(diameter + upper, 4)} mm. Tolerances are recorded as job requirements.`) : t('公差選填：上偏差／下偏差，單位 mm。', 'Optional tolerance: upper / lower deviation in mm.');
-    const specialName = state.material === 'non_ferrous' ? t('非鐵金屬', 'Non-ferrous metals') : state.material === 'heat_resistant' ? t('耐熱合金', 'Heat-resistant alloys') : '';
-    const material = materials.find(item => item.id === state.material)?.[chinese ? 'label_zh' : 'catalog_label'] || specialName || (state.material ? t('型錄未列材料', 'Unlisted material') : t('材料未選', 'Material not selected'));
-    $('resultSummary').textContent = issue || [diameter > 0 ? `Ø${fmt(diameter, 4)} mm` : t('孔徑未填', 'Diameter not entered'), number(state.depth) > 0 ? t(`深 ${fmt(number(state.depth))} mm`, `${fmt(number(state.depth))} mm deep`) : t('深度未填', 'Depth not entered'), material].join(' · ');
-    $('dataStatus').textContent = issue || (diameter > 0 && number(state.depth) > 0 ? t('已依孔徑、深度與材料適用性篩選，優先推薦最短可用刀體。', 'Filtered by diameter, depth and material suitability. The shortest suitable body is recommended first.') : t('先填孔徑與深度；材料可接著補齊。', 'Enter the hole diameter and depth first. You can add the material next.'));
-    const groups = issue ? [] : Selector.selectFamilies(packages, state, selected, language);
-    $('recommendationSummary').hidden = groups.length === 0;
-    if (!issue && groups.length === 0) $('dataStatus').textContent = t('目前沒有符合需求的標準刀具，原因如下。', 'No standard tool meets these requirements. See the reasons below.');
-    const filtering = ['diameter', 'depth', 'material'].some(key => state[key] !== '');
-    const preferred = groups.find(group => group.recommended);
-    $('recommendationSummary').textContent = preferred ? t(`優先推薦 ${preferred.product.name}${preferred.chosen.tool.ratio ? ` ${preferred.chosen.tool.ratio}D` : ''} · ${preferred.chosen.tool.id}：可鑽深 T${fmt(preferred.chosen.tool.T)} mm，為符合需求的最短尺寸。`, `Recommended: ${preferred.product.name}${preferred.chosen.tool.ratio ? ` ${preferred.chosen.tool.ratio}D` : ''} · ${preferred.chosen.tool.id}. Drilling depth T${fmt(preferred.chosen.tool.T)} mm — the shortest size that meets your requirements.`) : t('依型錄可鑽深 T 由短到長排列，優先選擇滿足需求深度的最短刀體。', 'Bodies are sorted by catalog drilling depth T. Choose the shortest body that meets your required depth.');
-    $('resultCount').textContent = diameter > 0 && number(state.depth) > 0 ? t(`${groups.filter(group => group.canSelect).length} 個系列可選 · ${groups.reduce((sum, group) => sum + group.matching.length, 0)} 個刀體尺寸符合`, `${groups.filter(group => group.canSelect).length} selectable ${groups.filter(group => group.canSelect).length === 1 ? 'family' : 'families'} · ${groups.reduce((sum, group) => sum + group.matching.length, 0)} matching bodies`) : t(`${groups.length} 個鑽孔系列 · 先填孔徑與深度`, `${groups.length} drill families · Enter diameter and depth first`);
-    $('toolList').innerHTML = groups.map(({ key, product, matching, chosen, shortest, recommended, canSelect, selectionNote }) => {
-      const tool = chosen.tool;
-      selected[key] = tool.id;
-      const status = filtering ? chosen.eligibility : 'ready';
-      const options = matching.map(({ tool: option }) => `<option value="${esc(option.id)}" ${option.id === tool.id ? 'selected' : ''}>${option.id === shortest.tool.id ? t('最短尺寸 · ', 'Shortest · ') : ''}${esc(option.id)} · Ø${fmt(option.D)}${option.ratio ? ` · ${option.ratio}D` : ''} · T${fmt(option.T)} · ${t('柄', 'Shank ')}Ø${fmt(option.shank)}</option>`).join('');
-      const meta = tool.ratio ? `${tool.ratio}D · ${esc(tool.insertModel)} · NC2032` : t(`中心 ${esc(tool.centerModel)} ×${tool.centerQty}／外刃 ${esc(tool.peripheryModel)} ×${tool.peripheryQty}`, `Center ${esc(tool.centerModel)} ×${tool.centerQty} / Periphery ${esc(tool.peripheryModel)} ×${tool.peripheryQty}`);
-      const pdf = new URL(product.directory + 'sources/' + product.pdf, siteRoot);
-      // 停用系列不輸出選型網址，並使用原生 disabled 控制，鍵盤操作也無法誤選。
-      const action = canSelect ? `<a class="btn ${recommended ? 'btn-brand' : 'btn-tool'} m-0" href="${esc(Selector.productUrl(siteRoot, key, state, tool, language))}">${recommended ? t('使用推薦刀體', 'Use recommended body') : t('帶入這支刀體', 'Use this body')} <span aria-hidden="true">→</span></a>` : `<button type="button" class="btn btn-tool m-0" disabled aria-describedby="hub-${key}-availability">${t('暫不開放選用', 'Selection unavailable')}</button>`;
-      const note = selectionNote || (filtering ? chosen.notes[0] || t('尺寸與已填條件符合，進入產品頁取得切削設定。', 'The dimensions and entered conditions match. Continue to the product tool for cutting settings.') : t('先填寫孔徑與深度，開始選型。', 'Enter diameter and depth to start selecting.'));
-      return `<article class="finder-family-card${recommended ? ' is-recommended' : ''}${!canSelect ? ' is-unavailable' : ''}"><div class="finder-card-heading"><span class="finder-family-icon"><img src="${new URL('img/drilling.png', siteRoot)}" alt=""></span><div><span class="tool-family">${esc(product.eyebrow)}</span><h3>${esc(product.name)}</h3>${recommended ? `<span class="recommendation-tag">${t('最短尺寸・優先推薦', 'Shortest · Recommended')}</span>` : ''}</div></div><p class="family-note">${esc(product.note)}</p><span class="match-tag ${canSelect ? esc(status) : 'unavailable'}">${t(`${matching.length} 個${filtering ? '刀體尺寸符合' : '標準刀體'}${!canSelect ? '・暫不開放' : ''}`, `${matching.length} ${filtering ? 'matching' : 'standard'} ${matching.length === 1 ? 'body' : 'bodies'}${!canSelect ? ' · Unavailable' : ''}`)}</span><label class="form-label mt-3" for="hub-${key}-tool">${t('符合條件的刀體', 'Matching body')}</label><select class="form-select family-setup-select" id="hub-${key}-tool" data-family="${key}"${!canSelect ? ` disabled aria-describedby="hub-${key}-availability"` : ''}>${options}</select><p class="family-selected-spec">Ø${fmt(tool.D)} mm · ${t('可鑽深', 'Drilling depth')} T${fmt(tool.T)} mm · ${t('後柄', 'Shank')} Ø${fmt(tool.shank)} mm</p><p class="family-setup-meta">${meta} · ${t('型錄', 'Catalog')} p${tool.sourcePage}</p><p class="family-note" id="hub-${key}-availability">${esc(note)}</p><div class="finder-family-action">${action}<a class="family-catalog-link" href="${pdf}" target="_blank" rel="noopener">${t('產品型錄 PDF', 'Product catalog PDF')} ↗</a></div></article>`;
+    const depth=number(state.depth);
+    const complete=diameter>0 && depth>0 && !issue;
+    const groups=issue ? [] : Selector.selectFamilies(packages,state,selected,language);
+    const filtering=['diameter','depth','material'].some(key=>state[key]!=='');
+    const total=groups.reduce((sum,g)=>sum+g.matching.length,0);
+    const available=groups.filter(g=>g.canSelect).length;
+    $('dataStatus').hidden=true;
+    $('jobIssue').textContent=issue;
+    $('mobileCount').textContent=String(total);
+    $('resultCount').textContent=complete ? `${available} selectable ${available===1?'family':'families'} · ${total} matching ${total===1?'body':'bodies'}` : `${total} ${filtering?'matching':'standard'} ${total===1?'body':'bodies'}`;
+    $('recommendationSummary').hidden=groups.length===0;
+    $('recommendationSummary').textContent=complete
+      ? 'Bodies are sorted by catalog drilling depth T. Choose the shortest body that meets your required depth.'
+      : diameter>0 ? 'Enter the required drilling depth first.' : depth>0 ? 'Enter the finished hole diameter first.' : 'Enter the hole diameter and depth first. You can add the material next.';
+    document.querySelectorAll('[data-size]').forEach(button=>button.setAttribute('aria-pressed',String(diameter===Number(button.dataset.size))));
+    // 已選條件能逐項清除。未識別的網址材料可移除，但不可當成不指定材料繼續推薦。
+    const active=[];
+    const chip=(key,caption)=>`<button type="button" data-clear="${key}"><span class="visually-hidden">Remove filter </span>${caption}<span aria-hidden="true">×</span></button>`;
+    if (diameter>0) active.push(chip('diameter','Ø'+fmt(diameter,4)+' mm'));
+    if (depth>0) active.push(chip('depth','<span>Drilling depth</span> '+fmt(depth,4)+' mm'));
+    if (state.material) {
+      const material=materials.find(item=>item.id===state.material);
+      active.push(chip('material',material?esc(material.iso+' · '+material.catalog_label):'Unlisted material'));
+    }
+    if (state.toleranceUpper || state.toleranceLower) active.push(chip('tolerance','<span>Diameter tolerances</span> '+esc(state.toleranceUpper||'—')+' / '+esc(state.toleranceLower||'—')+' mm'));
+    $('resultSummary').innerHTML=active.join('');
+    $('toolList').innerHTML=groups.map(({key,product,matching,chosen,shortest,grade,recommended,canSelect,selectionNote})=>{
+      const tool=chosen.tool;
+      if (complete) selected[key]=tool.id;
+      const pdf=new URL(product.directory+'sources/'+product.pdf,siteRoot);
+      const photo=new URL(product.directory+'assets/product.jpg',siteRoot);
+      const ds=matching.map(row=>row.tool.D);
+      const maxDepth=Math.max(...matching.map(row=>row.tool.T));
+      const low=Math.min(...ds), high=Math.max(...ds);
+      const range=low===high?'Ø'+fmt(low):'Ø'+fmt(low)+'–'+fmt(high);
+      const dimensions=`<dl class="body-capacity">
+        <div><dt>Catalog diameters</dt><dd>${range} mm</dd></div>
+        <div><dt>Max. listed depth T</dt><dd>${fmt(maxDepth)} mm</dd></div>
+        <div><dt>Body count</dt><dd>${matching.length}</dd></div>
+      </dl>`;
+      // 可選系列沿用最短 T。未選尺寸時不顯示預選料號；不適用的系列只提供型錄查閱。
+      const options=canSelect ? matching.map(({tool:o})=>`<option value="${esc(o.id)}" ${o.id===tool.id?'selected':''}>${o.id===shortest.tool.id?t('最短尺寸 · ','Shortest · '):''}${esc(o.id)} · Ø${fmt(o.D)}${o.ratio?' · '+esc(o.ratio)+'D':''} · T${fmt(o.T)} · ${t('柄','Shank ')}Ø${fmt(o.shank)}</option>`).join('') : '';
+      const setup=canSelect ? `<label class="form-label" for="hub-${key}-tool">Matching body</label>
+        <select class="form-select family-setup-select" id="hub-${key}-tool" data-family="${key}">${options}</select>
+        <dl class="body-capacity">
+          <div><dt>Hole diameter</dt><dd>Ø${fmt(tool.D)} mm</dd></div>
+          <div><dt>Catalog depth T</dt><dd>${fmt(tool.T)} mm</dd></div>
+          <div><dt>Shank Ø</dt><dd>${fmt(tool.shank)} mm</dd></div>
+        </dl>` : dimensions;
+      const advice=grade ? `<div class="n9-recommendation is-compact">
+        <span>${canSelect?'Recommended grade':'Grades by material'}</span>
+        ${key==='sd' ? `<strong>${esc(grade.insertGrade)}</strong>${canSelect?`<span>${esc(tool.insertModel)} ×2</span>`:''}` :
+          `<span><span>Center pilot</span> · <strong>${esc(grade.centerGrade)}</strong>${canSelect?' · '+esc(tool.centerModel):''}</span>
+          <span><span>Periphery</span> · <strong>${esc(grade.peripheryGrade)}</strong>${canSelect?' · '+esc(tool.peripheryModel):''}</span>`}
+        <small>${canSelect ? esc(grade.depthClass)+' · p. '+esc(grade.sourcePage) : 'Complete the hole dimensions to see the insert model.'}</small>
+      </div>` : '';
+      const action=canSelect ? `<a class="btn btn-brand" href="${esc(Selector.productUrl(siteRoot,key,state,tool,window.NINE9_I18N?.language || language))}"><span>${recommended?'Use recommended body':'Use this body'}</span> →</a>` : '';
+      const note=complete ? selectionNote || chosen.notes[0] : '';
+      return `<article class="surface drill-family">
+        <header><div><p class="drill-kicker">${esc(product.eyebrow)}</p><h3>${esc(product.name)}</h3>
+          ${recommended?'<span class="drill-preferred">Shortest · Recommended</span>':''}</div>
+          <img class="photo-${key}" src="${esc(photo.href)}" alt=""></header>
+        <p>${esc(product.note)}</p>
+        ${setup}
+        ${advice}
+        ${note?`<p class="drill-note">${esc(note)}</p>`:''}
+        <div class="drill-actions">${action}<a class="family-catalog-link" href="${esc(pdf.href)}" target="_blank" rel="noopener">Product catalog PDF ↗</a></div>
+      </article>`;
     }).join('');
     $('emptyState').hidden = groups.length > 0;
     const diagnosis = !issue && groups.length === 0 ? Selector.explainNoMatch(packages, state, language) : null;
@@ -123,13 +179,45 @@
     $('languageSwitch').textContent = chinese ? 'English' : '繁體中文';
     $('languageSwitch').setAttribute('lang', chinese ? 'en' : 'zh-Hant');
     $('languageSwitch').setAttribute('hreflang', chinese ? 'en' : 'zh-Hant');
-    document.querySelectorAll('a[data-language-link]').forEach(link => { const url = new URL(link.href); if (chinese) url.searchParams.set('lang', 'zh-TW'); else url.searchParams.delete('lang'); link.href = url.href; });
+    document.querySelectorAll('a[data-language-link]').forEach(link => {
+      const url = new URL(link.href);
+      if (chinese) url.searchParams.set('lang', 'zh-TW');
+      else url.searchParams.delete('lang');
+      link.href = window.NINE9_I18N?.withLanguage(url) || url.href;
+    });
     Object.entries(selected).forEach(([key, value]) => { if (value) query.set(`${key}Tool`, value); });
-    history.replaceState(null, '', `${location.pathname}${query.size ? `?${query}` : ''}${location.hash}`);
+    const url = `${location.pathname}${query.size ? `?${query}` : ''}${location.hash}`;
+    history.replaceState(null, '', window.NINE9_I18N?.withLanguage(url) || url);
   }
 
   function bindEvents() {
-    $('jobForm').addEventListener('submit', event => event.preventDefault());
+    function viewMatches() {
+      const target=$('optionsTitle');
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});
+    }
+    $('viewMatches').addEventListener('click',viewMatches);
+    $('editJob').addEventListener('click',()=>{
+      $('diameter').focus({preventScroll:true});
+      $('filterTitle').closest('section').scrollIntoView({block:'start'});
+    });
+    $('jobForm').addEventListener('submit',event=>{event.preventDefault();viewMatches();});
+    $('jobForm').addEventListener('click',event=>{
+      const button=event.target.closest('[data-size]');
+      if (!button) return;
+      $('diameter').value=button.dataset.size;
+      $('diameter').dispatchEvent(new Event('input',{bubbles:true}));
+      $('diameters').open=false;
+      $('depth').focus();
+    });
+    $('resultSummary').addEventListener('click',event=>{
+      const key=event.target.closest('[data-clear]')?.dataset.clear;
+      if (!key) return;
+      const keys=key==='tolerance'?['toleranceUpper','toleranceLower']:[key];
+      for (const field of keys) $(field).value='';
+      $(keys[0]).dispatchEvent(new Event('input',{bubbles:true}));
+      $('optionsTitle').focus({preventScroll:true});
+    });
     $('jobForm').addEventListener('input', event => {
       if (!Selector.fields.includes(event.target.id)) return;
       // 孔徑／深度一改就重新推薦最短尺寸；其餘條件保留使用者明確選定的刀體。
@@ -143,13 +231,16 @@
       if (!event.target.matches('.family-setup-select') || event.target.disabled) return;
       selected[event.target.dataset.family] = event.target.value;
       render();
+      $(event.target.id)?.focus({preventScroll:true});
     });
     $('exampleButton').addEventListener('click', () => {
+      $('tolerances').open=$('diameters').open=false;
       state = { ...Selector.defaults, diameter: '24', depth: '36', material: 'low_alloy_low' };
       Selector.fields.forEach(key => { if ($(key)) $(key).value = state[key]; });
       selected.sd = ''; selected.spd = ''; render();
     });
     $('resetButton').addEventListener('click', () => {
+      $('tolerances').open=$('diameters').open=false;
       state = { ...Selector.defaults }; selected.sd = ''; selected.spd = '';
       Selector.fields.forEach(key => { if ($(key)) $(key).value = state[key]; });
       render();
@@ -162,5 +253,5 @@
     const core = key === 'sd' ? window.SuperDrillCore : window.SuperPowerDrillCore;
     return [key, { core, catalog: core.normalizeCatalog(catalog, cutting) }];
   })).then(entries => { packages = Object.fromEntries(entries); configure(); bindEvents(); render(); })
-    .catch(error => { $('dataStatus').textContent = `${error.message}${t('。請重新整理頁面，或查看型錄與資料說明。', '. Reload the page or refer to the catalog notes.')}`; console.error(error); });
+    .catch(error => { $('dataStatus').hidden=false; $('dataStatus').textContent = `${error.message}${t('。請重新整理頁面，或查看型錄與資料說明。', '. Reload the page or refer to the catalog notes.')}`; console.error(error); });
 })();

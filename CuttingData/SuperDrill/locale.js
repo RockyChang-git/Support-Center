@@ -309,9 +309,10 @@ function markup(value,lang){
 }
 function apply(root,lang){
  if(!root)return;
- if(root.nodeType===3){root.nodeValue=text(root.nodeValue,lang);return;}
+ // 已由全站語系處理的日文不可再次視為原生中文，避免重繪後漢字被譯成英文。
+ if(root.nodeType===3){if(!globalThis.NINE9_I18N?.isTranslated?.(root))root.nodeValue=text(root.nodeValue,lang);return;}
  if(['SCRIPT','STYLE','CODE','PRE'].includes(root.tagName)||root.hasAttribute?.('data-no-translate'))return;
- if(root.getAttribute){for(const key of ['aria-label','title','alt','placeholder','content']){const value=root.getAttribute(key);if(value)root.setAttribute(key,text(value,lang));}}
+ if(root.getAttribute){for(const key of ['aria-label','title','alt','placeholder','content']){const value=root.getAttribute(key);if(value&&!globalThis.NINE9_I18N?.isTranslated?.(root,key))root.setAttribute(key,text(value,lang));}}
  // 非瀏覽器測試的最小DOM也可明確套用；瀏覽器實際使用childNodes遍歷。
  if(root.nodeType===undefined){if(root.textContent)root.textContent=text(root.textContent,lang);if(root.innerHTML)root.innerHTML=markup(root.innerHTML,lang);}
  for(const child of Array.from(root.childNodes||[]))apply(child,lang);

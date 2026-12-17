@@ -84,8 +84,6 @@ body { color: var(--ink); font-family: Arial, "Microsoft JhengHei", sans-serif; 
 .form-range::-moz-range-thumb { background: var(--blue); }
 :focus-visible { outline: 3px solid #0067ad70; outline-offset: 3px; }
 /* 共用 Header 的漢堡按鈕使用純 CSS 線條，樣板不額外載入圖示字型。 */
-.mobile-menu-btn::before { content: "☰"; }
-.mobile-menu-btn i { display: none; }
 @media (max-width: 991.98px) {
   .result-panel { position: static; }
   .product-heading { padding-bottom: 8px; }

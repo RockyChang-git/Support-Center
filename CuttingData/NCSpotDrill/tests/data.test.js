@@ -31,7 +31,7 @@ test('P60 uses the confirmed CT parent cutting reference without inheriting rati
   assert.equal(p60.cuttingReference.parentInsert, 'N9MT11T3CT-NC40');
   const parent = data.series.find(item => item.id === 'nc14').inserts.find(item => item.part === p60.cuttingReference.parentInsert);
   // 引用母型號的 NC40 適用材料與 P60 用途交集，不把其他牌號的高合金鋼或硬度限制搬進來。
-  assert.deepEqual(p60.cuttingReference.materialIds, ['carbonLow', 'carbonHigh', 'lowAlloy', 'castIron']);
+  assert.deepEqual(p60.cuttingReference.materialIds, ['carbonLow', 'lowAlloy', 'castIron']);
   for (const materialId of p60.cuttingReference.materialIds) {
     assert.ok(parent.materialRatings[materialId] > 0);
     assert.ok(p60.inserts[0].materialIds.includes(materialId));
@@ -243,6 +243,18 @@ test('page 35/37 package numbers resolve to catalog-matched family, insert and h
   }
   const inch = data.catalogPackages.find(item => item.part === '00-99616-14-IN6AL');
   assert.deepEqual([inch.familyId, inch.insertId, inch.holderPart], ['nc14', 'N9MT11T3CT-NC10', '00-99616-14-5/8']);
+});
+
+test('2025–26 pp.36,53 keep supporting-edge grade labels distinct from blank standard cells',()=>{
+  const assembly=data.series.find(item=>item.id==='nc14');
+  const ratings=grade=>assembly.inserts.find(item=>item.grade===grade).materialRatings;
+  assert.equal(ratings('NC40').carbonHigh,undefined);
+  assert.equal(ratings('NC10').highAlloy,undefined);
+  assert.equal(ratings('NC60').highAlloy,2);
+  assert.equal(ratings('H-NC5071').carbonHigh,3);
+  assert.equal(ratings('H-NC5071').highAlloy,3);
+  assert.equal(assembly.inserts.find(item=>item.code==='014234').grade,'H-NC5071');
+  assert.equal(data.series.find(item=>item.id==='nc120').inserts.find(item=>item.code==='014234').grade,'H-NC5071');
 });
 
 test('grade recommendations select catalog-listed material pairings; supporting edges are not auto boosted', () => {

@@ -72,6 +72,20 @@ const HELIX_CORE = (() => {
     return { diameter: d, fz, pitches, kind: "estimated", bounds: [lower.diameter, upper.diameter] };
   }
 
+  // 牌號與切速必須在所選刀具、材料及孔徑的原表節點一致。只允許 fz / Pitch 插值。
+  // 尚未輸入孔徑時，僅呈現整支刀所有節點共通的牌號與切速。
+  function materialRow(tool, materialId, diameter) {
+    if (!materialId || !tool?.table?.length || !tool.insert) return null;
+    const blank = diameter == null || String(diameter).trim() === '';
+    const preset = blank ? null : getSuggestedPresets(tool,materialId,diameter);
+    if (!blank && !preset) return null;
+    const rows = tool.table.filter(row => !preset || preset.bounds.includes(number(row.diameter)))
+      .map(row => row.values?.[materialId]);
+    const first = rows[0], vc = first?.vc?.[tool.series];
+    return first?.grade && positive(vc) && rows.every(value => value?.grade === first.grade && value.vc?.[tool.series] === vc)
+      ? {grade:first.grade,vc:first.vc} : null;
+  }
+
   function calculate(input = {}) {
     const d = number(input.diameter), h = number(input.depth), dc = number(input.dc);
     const pitch = number(input.pitch), vc = number(input.vc), fz = number(input.fz);
@@ -152,7 +166,7 @@ const HELIX_CORE = (() => {
     return result;
   }
 
-  return { getCandidates, getCatalogPresets, getSuggestedPresets, calculate };
+  return { getCandidates, getCatalogPresets, getSuggestedPresets, materialRow, calculate };
 })();
 
 if (typeof module !== "undefined") module.exports = HELIX_CORE;

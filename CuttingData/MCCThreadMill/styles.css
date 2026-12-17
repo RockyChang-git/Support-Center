@@ -61,17 +61,13 @@ body { color: var(--ink); font: 16px Arial, "Microsoft JhengHei", sans-serif; }
 .selected-thread { color: #496579; font-size: 16px; }
 dt { font-size: 14px; color: var(--muted); font-weight: 400; }
 dd { margin: 5px 0 0; font-size: 17px; font-weight: 700; }
-.application-figure { padding: 12px; border-radius: 10px; background: #f0f7fc; }
-.application-figure svg { display: block; width: 100%; height: auto; }
-.application-figure figcaption { text-align: center; color: #557387; font-size: 14px; }
+.selection-detail .n9-diagram > svg { max-width: 360px; }
 .pairing-note { padding: 12px 14px; background: #f5f8fa; border-radius: 7px; }
-.copy-button { min-height: 47px; border: 1px solid var(--orange); background: var(--orange); color: #fff; font-size: 16px; font-weight: 700; }
+.copy-button { min-height: 47px; border: 1px solid var(--orange); background: var(--orange); color: #101f2c; font-size: 16px; font-weight: 700; }
 .copy-button:hover { background: #d64a12; border-color: #d64a12; color: #fff; }
 .copy-feedback { margin-top: 8px; color: var(--blue); font-size: 14px; }
 .copy-feedback:empty { display: none; }
 .scope-note { padding: 0 6px; }
-.mobile-menu-btn::before { content: "☰"; }
-.mobile-menu-btn i { display: none; }
 :focus-visible { outline: 3px solid #0067ad70; outline-offset: 3px; }
 @media (max-width: 991.98px) { .source-note { margin-bottom: 6px; } }
 @media (max-width: 575.98px) {
@@ -88,4 +84,46 @@ dd { margin: 5px 0 0; font-size: 17px; font-weight: 700; }
   .thread-choice { flex-wrap: wrap; }
   .thread-choice strong { flex-basis: 65%; }
 }
+/* 淡藍保留給選型，白底對照型錄。牙系名稱與角度並列，代碼不因換語言跳位。 */
+.selection-panel { background: #e8f4fc; border-color: #bddbed; border-top: 4px solid var(--blue); }
+.selection-panel .mode-switch { background: #d2e7f5; }
+.selection-panel .field-block { margin-bottom: 18px; }
+.selection-panel .field-label { color: var(--ink); font-size: 15px; }
+.selection-panel .side-switch [aria-pressed="true"] { background: white; }
+.selection-panel .side-switch [aria-pressed="true"] svg path:last-child { stroke: var(--orange); stroke-width: 1.8; }
+#standardChoices { display: grid; grid-template-columns: repeat(auto-fit,minmax(60px,1fr)); gap: 7px; }
+@media (min-width:992px), (max-width:575.98px) {
+  #standardChoices { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+#standardChoices button,#sizeChoices button {
+  font-size: 14px; font-weight: 700; min-height: 44px; background: white; color: var(--blue);
+  border-radius: 7px; border: 1px solid #b7d5e9; padding: 4px;
+}
+#standardChoices button[data-standard=""] { grid-column: 1 / -1; }
+#standardChoices button:hover,#sizeChoices button:hover { border-color: var(--blue); }
+#standardChoices button[aria-pressed="true"],#sizeChoices button[aria-pressed="true"] { background: var(--blue); color: white; border-color: var(--blue); }
+#standardInfo { display: flex; flex-wrap: wrap; gap: 3px 12px; color: #39596f; }
+#standardName { font-weight: bold; }
+#standardName:empty { display: none; }
+#sizeSuggestions { margin-top: 12px; }
+#sizeChoices { display: flex; flex-wrap: wrap; gap: 6px; max-height: 148px; overflow-y: auto; padding: 4px; }
+#sizeChoices button { padding-inline: 9px; }
+#selectionDetail,#resultsTitle { scroll-margin-top: 22px; }
+#backToList,.jump-results { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 700; color: var(--blue); }
+.jump-results { color: var(--ink); background: var(--orange); font-size: 15px; gap: 8px; padding: 8px 14px; border-radius: 8px; }
+@media (max-width: 379.98px) {
+  .selection-panel { padding: 14px; }
+  .side-switch button { gap: 4px; padding-inline: 3px; }
+  #standardChoices { gap: 4px; }
+}
+/* 兩欄材料快捷鍵在手機與窄版側欄保留 ISO 色塊。刀桿尺寸逐列換行。 */
+.selection-panel .n9-materials { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.selection-panel .n9-materials button { padding: 6px; gap: 5px; min-width: 0; }
+#holderList summary { color: var(--blue); font-size: 15px; font-weight: 700; min-height: 44px; cursor: pointer; }
+#holderList summary::before { content: "▸"; }
+#holderList[open] summary::before { content: "▾"; }
+#holderRows li { display: flex; flex-wrap: wrap; gap: 5px 15px; justify-content: space-between; padding-block: 10px; font-size: 14px; border-top: 1px solid var(--line); }
+#holderRows span { color: #38576d; }
+#holderRows li, #recommendation, .selected-model, .insert-choice strong { overflow-wrap: anywhere; }
+#threadCalculator .n9-note { border-left: 3px solid var(--orange); padding: 7px 10px; color: #723607; background: #fff8ee; }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; scroll-behavior: auto !important; } }

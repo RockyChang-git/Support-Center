@@ -7,18 +7,29 @@
   <meta name="description" content="選擇V060 / V045雕刻刀片與刀柄，依材料型錄資料設定轉速及每轉進給。">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="../../header/header.css">
+  <script defer src="../../header/language.js"></script>
+  <script defer src="../../Machining/shared/i18n/common.js"></script>
+  <link rel="stylesheet" href="../calculator.css">
+  <script defer src="../calculator.js"></script>
+  <script defer src="../i18n/calculator.js"></script>
+  <script defer src="../i18n/engrave.js"></script>
   <link rel="stylesheet" href="../../footer/footer.css">
   <link rel="stylesheet" href="../../css/site-background.css">
-  <link rel="stylesheet" href="../Engraving/styles.css?v=20261124">
+  <link rel="stylesheet" href="../../Machining/shared/recommendation.css">
+  <link rel="stylesheet" href="../diagram-viewer.css">
+  <script defer src="../diagram-viewer.js"></script>
+  <link rel="stylesheet" href="../Engraving/styles.css?v=20261217">
   <link rel="icon" href="../../favicon.png">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <script src="../Engraving/core.js?v=20261124" defer></script>
-  <script src="../Engraving/diagrams.js?v=20261124-catalog-all" defer></script>
-  <script src="../Engraving/app.js?v=20261124-x060-shape" defer></script>
+  <script src="../Engraving/diagrams.js?v=20261217-section" defer></script>
+  <script src="../Engraving/app.js?v=20261217-section" defer></script>
+  <link rel="stylesheet" href="../precision-detail.css">
+  <script defer src="../precision-detail.js"></script>
 </head>
 <body class="d-flex flex-column min-vh-100" data-product="V060">
 <div id="header-placeholder"></div>
-<main class="eg-page flex-grow-1" id="main-content">
+<main data-precision="engraving" class="eg-page flex-grow-1" id="main-content">
   <div class="container-xl">
     <nav class="page-trail d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="目前位置"><div><a href="../index.html">切削數據</a><span class="mx-2" aria-hidden="true">/</span><span>V060 / V045</span></div><a href="../../Machining/Engraving/index.html">所有雕刻系列</a></nav>
     <header class="eg-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -42,6 +53,7 @@
           <div class="col-12 col-sm-6 col-lg-4" id="materialDetailGroup" hidden><label for="materialDetail" class="form-label">非鐵材料細分</label><select class="form-select" id="materialDetail" name="materialDetail"><option value="unknown">尚未指定</option><option value="aluminum">鋁</option><option value="aluminum_alloy">鋁合金</option><option value="other">其他非鐵材料</option></select><p class="field-help">100 mm XL 柄僅在鋁／鋁合金時提供。</p></div>
         </div>
       </form>
+      <div id="engravingAdvice" class="n9-recommendation" role="status" aria-atomic="true" hidden></div>
       <p class="context-note mb-0" id="geometryNote" hidden></p>
       <p id="jobErrors" class="message-box mb-0" role="alert" hidden></p>
     </section>
@@ -55,7 +67,9 @@
           <p id="pairingNotice" class="context-note mb-0" hidden></p>
           <dl class="selected-specs" id="selectedSpecs"></dl>
         </section>
-        <section class="surface diagram-panel" aria-labelledby="diagramTitle"><div class="d-flex justify-content-between align-items-center gap-2 mb-3"><h2 class="section-title mb-0" id="diagramTitle">刀具與刻槽尺寸</h2><button class="btn btn-text" id="zoomDiagram" type="button">放大尺寸圖</button></div><div id="diagramCanvas"></div><p class="field-help mb-0 mt-3">需求線寬與深度分別標示；實際槽底形狀及寬深對應需依刀片圖面確認。</p></section>
+        <section class="surface diagram-panel" aria-labelledby="diagramTitle"><div class="d-flex justify-content-between align-items-center gap-2 mb-3"><h2 class="section-title mb-0" id="diagramTitle">刀具與刻槽尺寸</h2><button class="btn btn-text" id="zoomDiagram" type="button" data-diagram-zoom="fullDimensions" aria-haspopup="dialog">完整尺寸圖</button></div>
+          <div id="diagramCanvas"></div><div id="fullDimensions" hidden></div>
+          <p class="field-help mb-0 mt-3">需求線寬與深度分別標示；實際槽底形狀及寬深對應需依刀片圖面確認。</p></section>
       </div>
       <!-- 右欄與手機版共用同一份計算結果，避免顯示不同數值。 -->
       <aside class="col-12 col-lg-5" aria-labelledby="resultTitle">
@@ -70,7 +84,7 @@
           <div id="resultMessages" class="result-messages" role="status"></div>
           <button class="btn copy-button w-100" id="copyButton" type="button" disabled>複製雕刻設定</button><p class="field-help mb-0" id="copyStatus" role="status"></p>
           <details class="reference-details mt-4"><summary>單道切深與精修參考</summary><div class="pt-3" id="passReference"><p class="muted mb-0">選擇材料及刀片後顯示。</p></div></details>
-          <details class="reference-details"><summary>計算方式與裝夾條件</summary><div class="pt-3"><p>每分鐘進給 F = S × f；Z 軸下刀進給為 F 的 50%。每轉進給已包含單轉切削，不額外乘可換刃角數。</p><p>範圍中間值是網站提供的可調整起始參考。型錄轉速範圍不等於完整刀柄／夾具組合的額定上限。</p><p class="mb-0">建議精密筒夾、熱縮或油壓夾持；刀桿偏擺小於 0.01 mm，依刀柄表的螺絲扭力鎖固。</p></div></details>
+          <details class="reference-details"><summary>計算方式與裝夾條件</summary><div class="pt-3"><p>每分鐘進給 F = S × f；Z 軸下刀進給為 F 的 50%。每轉進給已包含單轉切削，不額外乘可換刃角數。</p><p>範圍中間值是網站提供的可調整起始參考。型錄轉速範圍不等於完整刀柄／夾具組合的額定上限。</p><p class="mb-0">建議精密筒夾、熱縮或油壓夾持；刀桿偏擺小於 0.01 mm，依刀柄表的螺絲扭力鎖固。</p><div id="setupWarnings"></div></div></details>
           <details class="reference-details"><summary>型錄來源與待確認事項</summary><div class="pt-3"><p id="sourceDescription">Engraving Tool p68–83。</p><div class="d-flex gap-2 flex-wrap"><a id="cuttingSource" href="../Engraving/sources/Engraving-Tool-p068-083.pdf" target="_blank" rel="noopener">查看切削表 PDF</a><a id="notesLink" href="../Engraving/catalog-notes.html?product=V060">型錄與原廠待確認事項</a></div></div></details>
         </section>
       </aside>
@@ -78,7 +92,5 @@
   </div>
 </main>
 <div id="footer-placeholder"></div>
-<!-- 放大圖與主圖共用同一SVG，資料改變時關閉，避免保留舊尺寸。 -->
-<dialog id="diagramDialog" aria-labelledby="diagramDialogTitle"><div class="d-flex justify-content-between align-items-center gap-3 mb-3"><h2 class="section-title mb-0" id="diagramDialogTitle">刀具與刻槽尺寸</h2><button class="btn btn-text" id="closeDiagram" type="button">關閉尺寸圖</button></div><div class="zoom-canvas" id="zoomCanvas"></div><p class="field-help mb-0 mt-3">尺寸單位依圖中標示；刀具及槽形為非比例示意。</p></dialog>
 </body>
 </html>

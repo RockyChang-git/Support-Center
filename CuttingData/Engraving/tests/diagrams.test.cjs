@@ -58,6 +58,82 @@ test("四組156個同系列組合及引用的型錄SVG均完整有效，箭頭ID
   assert.match(result.stdout, /156 SVG XML valid; 6 catalog assets valid/);
 });
 
+test("各系列的刻槽剖面和原廠刀柄圖可各自放大，與完整尺寸圖同頁時不重複 ID", () => {
+  const families = new Set();
+  for (const { insert, holder, svg } of allDrawings) {
+    families.add(insert.family);
+    const cards = diagrams.cards({ ...baseOptions, family: insert.family, insert, holder });
+    assert.equal(cards.match(/data-diagram-zoom aria-haspopup="dialog"/g)?.length, 2);
+    assert.match(cards, /<b>W<\/b> 0\.2 mm/);
+    assert.match(cards, /<b>t<\/b> 0\.1 mm/);
+    assert.ok(cards.includes(holder.part_number));
+    assert.ok(cards.includes(insert.part_base));
+    const ids = [...(cards + svg).matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.doesNotMatch(cards, /NaN|undefined/);
+  }
+  assert.deepEqual([...families].sort(), ["N9MT-W", "V045", "V060", "W060", "X060"]);
+});
+
+test("剖面跟隨刀尖角度與底型，需求值只做標註，未選刀片不捏造尺寸", () => {
+  const profile = state => diagrams.cards({family:"X060", state})
+    .match(/class="eg-profile">([\s\S]*?)<\/svg>/)[1].replace(/eg-profile-\d+/g, "profile");
+  const form = { angle: 30, form: "radius_angled" };
+  assert.notEqual(profile(form), profile({...form, angle:60}));
+  assert.notEqual(profile(form), profile({...form, form:"radius"}));
+  assert.equal(profile(form), profile({...form, width:0.2, depth:0.1}));
+  const empty = diagrams.cards({family:"X060"});
+  assert.match(empty, /刀片規格待選/);
+  assert.match(empty, /請先選擇刀柄/);
+  assert.doesNotMatch(empty, /<b>[WtL]<\/b> \d/);
+});
+
+test("X060 縮圖與完整圖共用雙端刀片，刃形依實際刀片變更，刀座依柄徑變更", () => {
+  const head = svg => svg.match(/<g class="eg-x060"[\s\S]*?<\/svg>/)[0]
+    .split('<path d="M282')[0].replace(/eg-profile-\d+/g,"profile").trim();
+  const variants = new Map();
+  for (const {insert, holder, svg} of allDrawings) {
+    if (insert.family !== "X060") {
+      assert.doesNotMatch(svg, /class="eg-x060"/);
+      continue;
+    }
+    // 同時給不同的初篩角度，確保實際已選刀片優先。
+    const card = diagrams.cards({insert, holder, family:"X060", state:{angle:45}});
+    const view = head(card);
+    assert.equal(view,head(svg));
+    assert.ok(view.includes(">" + insert.angle_deg + "°</text>"));
+    assert.ok(view.includes('rotate(180)'));
+    assert.ok(view.includes(holder.shank_diameter.value === 8 ? 'scale(1.32 1)' : 'scale(1 1)'));
+    assert.doesNotMatch(view,/NaN|undefined|Infinity/);
+    const key = insert.id + "/" + holder.shank_diameter.value;
+    if (variants.has(key)) assert.equal(view,variants.get(key));
+    variants.set(key,view);
+  }
+  assert.equal(new Set(variants.values()).size,catalog.inserts.length * 2);
+});
+
+test("V045、V060、W060 及 N9MT-W 共用正確的縮圖與完整圖，刀尖、刀座與磨面跟隨選型", () => {
+  const profiles = { V045:new Set(), V060:new Set(), W060:new Set(), "N9MT-W":new Set() };
+  for (const {insert,holder,svg} of allDrawings.filter(row => row.insert.family !== "X060")) {
+    const name = insert.family.toLowerCase().replace("-", "");
+    const head = markup => markup.split('class="eg-' + name + '"')[1]
+      .split('<path d="M282')[0].replace(/eg-profile-\d+/g, "profile");
+    const card = diagrams.cards({family:insert.family, insert, holder, state:{angle:30}});
+    const view = head(svg);
+    assert.equal(view, head(card));
+    assert.ok(view.includes(">" + insert.angle_deg + "°</text>"));
+    assert.equal(view.includes("rotate(270)"), insert.family === "N9MT-W");
+    assert.equal(view.includes("rotate(-41)"), insert.family === "W060");
+    assert.doesNotMatch(view, /NaN|undefined|Infinity/);
+    profiles[insert.family].add(view);
+  }
+  // 同規格長柄沿用相同頭部。四向刀片有兩種角度及兩種塗層，共三種外觀。
+  assert.equal(profiles["N9MT-W"].size, 3);
+  assert.equal(profiles.W060.size, 1);
+  assert.equal(profiles.V045.size, 4);
+  assert.equal(profiles.V060.size, 9);
+});
+
 test("X060 圖面數字來自所選刀柄，40、60、100 mm 及 Ø6、Ø8 不互相借用", () => {
   const expected = {
     "00-99619-X060-06": { length: 40, diameter: 6 },
@@ -89,6 +165,10 @@ test("未選刀片與刀柄時仍有 X060 外形參考，不顯示虛構的已�
 test("X060 料號及刀柄文字在 SVG 內保持 XML 跳脫", () => {
   const insert = { ...catalog.inserts[0], part_base: 'X060<script>"&\'測試' };
   const holder = { ...catalog.holders[0], part_number: 'holder<bad>"&\'測試' };
+  const cards = diagrams.cards({ ...baseOptions, insert, holder });
+  assert.doesNotMatch(cards, /<script>|<bad>/);
+  assert.match(cards, /&lt;script&gt;/);
+  assert.match(cards, /&lt;bad&gt;/);
   const svg = diagrams.render({ ...baseOptions, insert, holder });
   assert.ok(!svg.includes("<script>"));
   assert.ok(!svg.includes("<bad>"));

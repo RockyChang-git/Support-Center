@@ -7,9 +7,17 @@
   <meta name="description" content="Find the shortest suitable Nine9 Super Drill or Super Power Drill body for your hole diameter, depth and material." data-zh-content="依孔徑、深度與材料，優先找到符合需求的最短 Nine9 Super Drill 或 Super Power Drill 刀體。">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../../header/header.css">
+  <script src="../../header/language.js"></script>
+  <script defer src="../shared/i18n/common.js"></script>
+  <script defer src="../shared/i18n/precision.js"></script>
+  <script defer src="./language.js"></script>
   <link rel="stylesheet" href="../../footer/footer.css">
   <link rel="stylesheet" href="../../css/site-background.css">
+  <link rel="stylesheet" href="../shared/recommendation.css">
   <link rel="stylesheet" href="./styles.css?v=20261118-supported-materials">
+  <link rel="stylesheet" href="./finder.css">
+  <link rel="stylesheet" href="../shared/material-options.css">
+  <script defer src="../shared/material-options.js"></script>
   <link rel="icon" href="../../favicon.png">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 </head>
@@ -18,58 +26,71 @@
 <main class="dw-page flex-grow-1" id="main-content">
   <div class="container-xl dw-container">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 page-trail">
-      <nav aria-label="Breadcrumb" data-zh-label="目前位置"><a href="../../nine9/products.html" data-zh="依加工用途找產品">Products by Application</a><span class="mx-2" aria-hidden="true">/</span><span data-zh="鑽孔 Drilling">Drilling</span></nav>
-      <a id="languageSwitch" class="btn btn-tool" href="?lang=zh-TW" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>
+      <nav aria-label="Breadcrumb" data-zh-label="目前位置"><a href="../../nine9/products.html" data-zh="依加工用途找產品">Products by Application</a><span class="mx-2" aria-hidden="true">/</span><span data-zh="鑽孔">Drilling</span></nav>
+      <a hidden id="languageSwitch" class="btn btn-tool" href="?lang=zh-TW" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>
     </div>
-    <!-- Hub 參考 Spotting 的緊湊選型頁：小分類圖示與短標題，產品照片留在產品分頁。 -->
     <header class="finder-hub-heading d-flex align-items-center justify-content-between gap-3">
       <div>
-        <p id="pageEyebrow" class="eyebrow mb-2">NINE9 · TOOL FINDER</p>
-        <h1 id="pageTitle" class="mb-2" data-zh="鑽孔 Drilling">Drilling</h1>
+        <h1 id="pageTitle" class="mb-2" data-zh="鑽孔">Drilling</h1>
         <p id="pageIntro" class="hero-intro m-0" data-zh="從孔徑、深度與材料，找到適合的鑽孔系列。">Find a drill family for your hole diameter, depth and workpiece material.</p>
       </div>
-      <div id="heroImage" class="finder-heading-icon" aria-hidden="true"><img src="../../img/drilling.png" alt=""></div>
+      <button id="exampleButton" type="button" class="btn btn-soft" data-zh="載入範例">Load example</button>
     </header>
-    <!-- 產品入口僅保留於下方結果卡片，避免看起來仍是同一頁的切換分頁。 -->
-    <nav class="view-tabs" aria-label="Drilling resources" data-zh-label="鑽孔資料導覽">
-      <a href="/Machining/Drilling/index.html" data-hub-link data-language-link class="is-active" aria-current="page" data-zh="鑽孔選型">Drilling finder</a><a data-language-link href="./catalog-notes.html" data-zh="型錄與資料說明 ">Catalog & data notes <span aria-hidden="true">↗</span></a>
-    </nav>
     <p id="dataStatus" class="data-status" role="status" data-zh="正在載入型錄資料…">Loading catalog data…</p>
 
+    <!-- 工件孔深和刀體可鑽深 T 分開。尺寸只取自需求，不用刀體的最大可鑽深回填。 -->
+    <div class="drill-grid">
     <section class="surface job-panel" aria-labelledby="filterTitle">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div><h2 id="filterTitle" class="section-heading mb-0" data-zh="設定加工需求">Define your job</h2></div>
-        <div class="d-flex gap-2"><button id="exampleButton" type="button" class="btn btn-text" data-zh="載入範例">Load example</button><button id="resetButton" type="button" class="btn btn-text" data-zh="重設">Reset</button></div>
+      <div class="job-tools d-flex gap-2 justify-content-between align-items-center">
+        <h2 id="filterTitle" class="section-heading mb-0" data-zh="設定加工需求">Define your job</h2>
+        <button id="viewMatches" type="button" class="btn btn-brand"><span>View results</span><b id="mobileCount"></b> ↓</button>
+        <button id="resetButton" type="button" class="btn btn-text" data-zh="重設">Reset</button>
       </div>
       <form id="jobForm" novalidate>
-        <div class="row g-3 g-lg-4 job-main-fields">
-          <!-- 上下公差與名目孔徑分開儲存；空白代表未指定，不預設為零。 -->
-          <div class="col-12 col-md-4">
-            <label class="form-label" for="diameter"><span class="field-index">01</span><span data-zh="加工孔徑">Hole diameter</span></label>
-            <div class="diameter-control main-control">
-              <span class="diameter-symbol" aria-hidden="true">Ø</span><input id="diameter" name="diameter" class="form-control" type="number" min="0" step="any" inputmode="decimal" placeholder="20" aria-describedby="diameterHelp">
-              <div class="tolerance-stack" role="group" aria-label="Hole diameter tolerances" data-zh-label="孔徑上下公差">
-                <label class="visually-hidden" for="toleranceUpper" data-zh="孔徑上偏差，mm">Upper diameter deviation, mm</label><input id="toleranceUpper" name="toleranceUpper" type="text" inputmode="decimal" placeholder="+0.05" autocomplete="off" spellcheck="false">
-                <label class="visually-hidden" for="toleranceLower" data-zh="孔徑下偏差，mm">Lower diameter deviation, mm</label><input id="toleranceLower" name="toleranceLower" type="text" inputmode="decimal" placeholder="−0.02" autocomplete="off" spellcheck="false">
-              </div><span class="control-unit">mm</span>
-            </div><p id="diameterHelp" class="field-help" data-zh="完工孔徑；右側公差可選填。">Finished hole diameter. Tolerance deviations are optional.</p><p id="toleranceSummary" class="field-help tolerance-summary" data-zh="公差選填：上偏差／下偏差，單位 mm。">Optional tolerance: upper / lower deviation in mm.</p>
-          </div>
-          <div class="col-12 col-md-4"><label class="form-label" for="depth"><span class="field-index">02</span><span data-zh="鑽孔深度">Drilling depth</span></label><div class="input-group main-control"><input id="depth" name="depth" class="form-control" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter depth" data-zh-placeholder="輸入深度" aria-describedby="depthHelp"><span class="input-group-text">mm</span></div><p id="depthHelp" class="field-help" data-zh="從工件表面量起的需求深度。">Required depth measured from the workpiece surface.</p></div>
-          <div class="col-12 col-md-4"><label class="form-label" for="material"><span class="field-index">03</span><span data-zh="工件材料">Workpiece material</span></label><select id="material" name="material" class="form-select main-control" aria-describedby="materialHelp"><option value="" data-zh="請選擇材料">Select material</option></select><p id="materialHelp" class="field-help" data-zh="依材料適用性篩選刀具與切削資料。">Filters tools and cutting data by material suitability.</p></div>
+        <label class="form-label" for="diameter"><span class="field-index">01</span><span data-zh="加工孔徑">Hole diameter</span></label>
+        <div class="diameter-control">
+          <span class="diameter-symbol" aria-hidden="true">Ø</span>
+          <input id="diameter" name="diameter" class="form-control" type="number" min="0" step="any" inputmode="decimal" placeholder="20" aria-describedby="diameterHelp">
+          <span class="control-unit">mm</span>
         </div>
+        <p class="visually-hidden" id="diameterHelp">Finished hole diameter. Tolerance deviations are optional.</p>
+        <div id="quickDiameter" class="size-list"></div>
+        <details id="diameters">
+          <summary>All catalog diameters</summary>
+          <div id="allDiameter" class="size-list"></div>
+        </details>
+        <label class="form-label" for="depth"><span class="field-index">02</span><span data-zh="鑽孔深度">Drilling depth</span></label>
+        <div class="input-group"><input id="depth" name="depth" class="form-control" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter depth" data-zh-placeholder="輸入深度" aria-describedby="depthHelp"><span class="input-group-text">mm</span></div>
+        <p id="depthHelp" class="field-help" data-zh="從工件表面量起的需求深度。">Required depth measured from the workpiece surface.</p>
+        <label class="form-label" for="material"><span class="field-index">03</span><span data-zh="工件材料">Workpiece material</span></label>
+        <select id="material" name="material" class="form-select"><option value="" data-zh="請選擇材料">Select material</option></select>
+        <details id="tolerances">
+          <summary>Diameter tolerances (optional)</summary>
+          <div class="row g-2">
+            <label class="col-6"><span>Upper deviation</span><input id="toleranceUpper" name="toleranceUpper" class="form-control" type="text" inputmode="decimal" placeholder="+0.05" autocomplete="off" spellcheck="false" aria-describedby="toleranceSummary"></label>
+            <label class="col-6"><span>Lower deviation</span><input id="toleranceLower" name="toleranceLower" class="form-control" type="text" inputmode="decimal" placeholder="−0.02" autocomplete="off" spellcheck="false" aria-describedby="toleranceSummary"></label>
+          </div>
+          <p id="toleranceSummary" class="field-help" aria-live="polite"></p>
+        </details>
+        <p id="jobIssue" class="text-danger small mb-0" role="alert"></p>
+        <button class="visually-hidden" tabindex="-1" type="submit">View results</button>
       </form>
     </section>
 
-
     <div class="result-workspace">
         <section class="options-panel" aria-labelledby="optionsTitle">
-          <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2"><div><p class="eyebrow mb-1">YOUR OPTIONS</p><h2 id="optionsTitle" class="section-heading mb-0" data-zh="選擇鑽孔系列">Choose your drill family</h2></div><span id="resultCount" class="result-count" role="status"></span></div>
-          <p id="resultSummary" class="result-summary" data-zh="選擇加工需求，開始比對標準規格。">Enter your job requirements to compare standard bodies.</p>
+          <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center mb-3">
+            <h2 id="optionsTitle" tabindex="-1" class="section-heading mb-0">Drill families</h2>
+            <span id="resultCount" class="result-count" role="status"></span>
+          </div>
+          <div id="resultSummary" class="job-chips"></div>
           <p id="recommendationSummary" class="recommendation-summary" aria-live="polite" data-zh="依型錄可鑽深 T 由短到長排列，優先選擇滿足需求深度的最短刀體。">Bodies are sorted by catalog drilling depth T. Choose the shortest body that meets your required depth.</p>
-          <!-- 分類頁讀取兩個產品各自維護的規格資料，卡內下拉只決定帶入產品頁的刀體。 -->
+          <!-- 孔徑與深度未填完前只展示系列和型錄尺寸，完成後才提供可選刀體。 -->
           <div id="toolList" class="tool-list" aria-label="Matching drill families" data-zh-label="符合需求的鑽孔系列"></div>
           <div id="emptyState" class="surface empty-state" hidden aria-live="polite"></div>
+          <button id="editJob" type="button" class="btn btn-text">↑ Edit filters</button>
         </section>
+    </div>
     </div>
     <div class="planning-footer d-flex flex-wrap justify-content-between align-items-center gap-3"><p class="mb-0" data-zh="每一組推薦，都能回到各產品型錄核對。">Every recommendation can be checked against its product catalog.</p><a class="planning-link" data-language-link href="./catalog-notes.html" data-zh="型錄與原廠待確認清單 ">Catalogs & manufacturer questions <span aria-hidden="true">→</span></a></div>
   </div>
