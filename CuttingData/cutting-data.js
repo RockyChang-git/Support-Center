@@ -39,53 +39,57 @@ const CUTTING_DATA_PRODUCTS = [
     image: "../img/chamfering.png",
     status: "Preparing",
     href: "../Products/ChamferMill/index.html#cutting-data",
-    summary: "Chamfer milling cutting data presets are being prepared.",
+    catalog: "chamfer",
+    summary: "Check the selected cutter, insert and catalog dimensions.",
     details: [
-      "Planned: chamfer size and tool selection",
-      "Planned: material presets",
-      "Planned: RPM and feed conversion"
+      "Front and back chamfers and countersinking",
+      "Cutter and insert selection",
+      "Catalog diameter range and mounting"
     ]
   },
   {
     id: "corner-rounding-rc",
-    name: "Corner Rounding_RC Type",
+    name: "Corner Rounding RC Type",
     category: "Corner Rounding",
     image: "../img/chamfering.png",
     status: "Preparing",
     href: "../Products/CornerRoundingRC/index.html#cutting-data",
-    summary: "Corner rounding RC cutting data will support radius machining setup.",
+    catalog: "chamfer",
+    summary: "Match the RC radius, insert grade and holder to the catalog.",
     details: [
-      "Planned: radius and insert selection",
-      "Planned: Vc and feed range",
-      "Planned: starter cutting conditions"
+      "Metric and inch radii",
+      "Insert series, grade and work material",
+      "Matching holder"
     ]
   },
   {
     id: "corner-rounding-r",
-    name: "Corner Rounding_R Type",
+    name: "Corner Rounding R Type",
     category: "Corner Rounding",
     image: "../img/chamfering.png",
     status: "Preparing",
     href: "../Products/CornerRoundingR/index.html#cutting-data",
-    summary: "Corner rounding R cutting data will support radius machining setup.",
+    catalog: "chamfer",
+    summary: "Review the cutting side, radius and holder for this R insert.",
     details: [
-      "Planned: radius and holder selection",
-      "Planned: material presets",
-      "Planned: RPM and feed conversion"
+      "Front or back radius",
+      "Nominal radius and holder",
+      "Insert order code"
     ]
   },
   {
     id: "ergo-er",
     name: "Ergo ER Taper-Shank Cutter",
-    category: "Accessories / Cutter",
+    category: "ER tooling system",
     image: "../img/Ergo.png",
     status: "Preparing",
     href: "../Products/ErgoER/index.html#cutting-data",
-    summary: "ER taper-shank cutter cutting references are being prepared.",
+    catalog: "ergo",
+    summary: "Review the ER interface, cutter and matching nut thread.",
     details: [
-      "Planned: cutter type selection",
-      "Planned: application notes",
-      "Planned: related cutting data links"
+      "Cutter application and interface",
+      "Nut thread and hardware",
+      "Power Mill holder dimensions"
     ]
   },
   {
@@ -110,11 +114,12 @@ const CUTTING_DATA_PRODUCTS = [
     image: "../img/deburring.png",
     status: "Preparing",
     href: "../Products/MCCDeburring/index.html#cutting-data",
-    summary: "MCC deburring cutting data will support edge break applications.",
+    catalog: "deburring",
+    summary: "Check insert geometry, compatible holders and catalog cutting ranges.",
     details: [
-      "Planned: insert and cutter selection",
-      "Planned: front/back deburring notes",
-      "Planned: RPM and feed conversion"
+      "Edge and work material",
+      "Insert geometry and grade",
+      "Holder and catalog cutting ranges"
     ]
   },
   {
@@ -124,7 +129,7 @@ const CUTTING_DATA_PRODUCTS = [
     image: "../img/threading.png",
     status: "Available",
     href: "./MCCThreadMill/index.html",
-    actionLabel: "Select Insert →",
+    actionLabel: "Set Up Thread Milling →",
     summary: "Find listed MCC inserts by thread, or look up thread sizes by insert.",
     details: [
       "Internal and external thread selection",
@@ -168,17 +173,18 @@ const CUTTING_DATA_PRODUCTS = [
     image: "../img/deburring.png",
     status: "Preparing",
     href: "../Products/NCDeburring/index.html#cutting-data",
-    summary: "NC Deburring cutting data will support edge break and back deburring.",
+    catalog: "deburring",
+    summary: "Check edge access, insert dimensions, holders and catalog cutting ranges.",
     details: [
-      "Planned: application type selection",
-      "Planned: material presets",
-      "Planned: safe starter values"
+      "Edge and work material",
+      "Hole and insert dimensions",
+      "Holder and catalog cutting ranges"
     ]
   },
   {
     id: "nc-helix-drill",
     name: "NC Helix Drill",
-    category: "Hole Making",
+    category: "Helical Drilling",
     image: "../img/helix.png",
     status: "Available",
     href: "./NCHelixDrill/index.html",
@@ -207,30 +213,32 @@ const CUTTING_DATA_PRODUCTS = [
   },
   {
     id: "nine-swiss-boring",
-    name: "NineSwiss Modular Head Boring Tool",
-    category: "Boring",
-    image: "../img/boring.png",
+    name: "NineSwiss DL · Internal turning",
+    category: "Turning / Lathe",
+    image: "../img/turning.png",
     status: "Preparing",
     href: "../Products/NineSwissBoring/index.html#cutting-data",
-    summary: "NineSwiss boring cutting data presets are being prepared.",
+    catalog: "nineswiss",
+    summary: "Check a DL bar, insert and holder for internal turning on a lathe.",
     details: [
-      "Planned: modular head selection",
-      "Planned: bore size and allowance",
-      "Planned: starter cutting conditions"
+      "DL internal turning on a lathe",
+      "Bar and holder clamping interface",
+      "Catalog dimensions and revision notes"
     ]
   },
   {
     id: "nine-swiss-turning",
-    name: "NineSwiss Modular Head Turning Tool",
-    category: "Turning",
+    name: "NineSwiss DM12 · External turning & parting",
+    category: "Turning / Lathe",
     image: "../img/turning.png",
     status: "Preparing",
     href: "../Products/NineSwissTurning/index.html#cutting-data",
-    summary: "NineSwiss turning cutting data presets are being prepared.",
+    catalog: "nineswiss",
+    summary: "Check a DM12 head, insert and holder for external turning or parting on a lathe.",
     details: [
-      "Planned: head and insert selection",
-      "Planned: material presets",
-      "Planned: feed mode guidance"
+      "DM12 external turning and parting",
+      "Shank and insert compatibility",
+      "Head and holder order codes"
     ]
   },
   {
@@ -240,11 +248,12 @@ const CUTTING_DATA_PRODUCTS = [
     image: "../img/milling.png",
     status: "Preparing",
     href: "../Products/PowerMill/index.html#cutting-data",
-    summary: "Milling cutting data presets are planned for general milling applications.",
+    catalogHref: "./PowerMill/index.html",
+    summary: "Select a Power Mill cutter and work material to review catalog data.",
     details: [
-      "Planned: tool diameter",
-      "Planned: material grade presets",
-      "Planned: RPM and feed rate conversion"
+      "Shoulder or torus radius milling",
+      "Cutter diameter, mounting and insert radius",
+      "Catalog cutting ranges by material and insert"
     ]
   },
   {
@@ -334,31 +343,44 @@ function escapeHTML(value) {
     .replaceAll("'", "&#039;");
 }
 
-// 可用產品進入互動工具；資料待備的產品進入清楚標示狀態的 Cutting Data 頁。
-function renderProductCards() {
+// 依資料完整度區分計算工具、型錄查表和資料待備三種入口。
+function productKind(product) {
+  if (product.status === "Available" && product.href) return "tool";
+  return product.catalog || product.catalogHref ? "catalog" : "pending";
+}
+
+function productDestination(product) {
+  return productKind(product) === "tool" ? product.href
+    : product.catalogHref || "./product.html?product=" + encodeURIComponent(product.id);
+}
+
+function renderProductCards(products = CUTTING_DATA_PRODUCTS) {
   const grid = document.getElementById("cuttingProductGrid");
   if (!grid) return;
 
-  grid.innerHTML = CUTTING_DATA_PRODUCTS.map(product => {
-    const available = product.status === "Available" && Boolean(product.href);
-    const tag = "a";
-    const destination = available ? product.href : "./product.html?product=" + encodeURIComponent(product.id);
+  grid.innerHTML = products.map(product => {
+    const available = productKind(product) === "tool";
+    const catalog = productKind(product) === "catalog";
+    const destination = productDestination(product);
+    // 車削沒有已核定的切削表。NC 去毛邊直接使用型錄轉速，僅換算進給。
+    const catalogAction = product.catalog === 'nineswiss' ? 'Manual conversion →'
+      : product.id === 'nc-deburring' ? 'Calculate feed →' : 'Calculate speed and feed →';
     return `
-    <${tag}
+    <a
       href="${escapeHTML(destination)}"
-      class="cutting-product-card ${available ? "is-available" : "is-unavailable"}"
+      class="cutting-product-card ${available ? "is-available" : catalog ? "is-catalog" : "is-unavailable"}"
       data-product-id="${escapeHTML(product.id)}"
     >
-      <img src="${escapeHTML(product.image)}" alt="">
+      <img src="${escapeHTML(product.image)}" width="56" height="56" alt="">
       <span>${escapeHTML(product.category)}</span>
       <strong>${escapeHTML(product.name)}</strong>
-      <em class="${available ? "is-available" : ""}">${available ? escapeHTML(product.actionLabel || "Open Calculator →") : "Data being prepared"}</em>
-    </${tag}>
+      <em class="${available ? "is-available" : ""}">${available ? escapeHTML(product.actionLabel || "Open Calculator →") : catalog ? escapeHTML(catalogAction) : "Data being prepared"}</em>
+    </a>
   `;
   }).join("");
 }
 
 // DOM 完成後建立切削資料產品清單。
 document.addEventListener("DOMContentLoaded", () => {
-  renderProductCards();
+  if (!document.getElementById("applicationList")) renderProductCards();
 });

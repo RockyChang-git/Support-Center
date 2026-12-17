@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,10 +7,15 @@
   <title>Nine9 Tech Center | Cutting Data</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/site-background.css">
   <link rel="stylesheet" href="../header/header.css">
+  <script defer src="../header/language.js"></script>
+  <script defer src="../Machining/shared/i18n/common.js"></script>
   <link rel="stylesheet" href="../footer/footer.css">
-  <link rel="stylesheet" href="./cutting-data.css">
+  <link rel="stylesheet" href="./cutting-data.css?v=20261217-directory">
+  <script defer src="../nine9/js/products-data.js"></script>
+  <script defer src="./cutting-data.js?v=20261217-directory"></script>
+  <script defer src="./directory.js"></script>
   <!-- 全站共用的瀏覽器分頁圖示；版本參數用來更新瀏覽器快取。 -->
   <link rel="icon" type="image/png" href="/favicon.png?v=20260904">
   <!-- 全站共用的 iPhone／iPad 主畫面圖示。 -->
@@ -21,28 +26,51 @@
   <div id="header-placeholder"></div>
 
   <main class="cutting-data-page flex-grow-1">
-    <section class="cutting-hero" aria-labelledby="cuttingTitle">
-      <span>Cutting Data</span>
-      <h1 id="cuttingTitle">Select product first</h1>
-      <p>Choose a product to find matching inserts or calculate cutting conditions.</p>
-    </section>
-
-    <section class="cutting-workspace" aria-label="Cutting data product selector">
-      <div class="product-selector">
-        <div class="section-heading">
-          <h2>Product Options</h2>
-          <p>Open an available tool, or review the status of product data being prepared.</p>
-        </div>
-
-        <div class="cutting-product-grid" id="cuttingProductGrid"></div>
+    <header class="cutting-hero">
+      <div>
+        <h1 id="cuttingTitle">Cutting Data</h1>
+        <p>Choose a product to find matching inserts or calculate cutting conditions.</p>
+        <!-- 延續原材料查找入口，材料工具目前提供繁中和英文。 -->
+        <a class="btn btn-outline-primary mt-2 d-inline-flex align-items-center fw-semibold" style="min-height:44px" href="./Materials/index.html?lang=en">Browse by workpiece material</a>
       </div>
+      <div class="product-search" role="search">
+        <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.099M12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+        <input type="search" id="productSearch" aria-label="Search products" placeholder="Search product or application" autocomplete="off" maxlength="100">
+      </div>
+    </header>
 
-    </section>
+    <!-- 分類直接採用 Products by Application，手機以同一組按鈕展開選擇。 -->
+    <div class="cutting-workspace">
+      <section class="application-panel" aria-labelledby="applicationTitle">
+        <h2 id="applicationTitle">Machining application</h2>
+        <button type="button" id="applicationMenu" aria-controls="applicationList" aria-expanded="false"><span>All applications</span></button>
+        <div id="applicationList"></div>
+      </section>
+
+      <section class="product-selector" aria-labelledby="productTitle">
+        <div class="directory-tools">
+          <div class="type-filter" role="group" aria-label="Product options">
+            <button type="button" data-kind="all" aria-pressed="true">All</button>
+            <button type="button" data-kind="tool" aria-pressed="false">Setup tools</button>
+            <button type="button" data-kind="catalog" aria-pressed="false">Catalog tools</button>
+          </div>
+          <button type="button" class="clear-filters" id="directoryReset" hidden>Reset filters</button>
+        </div>
+        <div class="directory-heading">
+          <h2 id="productTitle" aria-live="polite" aria-atomic="true"><span>Product Options</span> <b id="productCount"></b></h2>
+          <a id="finderLink" href="../nine9/products.html">Products by Application</a>
+        </div>
+        <div class="cutting-product-grid" id="cuttingProductGrid"></div>
+        <div id="directoryEmpty" hidden>
+          <p>No products match these filters.</p>
+          <button type="button" class="clear-filters">Show all products</button>
+        </div>
+      </section>
+    </div>
   </main>
 
   <div id="footer-placeholder"></div>
 
-  <script src="./cutting-data.js?v=20261125-finders"></script>
   <script>
     fetch("../header/header.html?v=20260520-news")
       .then(response => response.text())

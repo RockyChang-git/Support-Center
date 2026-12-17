@@ -4,7 +4,8 @@
   const Locale = window.SuperDrillLocale;
   const query = new URLSearchParams(location.search);
   const lang = Locale.normalize(query.get('lang'));
-  query.set('lang', lang);
+  // 原生中英文輸出與頁首選用語系分開，保留日文分享網址。
+  query.set('lang', window.NINE9_I18N?.language || lang);
   document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : 'en';
   document.title = Locale.text('Super Drill 型錄與待確認資料｜Nine9', lang);
   Locale.apply(document.getElementById('main-content'), lang);

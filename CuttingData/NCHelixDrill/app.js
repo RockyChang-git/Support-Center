@@ -21,6 +21,11 @@ if (typeof module === "object" && module.exports) module.exports = { readHelixIn
 /* NC Helix 一般單孔設定：串接選刀、原表條件與同步示意。 */
 if (typeof document !== "undefined") (() => {
   "use strict";
+  window.NINE9_I18N?.register?.({
+    "Choose a work material": ["請選擇工件材料","被削材を選択"],
+    "Choose the coolant supply": ["請選擇冷卻方式","給油方式を選択"],
+    "Enter the hole diameter and tool-tip depth.": ["請輸入孔徑及刀尖深度。","穴径と刃先深さを入力してください。"]
+  });
   const $ = id => document.getElementById(id);
   // 來源圖片以實際載入的腳本為基準，正式頁與舊樣板都讀取同一份站內資源。
   const resourceBase = new URL("./", document.currentScript.src);
@@ -38,8 +43,7 @@ if (typeof document !== "undefined") (() => {
     return state.mode === "tool" || candidates.some(item => item.id === state.toolId) ? tool : null;
   }
   function catalogValue(tool) {
-    // Vc/grade 由該刀具原表取值，保留不同刀具尺寸的差異。
-    return tool?.table?.[0]?.values?.[$("material").value];
+    return HELIX_CORE.materialRow(tool, $("material").value, $("holeDiameter").value);
   }
   function presetSource(preset) {
     if (!preset) return "Manual values; no catalog interval is available.";
@@ -49,8 +53,8 @@ if (typeof document !== "undefined") (() => {
   }
   function applyPresets() {
     currentTool = selectedTool();
-    const row = currentTool && HELIX_CORE.getSuggestedPresets(currentTool, $("material").value, num("holeDiameter"));
     const values = catalogValue(currentTool);
+    const row = values && HELIX_CORE.getSuggestedPresets(currentTool, $("material").value, num("holeDiameter"));
     $("vc").value = values?.vc?.[currentTool?.series] ?? "";
     // 保留足夠輸入精度，避免線性計算的浮點尾數直接出現在欄位。
     $("fz").value = row ? textNumber(row.fz, 6) : "";
@@ -68,7 +72,12 @@ if (typeof document !== "undefined") (() => {
     $("ownedTool").value = state.toolId;
     $("candidateList").innerHTML = candidates.map(tool => `<button type="button" class="candidate" data-tool="${escapeHTML(tool.id)}" aria-pressed="${tool.id === state.toolId}"><span class="candidate-head"><strong>Ø${textNumber(tool.dc)} mm</strong><span class="candidate-check" aria-hidden="true"></span></span><span class="candidate-part">${escapeHTML(tool.id)}</span><small>Hole Ø${tool.dmin}–${tool.dmax} · L ≤ ${tool.maxDepth} mm</small></button>`).join("");
     const values = catalogValue(currentTool);
-    $("toolNote").innerHTML = currentTool ? `<strong>${escapeHTML(currentTool.insert)} · ${escapeHTML(values?.grade || "")}</strong><br>${currentTool.coolant === "internal" ? "Screw-fit cutter · through coolant" : "Cylindrical shank · external coolant"}. ${escapeHTML(currentTool.depthNote)}` : "Select a matching cutter to see its setup.";
+    const route = currentTool?.coolant === "internal" ? "Screw-fit cutter · through coolant" : "Cylindrical shank · external coolant";
+    const eligible = values && candidates.includes(currentTool);
+    const title = !material() ? "Choose a work material" : eligible ? "Recommended grade" : values ? "Matching inserts" : "Check the hole diameter and material.";
+    $("toolNote").innerHTML = currentTool ? `<div class="n9-recommendation${eligible?'':' is-pending'}" role="status">
+      <span>${title}</span>${values?`<strong>${escapeHTML(values.grade)}</strong>`:''}<span>${escapeHTML(currentTool.insert)}</span>
+      <small>${route}. ${escapeHTML(currentTool.depthNote)}</small></div>` : "Select a matching cutter to see its setup.";
   }
 
   function stopPlayback() {
@@ -84,8 +93,14 @@ if (typeof document !== "undefined") (() => {
     const toolFits = currentTool && candidates.some(tool => tool.id === currentTool.id);
     const canShow = toolFits && Number.isFinite(result?.radius) && result.radius > 0;
     const canAnimate = canShow && result?.turns && result.actualPitch > 0 && result.actualPitch <= currentTool.maxPitch + 1e-8 && result.rampAngle <= currentTool.rampMax + 1e-8;
-    const diagramValues = {diameter: canShow ? values.diameter : NaN, dc: currentTool?.dc, depth: values.depth, actualPitch: canAnimate ? result.actualPitch : NaN, turns: canAnimate ? result.turns : NaN, progress: num("progress")};
+    const diagramValues = {diameter: canShow ? values.diameter : NaN, dc: currentTool?.dc, series: currentTool?.series, depth: values.depth, actualPitch: canAnimate ? result.actualPitch : NaN, turns: canAnimate ? result.turns : NaN, progress: num("progress")};
     $("diagramCanvas").innerHTML = state.view === "top" ? HELIX_DIAGRAMS.renderTop(diagramValues) : HELIX_DIAGRAMS.renderSection(diagramValues);
+    // 放大時保留當下的俯視或側視與 Z 位置。條件不完整時不提供空白放大圖。
+    $("motionZoom").disabled = state.view === "top" ? !canShow : !canAnimate;
+    $("motionHeading").textContent = state.view === "top" ? "Helical milling top view" : "Helical milling side view";
+    $("motionMeasurements").textContent = $("motionZoom").disabled ? "" :
+      `ØD ${textNumber(values.diameter)} mm · ØDc ${textNumber(currentTool.dc)} mm · R ${textNumber(result.radius)} mm` +
+      (canAnimate ? ` · Z ${textNumber(-values.depth * num("progress") / 100)} mm` : "");
     $("motionLegend").hidden = state.view === "top";
     $("diagramCaption").textContent = state.view === "top" ? "Center orbit · CCW (counterclockwise). D / Dc shown to scale; cutter orientation is schematic." : "Helical-motion schematic. Holder length and bottom finishing are not shown.";
     $("motionPosition").textContent = canAnimate ? `· Z ${textNumber(-values.depth * num("progress") / 100)} mm` : "";
@@ -97,16 +112,16 @@ if (typeof document !== "undefined") (() => {
   function renderResults() {
     currentTool = selectedTool();
     const values = input(), mat = material(), catalog = catalogValue(currentTool);
-    const row = currentTool && HELIX_CORE.getSuggestedPresets(currentTool, $("material").value, values.diameter);
+    const row = catalog && HELIX_CORE.getSuggestedPresets(currentTool, $("material").value, values.diameter);
     const result = HELIX_CORE.calculate({...values, dc: currentTool?.dc, vc: num("vc"), fz: num("fz"), pitch: num("pitch"), teeth: num("teeth"), rampMax: currentTool?.rampMax, maxPitch: currentTool?.maxPitch, dmin: currentTool?.dmin, dmax: currentTool?.dmax, maxDepth: currentTool?.maxDepth});
     currentResult = result;
     const toolFits = currentTool && candidates.some(tool => tool.id === currentTool.id);
     const coolantFits = currentTool?.coolant === values.coolant;
-    const valid = Boolean(currentTool && toolFits && coolantFits && result.valid);
+    const valid = Boolean(mat && currentTool && toolFits && coolantFits && result.valid);
     $("copyButton").disabled = !valid;
     $("copyFeedback").textContent = "";
     $("selectedPart").textContent = currentTool?.id || "Choose your cutter";
-    $("selectedContext").textContent = currentTool ? `Cutter Ø${textNumber(currentTool.dc)} · ${mat?.label || ""} · ${catalog?.grade || ""}` : "Start with the hole requirements and select a listed cutter.";
+    $("selectedContext").textContent = currentTool ? `Cutter Ø${textNumber(currentTool.dc)} · ${mat?.label || "—"} · ${catalog?.grade || "—"}` : "Start with the hole requirements and select a listed cutter.";
     $("resultStatus").textContent = valid ? row?.kind === "estimated" && !state.custom ? "Estimated setup" : "Live calculation" : "Check conditions";
     $("resultStatus").dataset.estimated = String(valid && row?.kind === "estimated" && !state.custom);
     $("spindleResult").textContent = valid ? result.spindle.toLocaleString("en-US") : "—";
@@ -126,9 +141,9 @@ if (typeof document !== "undefined") (() => {
     $("presetNote").dataset.manual = String(state.custom || !row);
     $("presetNote").dataset.estimated = String(estimated);
     $("restoreButton").disabled = !row;
-    $("materialBadge").textContent = mat?.iso || "";
-    $("materialBadge").style.backgroundColor = mat?.color || "#0067ad";
-    $("materialBadge").style.color = mat?.iso === "M" ? "#263b4d" : "#fff";
+    $("materialBadge").textContent = mat?.iso || "—";
+    $("materialBadge").dataset.iso = mat?.iso || "";
+    syncMaterials?.();
     $("sourceLink").href = sourceURL(currentTool?.sourceUrl || HELIX_DATA.source.localUrl);
     const issues = [];
     if (!currentTool) issues.push("Choose a cutter that fits the hole diameter, depth and coolant.");
@@ -136,15 +151,24 @@ if (typeof document !== "undefined") (() => {
       issues.push(...result.errors);
       if (!coolantFits) issues.push(`This cutter requires ${currentTool.coolant === "internal" ? "through coolant" : "external coolant"}.`);
     }
-    $("validationMessage").hidden = issues.length === 0;
-    $("validationMessage").textContent = issues.join(" ");
+    // 初篩允許只選刀具。未填的工件條件先分項提示，避免直接套用範例或推算進給。
+    const missing = [];
+    if (!(values.diameter > 0 && values.depth > 0)) missing.push("Enter the hole diameter and tool-tip depth.");
+    if (!mat) missing.push("Choose a work material");
+    if (!values.coolant) missing.push("Choose the coolant supply");
+    $("validationMessage").hidden = !missing.length && !issues.length;
+    if (missing.length) {
+      $("validationMessage").innerHTML = missing.map(text => `<span class="d-block">${escapeHTML(text)}</span>`).join("");
+    } else $("validationMessage").textContent = issues.join(" ");
+    $("material").setAttribute("aria-invalid",String(!mat));
+    $("coolant").setAttribute("aria-invalid",String(!values.coolant));
     for (const [id, condition] of [["holeDiameter", !Number.isFinite(values.diameter) || values.diameter <= 0 || currentTool && (values.diameter < currentTool.dmin || values.diameter > currentTool.dmax)], ["holeDepth", !Number.isFinite(values.depth) || values.depth <= 0 || currentTool && values.depth > currentTool.maxDepth], ["vc", !Number.isFinite(num("vc")) || num("vc") <= 0], ["fz", !Number.isFinite(num("fz")) || num("fz") <= 0], ["pitch", !Number.isFinite(num("pitch")) || num("pitch") <= 0 || result.rampAngle > (currentTool?.rampMax || 20) || result.actualPitch > currentTool?.maxPitch], ["teeth", !Number.isInteger(num("teeth")) || num("teeth") <= 0]]) {
       $(id).classList.toggle("is-invalid", Boolean(condition));
       $(id).setAttribute("aria-invalid", String(Boolean(condition)));
     }
     $("formulaText").textContent = "R = (D − Dc) / 2 · n = 1000 × Vc / (π × Dc) · F = n × fz × z. F uses the rounded spindle speed shown above.";
     $("catalogText").textContent = `${HELIX_DATA.source.title}. Checked ${HELIX_DATA.source.checked}. ${presetSource(row)} ${estimated ? "fz and Pitch are estimated starting values; verify them for your setup. " : ""}${state.custom ? "Input values have been adjusted. " : ""}Active teeth z = ${textNumber(num("teeth"), 0)} must match your assembly.`;
-    copyText = valid ? ["NC Helix Drill | Single-hole setup", `Cutter: ${currentTool.id} | Dc ${currentTool.dc} mm`, `Insert: ${currentTool.insert} | Table grade: ${catalog?.grade}`, `Hole D ${values.diameter} mm | Tool-tip depth L ${values.depth} mm`, `Material: ${mat.label} | ${$("coolant").selectedOptions[0].textContent}`, `Cutting-value basis: ${state.custom ? "Custom inputs. Reference: " : ""}${presetSource(row)}`, `Vc ${num("vc")} m/min | fz ${num("fz")} mm/tooth | Active teeth ${num("teeth")}`, `Spindle ${result.spindle} rpm | Feed ${textNumber(result.feed, 2)} mm/min`, `Input P ${num("pitch")} mm/orbit | Actual P ${textNumber(result.actualPitch, 4)} mm/orbit | ${result.turns} complete orbits`, `Center-path R ${textNumber(result.radius)} mm | Tool-tip Z ${textNumber(result.zTarget)} mm (work surface Z0)`, `Ramp ${textNumber(result.rampAngle, 3)}°`, "Confirm holder reach, active teeth, bottom strategy and controller settings.", sourceURL(currentTool.sourceUrl)].join("\n") : "";
+    copyText = valid ? ["NC Helix Drill | Single-hole setup", `Cutter: ${currentTool.id} | Dc ${currentTool.dc} mm`, `Insert: ${currentTool.insert} | Table grade: ${catalog?.grade || "—"}`, `Hole D ${values.diameter} mm | Tool-tip depth L ${values.depth} mm`, `Material: ${mat.label} | ${values.coolant === "internal" ? "Through coolant" : "External coolant"}`, `Cutting-value basis: ${state.custom ? "Custom inputs. Reference: " : ""}${presetSource(row)}`, `Vc ${num("vc")} m/min | fz ${num("fz")} mm/tooth | Active teeth ${num("teeth")}`, `Spindle ${result.spindle} rpm | Feed ${textNumber(result.feed, 2)} mm/min`, `Input P ${num("pitch")} mm/orbit | Actual P ${textNumber(result.actualPitch, 4)} mm/orbit | ${result.turns} complete orbits`, `Center-path R ${textNumber(result.radius)} mm | Tool-tip Z ${textNumber(result.zTarget)} mm (work surface Z0)`, `Ramp ${textNumber(result.rampAngle, 3)}°`, "Confirm holder reach, active teeth, bottom strategy and controller settings.", sourceURL(currentTool.sourceUrl)].join("\n") : "";
     renderDiagram();
   }
 
@@ -164,7 +188,11 @@ if (typeof document !== "undefined") (() => {
     refresh({presets: true});
   }
 
-  $("material").innerHTML = HELIX_DATA.materials.map(item => `<option value="${escapeHTML(item.id)}">${escapeHTML(item.label)}</option>`).join("");
+  $("material").innerHTML = '<option value="">Choose a work material</option>' + HELIX_DATA.materials.map(item => `<option value="${escapeHTML(item.id)}">${escapeHTML(item.label)}</option>`).join("");
+  // 保留正式選單，快選與重設共用資料表的 12 個材料識別碼及 ISO 分類。
+  const syncMaterials = window.Nine9Cutting?.materials($("material"),
+    HELIX_DATA.materials.map(({id,iso,label}) => ({value:id,iso,label})));
+  if (syncMaterials) $("material").closest(".row").after($("material").nextElementSibling);
   $("ownedTool").innerHTML = HELIX_DATA.tools.map(tool => `<option value="${escapeHTML(tool.id)}">${escapeHTML(tool.id)} · Ø${tool.dc}</option>`).join("");
   $("sourceTables").innerHTML = [1, 2, 3].map(index => `<a href="${escapeHTML(sourceURL(`./sources/cutting-data-${index}.jpg`))}" target="_blank" rel="noopener">Table ${index} ↗</a>`).join("") + `<a href="${escapeHTML(sourceURL("./sources/formula.jpg"))}" target="_blank" rel="noopener">Formula ↗</a>`;
   $("setupForm").addEventListener("submit", event => event.preventDefault());
@@ -198,6 +226,7 @@ if (typeof document !== "undefined") (() => {
     document.querySelectorAll("[data-view]").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.view === state.view)));
     renderDiagram();
   }));
+  $("motionZoom").addEventListener("click", stopPlayback);
   $("progress").addEventListener("input", () => {stopPlayback(); renderDiagram();});
   $("playButton").addEventListener("click", () => {
     if (state.playing) {stopPlayback(); return;}
@@ -221,7 +250,10 @@ if (typeof document !== "undefined") (() => {
   $("copyButton").addEventListener("click", async () => {
     if (!copyText) return;
     const snapshot = copyText;
-    try {await navigator.clipboard.writeText(snapshot); if (copyText === snapshot) $("copyFeedback").textContent = "Setup copied, including actual Pitch and source.";}
+    // 複製當下才翻譯文字，切換語言後不用重新計算，也不更動型號與來源網址。
+    const translate = window.NINE9_I18N?.translate;
+    const localized = translate ? snapshot.split("\n").map(line => /^https?:/.test(line) ? line : translate(line)).join("\n") : snapshot;
+    try {await navigator.clipboard.writeText(localized); if (copyText === snapshot) $("copyFeedback").textContent = "Setup copied, including actual Pitch and source.";}
     catch {$("copyFeedback").textContent = "Copy is unavailable in this browser. The setup values are shown above.";}
   });
 
@@ -239,19 +271,22 @@ if (typeof document !== "undefined") (() => {
     field.addEventListener("keydown", event => {if (["ArrowUp", "ArrowDown"].includes(event.key)) {event.preventDefault(); step(event.key === "ArrowUp" ? 1 : -1);}});
     field.addEventListener("wheel", event => {if (document.activeElement === field && event.deltaY) {event.preventDefault(); step(event.deltaY < 0 ? 1 : -1);}}, {passive: false});
   });
-  reset();
   const initialQuery = readHelixInitialQuery(location.search, HELIX_DATA);
   if (initialQuery.present) {
-    for (const [id, value] of Object.entries(initialQuery.values)) {
-      if (id === "toolId") state.toolId = value;
-      else if (id === "mode") state.mode = value;
-      else $(id).value = value;
-    }
+    // 只有從產品首頁直接進入或按重設才載入完整範例。保留初篩指定的刀具，
+    // 即使尚未指定孔徑或深度，也能在「已有刀具」模式補填，而非帶入另一把刀。
+    const input = initialQuery.values;
+    state.toolId = input.toolId || "";
+    state.mode = input.mode || (input.toolId && (!input.holeDiameter || !input.holeDepth) ? "tool" : "hole");
+    $("holeDiameter").value = input.holeDiameter ?? "";
+    $("holeDepth").value = input.holeDepth ?? "";
+    $("material").value = input.material ?? "";
+    $("coolant").value = input.coolant ?? HELIX_DATA.tools.find(tool=>tool.id === state.toolId)?.coolant ?? "";
     // 未知mode也不能繼續顯示預設刀具的有效結果；選擇合法模式後可正常繼續操作。
     if (initialQuery.invalid.includes("mode")) state.toolId = "";
     document.querySelectorAll("[data-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === state.mode)));
     refresh({presets: true});
-  }
+  } else reset();
   // 手機輸入時保留精簡結果；正式結果區進入視窗後收起浮動摘要。
   new IntersectionObserver(entries => {$("mobileSummary").hidden = entries[0].isIntersecting;}).observe(document.querySelector(".results-panel"));
   // 使用根目錄唯一 Header/Footer，手機導覽同步更新 ARIA。

@@ -147,3 +147,29 @@ test('舊材料網址切回已支持材料後恢復推薦，原佔位仍隱藏�
     assert.match(page.get('toolList').innerHTML, /material=stainless/);
   }
 });
+
+test('孔徑按鈕只列正式名目尺寸，尚未填深度時不產生可選用連結', async () => {
+  const page=await load('?diameter=24');
+  const sizes=key=>Array.from(page.get(key).innerHTML.matchAll(/data-size="([^"]+)"/g), m=>Number(m[1]));
+  const all=sizes('allDiameter');
+  assert.equal(new Set(all).size,all.length);
+  assert.ok(all.includes(10.3) && !all.includes(10.2));
+  assert.ok(sizes('quickDiameter').every(d=>all.includes(d)));
+  assert.doesNotMatch(page.get('toolList').innerHTML,/index\.html\?|<select/);
+  assert.equal(page.location.searchParams.has('sdTool'),false);
+  assert.equal(page.get('mobileCount').textContent,'6');
+});
+
+test('調整深度後同步切換可選系列，公差帶入詳頁，無效深度不保留選用入口', async () => {
+  const page=await load('?diameter=24&depth=36&toleranceUpper=%2B0.1&toleranceLower=-0.2');
+  const markup=()=>page.get('toolList').innerHTML;
+  assert.ok(page.get('tolerances').open);
+  assert.match(markup(),/SuperDrill\/index\.html\?.*tool=00-99313-24/);
+  assert.doesNotMatch(markup(),/SuperPowerDrill\/index\.html/);
+  page.input('depth','110');
+  assert.match(markup(),/SuperPowerDrill\/index\.html\?.*toleranceUpper=%2B0\.1.*depth=110.*tool=00-99307-24/);
+  assert.doesNotMatch(markup(),/SuperDrill\/index\.html/);
+  page.input('depth','-3');
+  assert.equal(markup(),'');
+  assert.match(page.get('jobIssue').textContent,/greater than 0/);
+});

@@ -57,7 +57,7 @@
            用意：
            手機版漢堡選單按鈕
       ==================================================== -->
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu" aria-controls="topNav" aria-expanded="false">
 
         <!-- 內嵌圖示，避免頁面未載入外部圖示字型時手機選單顯示空白。 -->
         <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2 4a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 4m0 4a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8m.5 3.5a.5.5 0 0 0 0 1h11a.5.5 0 0 0 0-1z"/></svg>
@@ -93,6 +93,20 @@
         </a>
 
       </nav>
+
+      <!-- 語系入口獨立於導覽列，手機收起選單時也能操作。切換邏輯在共用 language.js。 -->
+      <div class="site-language" id="siteLanguage" hidden>
+        <button type="button" class="language-trigger" id="siteLanguageButton" aria-expanded="false"
+                aria-controls="siteLanguageMenu" aria-label="Change language" title="Change language">
+          <span class="language-globe" aria-hidden="true"></span>
+        </button>
+        <div id="siteLanguageMenu" class="language-options" role="group" aria-labelledby="siteLanguageLabel" hidden>
+          <div id="siteLanguageLabel" class="language-label">Language</div>
+          <button type="button" data-language="en" lang="en" aria-pressed="true">English</button>
+          <button type="button" data-language="zh-TW" lang="zh-Hant" aria-pressed="false">繁體中文</button>
+          <button type="button" data-language="ja" lang="ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
 
     </div>
 

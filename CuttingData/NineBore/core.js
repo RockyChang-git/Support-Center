@@ -496,7 +496,8 @@
     if (feed === null && !manualFeed) errors.push(useRecommendations ? 'No confirmed automatic feed per revolution is available. Enter manual f.' : 'Enter manual feed per revolution f, or use the Use median button.');
     const source = !useRecommendations || (manualVc && manualFeed) ? 'manual' : recommendation && referenceMode ?
       (manualVc || manualFeed ? 'catalog_reference_manual' : 'catalog_reference') : manualVc || manualFeed ? 'mixed' : recommendation ? 'site_median' : null;
-    if (source === 'manual' || source === 'mixed' || source === 'catalog_reference_manual') warnings.push('These conditions include user-entered values and are labeled as manual inputs.');
+    // 不採用自動值只代表禁止自動補值；兩欄都空白時，不能聲稱已有使用者輸入。
+    if (manualVc || manualFeed) warnings.push('These conditions include user-entered values and are labeled as manual inputs.');
 
     // 型錄 f 為每轉進給：Vf = S × f，不乘刃數。深度只顯示需求，不推導程式 Z。
     const incompleteManual = !useRecommendations && (!manualVc || !manualFeed);

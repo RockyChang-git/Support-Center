@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 內螺紋剖面，僅示意牙形所在的孔壁與方向。 -->
+  <defs>
+    <linearGradient id="hole"><stop stop-color="#ca4312"/><stop offset=".5" stop-color="#ff8d43"/><stop offset="1" stop-color="#dc4a0a"/></linearGradient>
+  </defs>
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="#92b3cf" d="M133 28L155 6V72L133 94Z"/>
+    <path fill="#ebf4fb" d="M5 28L27 6H155L133 28H104C110 13 40 13 34 28Z"/>
+    <path fill="url(#hole)" stroke="#bd4914" d="M34 28C40 13 110 13 104 28V94C110 79 40 79 34 94Z"/>
+    <path fill="none" stroke="#b9440c" stroke-width="4" d="M40 39Q69 20 100 30M40 53Q69 34 100 44M40 67Q69 48 100 58M40 81Q69 62 100 72M51 90Q73 77 100 86"/>
+    <path fill="#c0d8eb" d="M5 28H34L41 35L34 42L41 49L34 56L41 63L34 70L41 77L34 84L41 91L34 94H5ZM133 28H104L97 35L104 42L97 49L104 56L97 63L104 70L97 77L104 84L97 91L104 94H133Z"/>
+  </g>
+</svg>

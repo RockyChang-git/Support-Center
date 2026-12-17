@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Power Mill cutting data | Nine9 Support Center</title>
+  <link rel="icon" href="../../favicon.png">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../../header/header.css">
+  <script defer src="../../header/language.js"></script>
+  <script defer src="../../Machining/shared/i18n/common.js"></script>
+  <script defer src="../../Machining/shared/i18n/edges.js"></script>
+  <script defer src="../i18n/calculator.js"></script>
+  <script defer src="../calculator.js"></script>
+  <script defer src="../i18n/power-mill.js"></script>
+  <link rel="stylesheet" href="../../footer/footer.css">
+  <link rel="stylesheet" href="../../css/site-background.css">
+  <link rel="stylesheet" href="../../Machining/shared/recommendation.css">
+  <link rel="stylesheet" href="../../CuttingData/Catalog/tools.css">
+  <link rel="stylesheet" href="./detail.css">
+  <link rel="stylesheet" href="../diagram-viewer.css">
+  <link rel="stylesheet" href="../calculator.css">
+  <script defer src="../../CuttingData/Catalog/layout.js"></script>
+  <script defer src="../../CuttingData/PowerMill/catalog.js"></script>
+  <script defer src="../../CuttingData/PowerMill/view.js"></script>
+  <script defer src="../diagram-viewer.js"></script>
+  <script defer src="./figures.js"></script>
+  <script defer src="./power-mill.js"></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <div id="header-placeholder"></div>
+  <main class="mill mill-detail container-xl flex-grow-1 pb-5">
+    <div id="loading" role="status" class="panel my-5 p-4">Loading Power Mill catalog…</div>
+    <noscript>Enable JavaScript to use the tool finder, or <a href="../../Products/PowerMill/index.html">visit Power Mill resources</a>.</noscript>
+    <div id="workspace" hidden>
+      <nav aria-label="Breadcrumb" class="trail d-flex align-items-center flex-wrap gap-2">
+        <a href="../../CuttingData/index.html">Cutting Data</a><span aria-hidden="true">/</span>Power Mill
+      </nav>
+      <header class="d-flex flex-wrap align-items-end justify-content-between gap-3 my-4">
+        <div>
+          <p class="kicker mb-2">Milling · Catalog data</p>
+          <h1 class="mb-0">Power Mill</h1>
+        </div>
+        <a class="btn btn-outline-primary d-inline-flex align-items-center gap-2" id="back" href="../../Machining/Milling/index.html">← Milling tool finder</a>
+      </header>
+      <!-- 保留刀體、材料與刀片的查詢條件。直接進入時明示展示範例，未選材料不預填切削數值。 -->
+      <p id="example" class="pending-note mb-4" hidden></p>
+      <div class="row g-4">
+        <section class="col-lg-5" aria-labelledby="setup-title">
+          <div class="panel p-3 p-md-4 detail-setup">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <h2 class="h4 fw-bold mb-0" id="setup-title" tabindex="-1">Cutter setup</h2>
+              <span class="total" id="family"></span>
+            </div>
+            <!-- 快查只列候選清單，不以第一筆結果替換目前的刀體或網址。 -->
+            <label for="part-search" class="form-label mt-3">Find by part number or cutter Ø</label>
+            <div class="d-flex gap-2">
+              <input type="search" id="part-search" class="form-control" autocomplete="off" spellcheck="false"
+                placeholder="BC16, A06, Ø16 mm" aria-controls="part-matches" maxlength="80">
+              <button type="button" id="clear-search" class="btn link-btn text-nowrap" hidden>Clear search</button>
+            </div>
+            <p class="mb-0 small fw-bold" id="part-count" role="status"></p>
+            <div id="part-matches" hidden></div>
+            <label for="part" class="form-label mt-3">Cutter part number</label>
+            <select id="part" class="form-select"></select>
+            <div id="body-info"></div>
+            <label for="work" class="form-label mt-3">Work material</label>
+            <select id="work" class="form-select"></select>
+            <div id="mill-advice" class="n9-recommendation" role="status" aria-atomic="true" hidden></div>
+            <div class="row g-3">
+              <div class="col-6"><label for="re" class="form-label">Insert R<sub>e</sub> <span>(mm)</span></label>
+                <select id="re" class="form-select"></select></div>
+              <div class="col-6"><label for="grade" class="form-label">Insert grade</label>
+                <select id="grade" class="form-select"></select></div>
+            </div>
+            <button class="btn link-btn mt-2 px-0" type="button" id="reset-insert">Clear insert filters</button>
+            <button class="btn primary w-100 d-lg-none mt-2" type="button" data-jump="data-title">View cutting data ↓</button>
+          </div>
+        </section>
+        <div class="col-lg-7">
+          <section aria-labelledby="data-title" class="panel data-panel p-3 p-md-4 mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2 justify-content-between mb-3">
+              <h2 class="h4 fw-bold mb-0" id="data-title" tabindex="-1">Cutting data</h2>
+              <a href="#" id="source" class="link-btn d-inline-flex align-items-center" target="_blank" rel="noopener">Catalog</a>
+            </div>
+            <p id="result-part" class="mb-2 fw-bold" hidden></p>
+            <div id="values" aria-live="polite"></div>
+            <!-- 型錄列、材料和刀片交集通過後才顯示換算。 -->
+            <div id="mill-calculation"></div>
+            <button class="btn link-btn d-lg-none mt-2 px-0" type="button" data-jump="setup-title">↑ Edit cutter setup</button>
+          </section>
+          <section aria-labelledby="insert-title" class="panel p-3 p-md-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 gap-2">
+              <h2 class="h4 fw-bold mb-0" id="insert-title" tabindex="-1">Matching inserts</h2>
+              <span class="total" role="status" id="insert-count"></span>
+            </div>
+            <p class="muted mb-2" id="insert-hint">Select an insert to apply its grade and radius.</p>
+            <div id="inserts"></div>
+            <button class="btn link-btn px-0 mt-2" type="button" id="show-inserts" hidden>Clear insert filters</button>
+            <button class="btn link-btn d-lg-none px-0 mt-2 w-100" type="button" data-jump="setup-title">↑ Edit cutter setup</button>
+          </section>
+        </div>
+      </div>
+      <nav class="end-notes d-flex align-items-center flex-wrap column-gap-4 mt-3" aria-label="Power Mill references">
+        <a class="action-link" href="../../Products/PowerMill/index.html">Product resources</a>
+        <a class="action-link" href="../../CuttingData/index.html">All cutting tools</a>
+      </nav>
+    </div>
+  </main>
+  <div id="footer-placeholder"></div>
+</body>
+</html>

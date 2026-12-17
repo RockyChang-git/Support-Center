@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 內冷，藍色箭頭表示冷卻液經刀體送至切削區，非實際流道。 -->
+  <defs>
+    <linearGradient id="bore"><stop stop-color="#7195b1"/><stop offset=".5" stop-color="#cfe5f6"/><stop offset="1" stop-color="#749ab7"/></linearGradient>
+  </defs>
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="#c0d8eb" d="M6 61H36V94H6ZM124 61H154V94H124Z"/>
+    <path fill="#e8f4fc" d="M6 61L16 51H46L36 61ZM124 61L134 51H155V61Z"/>
+    <path fill="url(#bore)" d="M59 6H101V41L108 49V71H52V49L59 41Z"/>
+    <path fill="#f05a1a" stroke="#bc470e" d="M49 59H63V76H49ZM97 59H111V76H97Z"/>
+    <path fill="none" d="M59 41H101"/>
+    <path fill="none" stroke="#ebf8ff" stroke-width="11" d="M80 5V59M69 82L80 59L91 82"/>
+    <path fill="none" stroke="#0074b9" stroke-width="7" d="M80 5V59M69 82L80 59L91 82"/>
+    <path fill="#0074b9" stroke="none" d="M65 91L65 75L78 81ZM95 91L95 75L82 81ZM80 42L69 29H91Z"/>
+  </g>
+</svg>

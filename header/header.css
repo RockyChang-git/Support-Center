@@ -84,6 +84,10 @@
 
 .logo-text {
 
+  /* 主副標題獨立排版，小螢幕隱藏副標時不保留間距。 */
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, .5vw, 7px);
   line-height: 1.1;
 
 }
@@ -97,6 +101,7 @@
   font-size: 30px;
 
   font-weight: 700;
+  white-space: nowrap;
 
 }
 
@@ -122,7 +127,9 @@
 
   align-items: center;
 
-  gap: 48px;
+  margin-left: auto;
+  gap: clamp(20px, 3vw, 48px);
+  white-space: nowrap;
 
 }
 
@@ -140,7 +147,8 @@
 
   font-weight: 600;
 
-  transition: 0.25s;
+  /* 只讓滑過顏色漸變，跨斷點時字級立即適應可用寬度。 */
+  transition: color 0.25s;
 
   position: relative;
 
@@ -234,20 +242,15 @@
    Tablet
 ========================================================= */
 
-@media (max-width: 992px) {
-
-  .top-nav {
-
-    gap: 24px;
-
-  }
-
-  .top-nav a {
-
-    font-size: 18px;
-
-  }
-
+/* 平板橫向及小筆電為地球保留完整點擊範圍，品牌和五個導覽項目維持單行。 */
+@media (min-width: 992px) and (max-width: 1299.98px) {
+  .top-header .header-inner {padding: 0 12px; gap: 12px}
+  .top-header .logo-wrap {gap: 10px}
+  .top-header .logo-wrap img {height: clamp(54px, 5.6vw, 72px)}
+  .top-header .logo-title {font-size: clamp(23px, 2.3vw, 30px)}
+  .top-header .logo-sub {font-size: clamp(13px, 1.2vw, 15px)}
+  .top-header .top-nav {gap: clamp(14px, 1.8vw, 24px)}
+  .top-header .top-nav a {font-size: clamp(16px, 1.55vw, 20px)}
 }
 
 /* =========================================================
@@ -258,7 +261,7 @@
    3. 不撐高 Header
 ========================================================= */
 
-@media (max-width: 768px) {
+@media (max-width: 991.98px) {
 
   .top-header {
 
@@ -274,6 +277,7 @@
 
     padding: 0 20px;
 
+    gap: 4px;
     flex-direction: row;
 
     align-items: center;
@@ -318,6 +322,9 @@
 
     display: block;
 
+    width: 44px;
+    min-height: 44px;
+    order: 3;
     flex-shrink: 0;
 
   }
@@ -401,11 +408,11 @@
    Small Mobile
 ========================================================= */
 
-@media (max-width: 420px) {
+@media (max-width: 459.98px) {
 
   .header-inner {
 
-    padding: 0 16px;
+    padding: 0 2px;
 
   }
 
@@ -417,7 +424,7 @@
 
   .logo-title {
 
-    font-size: 20px;
+    font-size: clamp(16px, 5vw, 20px);
 
   }
 
@@ -441,4 +448,99 @@
 
   }
 
+}
+
+/* 桌機保留品牌與導覽之間的留白，窄螢幕讓地球緊鄰漢堡按鈕。 */
+.top-header .site-language {
+  position: relative;
+  flex: 0 0 auto;
+  color: #fff;
+  font: 16px/1.4 Arial, "Microsoft JhengHei", "Yu Gothic", sans-serif;
+}
+.top-header .site-language button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: none;
+  text-transform: none;
+}
+.top-header .site-language .language-trigger {
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  justify-content: center;
+}
+/* 在 CSS 內嵌地球圖示。Live Server 對片段中的每個 SVG 注入程式，第二個會截斷回應。 */
+.top-header .language-globe {
+  width: 25px;
+  height: 25px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cellipse cx='12' cy='12' rx='4.3' ry='10'/%3E%3Cpath d='M3 8h18M3 16h18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.top-header .language-trigger:is(:hover,[aria-expanded="true"]) {
+  background: #242424;
+  color: #ff8a4e;
+}
+.top-header .site-language button:focus-visible,
+.top-header .mobile-menu-btn:focus-visible {
+  outline: 3px solid #62bfff;
+  outline-offset: 1px;
+}
+.top-header .language-options {
+  position: absolute;
+  z-index: 1050;
+  right: 0;
+  top: calc(100% + 12px);
+  width: 192px;
+  padding: 8px;
+  color: #0c2237;
+  background: #fff;
+  border: 1px solid #d6e4ef;
+  border-radius: 12px;
+  box-shadow: 0 12px 36px #0c22372b;
+}
+.top-header .language-options[hidden] {display: none}
+.top-header .language-label {
+  padding: 6px 12px 8px;
+  color: #52697b;
+  font-size: 14px;
+  font-weight: 600;
+}
+.top-header .language-options button {
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 7px;
+}
+.top-header .language-options button:hover {background: #f1f6fb}
+.top-header .language-options button[aria-pressed="true"] {
+  color: #0067ad;
+  background: #e6f3ff;
+  font-weight: 700;
+}
+.top-header .language-options button[aria-pressed="true"]::after {
+  content: "";
+  width: 7px;
+  height: 13px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
+}
+@media (max-width: 991.98px) {
+  .top-header .site-language {margin-left: auto}
+}
+@media (max-width: 360px) {
+  .top-header .logo-wrap {gap: 6px}
+  .top-header .logo-wrap img {height: 40px}
+  .top-header .logo-title {font-size: clamp(15px, 4.7vw, 17px)}
+  .top-header .logo-sub {display: none}
+}
+@media (prefers-reduced-motion: reduce) {
+  .top-header .top-nav a, .top-header .top-nav a::after {transition: none}
 }

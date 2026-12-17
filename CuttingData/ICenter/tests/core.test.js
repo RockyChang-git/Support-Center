@@ -25,6 +25,29 @@ test('pilot diameter matches exact catalog d1 and retains the same-diameter IC c
   for(const diameter of [0,-1,'NaN','Infinity','<script>'])assert.equal(core.findInserts(data,{diameter}).length,0);
 });
 
+test('selected material puts listed grades first for the same d1 and form without hiding IC08',()=>{
+  const before=inserts.map(item=>item.id);
+  const find=(form,materialId)=>core.findInserts(data,{standard:'DIN',form,diameter:2,materialId});
+  for (const form of ['AB','R']){
+    const steel=find(form,'P-carbon-lt03');
+    assert.deepEqual(steel.map(item=>item.ic),['10','12','08']);
+    assert.ok(steel.every(item=>item.family===(form==='AB'?'DIN332 Form A+B':'DIN332 Form R')&&item.dimensions.d1===2));
+    const iron=find(form,'K-cast-iron');
+    assert.deepEqual(iron.map(item=>item.ic),['12','08','10']);
+    assert.deepEqual(find(form,'M-stainless').map(item=>item.ic),['08','10','12']);
+  }
+  assert.deepEqual(before,inserts.map(item=>item.id));
+});
+
+test('stainless steel shows the earlier coolant restriction without altering p.67 or authorizing a grade',()=>{
+  const result=calculate({materialId:'M-stainless'});
+  assert.equal(result.gradeMatch,false);
+  assert.equal(result.cutting.row.coolant.pressure_bar_min,5);
+  assert.equal(result.cutting.row.coolant.external.legend,'Possible');
+  assert.ok(result.warnings.includes(core.stainlessNotice));
+  assert.ok(!calculate({}).warnings.includes(core.stainlessNotice));
+});
+
 test('holder matching uses IC and never just the shared pilot diameter', () => {
   const choices=core.findInserts(data,{standard:'DIN',form:'AB',diameter:2});
   for(const insert of choices){const holders=core.holdersFor(data,insert.id);assert.ok(holders.length);assert.ok(holders.every(holder=>holder.ic===insert.ic));}
@@ -38,6 +61,20 @@ test('the materials list is the 7 original cutting-table labels, not grade-speci
   assert.equal(materials.length,7);assert.equal(new Set(materials.map(item=>item.id)).size,7);
   assert.deepEqual(materials[0],{id:'P-carbon-lt03',label:'Carbon steel C<0.3%',iso:'P'});
   assert.ok(materials.some(item=>item.iso==='M'&&item.label==='Stainless steel'));
+});
+
+test('p.55 grade scope is independent of p.67 cutting rows and coolant symbols',()=>{
+  assert.equal(data.grade_applications.source.printed_page,55);
+  for (const insert of inserts) for (const material of core.materials(data)) {
+    const listed=insert.grade_code==='NC2057' ? material.iso==='P' : insert.grade_code==='NC2033' && ['P','K'].includes(material.iso);
+    assert.equal(core.gradeListed(data,insert.id,material.id),listed,insert.id+' '+material.id);
+  }
+  assert.equal(core.gradeListed(data,'I9MT1003B0250-NC2057','unknown'),false);
+  assert.equal(core.gradeListed(data,'unknown','P-carbon-lt03'),false);
+  for (const id of ['I9MT1003R0150-NC2057','I9MT1003B0150-NC2057','I9MT2004A6-NC2033']) {
+    assert.equal(core.gradeListed(data,id,'P-carbon-lt03'),true);
+    assert.equal(core.cuttingFor(data,id,'P-carbon-lt03').row,null);
+  }
 });
 
 test('cutting values join the original confirmed IC/d1 column and preserve three-value sequences', () => {

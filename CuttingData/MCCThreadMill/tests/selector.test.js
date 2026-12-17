@@ -8,8 +8,84 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const data = require("../data.js");
 const { createMccSelector, normalizeSearch } = require("../core.js");
+const { mccSuggestions } = require("../app.js");
 const selector = createMccSelector(data);
 const sorted = values => [...values].sort();
+
+test("銑牙表 p.97 六種材料分開核對，不能套用同頁去毛邊的範圍及硬度上限", () => {
+  const {calculate} = require("../../calculator.js");
+  assert.equal(selector.materials.map(m => m.iso).join(""), "PPMKNH");
+  assert.match(selector.materials.find(m => m.id === "hardened").label, /< 50 HRC/);
+  for (const [material,min,max,fz] of [
+    ["carbon",40,120,0.013],["alloy",30,90,0.01],["stainless",30,80,0.01],
+    ["cast",40,100,0.01],["nonferrous",60,200,0.013],["hardened",20,60,0.008]
+  ]) {
+    const setup = selector.getSetup("internal-m-m6-1","R06005-05010",material);
+    const bare = material === "nonferrous";
+    assert.equal(setup.part,bare ? "R06005-05010-00" : "R06005-05010-32");
+    assert.equal(setup.grade,bare ? "XP9000" : "NC2032");
+    assert.equal(setup.code,bare ? "01R2104" : "01R2103");
+    assert.equal(setup.seat,"CR05");
+    assert.deepEqual(setup.calculation.vc,[min,max]);
+    assert.deepEqual(setup.calculation.feed,[0.002,fz]);
+    const {rpm,rate} = calculate(setup.calculation,{vc:max,feed:fz});
+    assert.equal(rpm,1000 * max / (Math.PI * 5));
+    assert.equal(rate,rpm * 6 * fz);
+    assert.equal(calculate(setup.calculation,{vc:max + 1,feed:fz}).error,"outside");
+    assert.equal(calculate(setup.calculation,{vc:min,feed:0.001}).error,"outside");
+  }
+});
+
+test("原廠兩種尾碼各 17 款，p.95 僅 9 款基本型能對照訂購碼和刀座", () => {
+  const parts = new Set(), codes = new Set(), pending = new Set();
+  for (const row of data.rows) for (const id of row.insertIds) for (const mat of ["nonferrous","stainless"]) {
+    const setup = selector.getSetup(row.id,id,mat);
+    parts.add(setup.part);
+    if (setup.code) {
+      codes.add(setup.code);
+      assert.equal(setup.calculation.diameter, selector.getInsert(id).diameter);
+      assert.ok(["CR05","CR07","CR10"].includes(setup.seat));
+    } else {
+      pending.add(id);
+      assert.equal(setup.calculation,null);
+      assert.equal(setup.seat,undefined);
+    }
+  }
+  assert.equal(parts.size,34);
+  assert.equal(codes.size,18);
+  assert.deepEqual(sorted(pending),sorted(["R06005-05012","R06005-05613","R06007-07216","R06010-09020","R06010-09522","R06010-10024","R06010-09808","R06010-10810"]));
+  const pt = sourceRow("internal","PT","PT 1/2");
+  assert.equal(selector.getSetup(pt.id,"R05510-10025","stainless").code,"01R1605");
+  assert.equal(selector.getSetup(pt.id,"R05510-10025","nonferrous").code,"01R1606");
+  assert.equal(selector.getSetup(pt.id,"R06005-05010","carbon"),null);
+  assert.equal(selector.getSetup(pt.id,"R05510-10025","unknown"),null);
+  const catalog = fs.readFileSync(path.join(__dirname,"../sources/MCC-Mill-p092-097.pdf"));
+  assert.equal(crypto.createHash("sha256").update(catalog).digest("hex"),"35f80b3fc29ef8192eb9cd4615a89c713f5787fc2288b84c591d00c183272b64");
+});
+
+test("輸入其他牙系的規格只提示相同加工面，不預先更換牙系或刀片", () => {
+  for (const side of ["internal","external"]) {
+    const state = Object.freeze({mode:"thread",side,standard:"M",threadQuery:"1/4-20"});
+    const matches = selector.getThreads({...state, query:state.threadQuery});
+    assert.equal(matches.length, 0);
+    const suggestions = mccSuggestions(selector, state, matches);
+    assert.equal(suggestions.length, 1);
+    assert.equal(suggestions[0].side, side);
+    assert.equal(suggestions[0].standard, "UNC");
+    assert.ok(suggestions[0].insertIds.includes(side === "internal" ? "R06005-05012" : "R06010-10010"));
+    assert.deepEqual(mccSuggestions(selector, {...state,mode:"insert"}, []), []);
+    assert.deepEqual(mccSuggestions(selector, {...state,threadQuery:""}, []), []);
+    assert.deepEqual(mccSuggestions(selector, {...state,threadQuery:"M999"}, []), []);
+  }
+});
+
+test("有同牙系的尺寸時，快選不混入其他牙系", () => {
+  const state = {mode:"thread",side:"internal",standard:"UNC",threadQuery:"1/"};
+  const rows = selector.getThreads({...state,query:state.threadQuery});
+  assert.ok(rows.length > 1);
+  assert.deepEqual(mccSuggestions(selector, state, rows), rows);
+  assert.deepEqual(mccSuggestions(selector, state, rows.slice(0,1)), []);
+});
 
 test("switching application can preserve a metric size written as 1 versus 1.0 in the source", () => {
   assert.equal(normalizeSearch("M6 × 1"), normalizeSearch("M6 × 1.0"));

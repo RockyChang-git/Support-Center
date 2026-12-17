@@ -1,0 +1,68 @@
+/* 以點鑽頁的 ISO 色標搭配文字，無色辨識時仍可閱讀代碼與材料名。 */
+.n9-materials {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));
+  gap:8px; margin-block:10px 12px;
+}
+.n9-materials button {
+  min-height:46px; padding:7px 9px; display:flex; align-items:center; gap:8px; color:#18344b;
+  border:1px solid #c5dceb; font-size:14px; font-weight:550; line-height:1.4; text-align:start;
+  background:white; border-radius:9px; overflow-wrap:anywhere;
+}
+.n9-materials b { display:grid; place-items:center; flex:none; font:bold 14px Arial,sans-serif; width:26px; height:26px; border-radius:5px; color:#425668; background:#e7eef4; }
+.n9-materials [data-iso=P] { color:#0459a2; background:#e1efff; }
+.n9-materials [data-iso=M] { color:#805b02; background:#fff2bf; }
+.n9-materials [data-iso=K] { color:#ab3534; background:#ffe7e4; }
+.n9-materials [data-iso=N] { color:#007449; background:#daf5e8; }
+.n9-materials [data-iso=S] { color:#884d1b; background:#ffeddd; }
+.n9-materials [data-iso=H] { color:#344758; background:#dfe8f3; }
+.n9-materials button[aria-pressed=true] { background:#f3faff; border-color:#0067ad; box-shadow:inset 0 0 0 1px #0067ad; color:#004878; font-weight:700; }
+.n9-materials button:disabled { opacity:.6; }
+/* 依實際欄寬切換格數，容納窄側欄和跨欄計算區。 */
+.n9-calc {
+  --blue:#0067ad; --ink:#0c2237;
+  color:var(--ink); background:#e9f4fc; border-radius:14px; border-top:3px solid var(--blue);
+  padding:clamp(14px,2vw,23px); margin-top:18px; font-size:16px; line-height:1.5;
+  container-type:inline-size; scroll-margin-top:5rem; overflow-wrap:anywhere;
+}
+.n9-calc-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px 12px; }
+.n9-calc h3 { font-size:21px; font-weight:750; margin:0; color:var(--ink); }
+.n9-calc-head p,.n9-calc .n9-note,.n9-calc details p { font-size:14px; margin:6px 0 0; color:#365871; }
+.n9-calc-head p { color:var(--blue); font-weight:700; }
+.n9-calc .n9-caution { margin:12px 0 0; font-size:15px; background:#fff8ee; border-left:3px solid #f05a1a; color:#703207; padding:10px 14px; }
+.n9-calc .n9-clear { min-height:44px; font-weight:700; color:var(--blue); font-size:14px; background:none; border:none; padding-inline:4px; }
+.n9-calc .n9-clear:hover { text-decoration:underline; }
+.n9-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+.n9-field label { display:grid; gap:6px; font-size:15px; font-weight:700; color:var(--ink); margin:0; }
+.n9-input { display:flex; min-width:0; align-items:center; border-radius:8px; overflow:hidden; border:1px solid #9ebfd8; background:#fff; }
+.n9-input input { display:block; width:100%; min-width:0; height:46px; flex:1; outline:none; border:none; color:var(--ink); padding:8px 10px; font-size:16px; font-weight:600; background:white; }
+.n9-input input::placeholder { color:#526f87; font-weight:400; }
+.n9-input span { font-size:14px; color:#415e76; padding-inline:4px 10px; font-weight:400; }
+.n9-input:has([aria-invalid=true]) { border:2px solid #b83018; }
+.n9-values { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.n9-values button { min-height:44px; border:1px solid #b5d3e9; border-radius:7px; padding:4px 8px; flex:1; color:#005488; background:white; font-size:15px; font-weight:700; }
+.n9-values button[aria-pressed=true] { color:white; background:var(--blue); border-color:var(--blue); }
+:is(.n9-values,.n9-materials) button:hover { border-color:#0067ad; }
+.n9-input:focus-within,.n9-calc :is(button,summary):focus-visible,.n9-materials button:focus-visible { outline:3px solid #00568f; outline-offset:2px; }
+.n9-calc .n9-slot { display:flex; align-items:center; gap:8px; min-height:44px; font-size:15px; font-weight:600; cursor:pointer; margin:0 0 10px; }
+.n9-slot input { width:20px; height:20px; accent-color:#0067ad; }
+.n9-calc-output { display:grid; grid-template-columns:1fr 1fr; gap:12px; background:white; border-left:4px solid #f05a1a; border-radius:9px; padding:15px; }
+.n9-calc-output span { display:block; font-weight:700; color:#365871; font-size:14px; }
+.n9-calc-output strong { color:#005f9b; font-size:clamp(19px,5cqi,27px); font-variant-numeric:tabular-nums; }
+.n9-calc-output small { font-size:14px; }
+.n9-calc .n9-feedback { grid-column:1/-1; font-size:14px; margin:0; color:#465e73; }
+.n9-calc .n9-feedback.is-error { color:#a02b18; font-weight:700; }
+.n9-calc details { border:none; margin:5px 0 0; }
+.n9-calc summary { padding:12px 0 6px; min-height:44px; font-weight:700; font-size:14px; color:var(--blue); }
+@container (min-width: 760px) {
+  .n9-fields { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+}
+@container (max-width: 414px) {
+  .n9-fields { grid-template-columns:1fr; }
+  .n9-calc-output { padding:12px; gap:8px; }
+  .n9-calc-head { align-items:baseline; }
+}
+@media(max-width:575.98px) {
+  .n9-materials { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .n9-materials button { gap:5px; padding:7px 5px; }
+  .n9-materials b { width:22px; height:24px; }
+}

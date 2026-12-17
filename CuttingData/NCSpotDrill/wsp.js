@@ -4,6 +4,7 @@
  */
 const NC_SPOT_WSP = (() => {
   "use strict";
+  const art = typeof module !== "undefined" && module.exports ? require("../precision-section.js") : globalThis.Nine9Section;
   const EPSILON = 1e-9;
   const source = Object.freeze({
     title: "NC Spot Drill · WSP · 2025–2026 English catalog",
@@ -69,6 +70,8 @@ const NC_SPOT_WSP = (() => {
     { id: "wsp11t3", base: "N9MT11T3", label: "N9MT11T3M / UNC · WSP", holderIds: ["nc14", "nc14inch"] },
     { id: "wsp1704", base: "N9MT1704", label: "N9MT1704M · WSP", holderIds: ["nc22", "nc22inch"] }
   ].map(family => ({ ...family, variantIds: variants.filter(variant => variant.familyId === family.id).map(variant => variant.id) }));
+  // 初篩與詳頁共用相同對照，WSP 未列的材料不得套用一般點鑽條件。
+  const materialMap = Object.freeze({ carbonLow: "carbonSteel", carbonHigh: "carbonSteel", lowAlloy: "alloySteel", highAlloy: "alloySteel", stainless: "stainless", castIron: "castIron", hardened: "hardened" });
   const data = {
     source, variants, families, materials, holders, grade: "NC2033", feedUnit: "mm/rev", fixedFactor: .5,
     pointAngle: 145, chamferAngle: 90,
@@ -185,26 +188,27 @@ const NC_SPOT_WSP = (() => {
     const desc = `${title}. Dreq ${format(result.diameter)} mm, D1 ${format(result.d1)} mm, catalog P ${format(result.p)} mm. Lreq = Dreq × 0.5 − P = ${format(result.depth)} mm; insert-tip Z ${format(result.z)} mm from the work surface. The outer face is 90° and inner spotting face is 145°. The small tip profile is schematic; P is taken from the catalog, not reconstructed from the nominal face. No contour compensation or holder clearance verification is included.`;
     const actualMid = (y0 + actualY) / 2;
     const pMid = (actualY + theoreticalY) / 2;
-    return `<svg xmlns="http://www.w3.org/2000/svg" class="wsp-responsive" viewBox="0 0 720 430" role="img" aria-labelledby="wspSectionTitle wspSectionDesc">
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="wsp-responsive" viewBox="${art.box(430)}" role="img" aria-labelledby="wspSectionTitle wspSectionDesc">
       <title id="wspSectionTitle">${safeTitle}</title><desc id="wspSectionDesc">${escapeHTML(desc)}</desc>
       <style>
-        /* 手機沿用同一組剖面與尺寸，只放大關鍵標示；長說明由外部圖說承接。 */
+        /* 僅縮圖強調關鍵標示，手機在檢視器放大時仍顯示完整圖說。 */
+        .wsp-responsive text { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
         @media (max-width: 575px) {
-          .wsp-responsive .wsp-key-label { font-size: 32px; }
-          .wsp-responsive .wsp-angle-label { font-size: 30px; }
-          .wsp-responsive .wsp-context-label { font-size: 28px; }
-          .wsp-responsive .wsp-key-label, .wsp-responsive .wsp-angle-label, .wsp-responsive .wsp-context-label { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
-          .wsp-responsive .wsp-bottom-label { transform: translateY(16px); }
-          .wsp-responsive .wsp-mobile-hide { display: none; }
+          .pd-drawing .wsp-key-label { font-size: 32px; }
+          .pd-drawing .wsp-angle-label { font-size: 30px; }
+          .pd-drawing .wsp-context-label { font-size: 28px; }
+          .pd-drawing .wsp-bottom-label { transform: translateY(16px); }
+          .pd-drawing .wsp-mobile-hide { display: none; }
         }
       </style>
-      <defs><pattern id="wspMaterialHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V9" stroke="#b9cedd" stroke-width="1"/></pattern><marker id="wspDimensionArrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#0067ad"/></marker></defs>
+      ${art.defs("wsp", "wspMaterialHatch", "wspDimensionArrow")}
+      ${art.assembly("wsp", "wsp", result.variant?.part)}
       <g font-family="Arial,sans-serif" font-size="16" fill="#3b5f78">
-        <path d="${materialPath}" fill="#edf3f7" stroke="#adc4d5"/><path d="${materialPath}" fill="url(#wspMaterialHatch)"/>
-        <path d="${voidPath}" fill="#e9f4fb"/>
+        ${art.workpiece("wspMaterialHatch", materialPath)}
+        ${art.steel("wsp", voidPath, true)}
         <path d="M44 ${y0}H660 M${cx} 36V340" fill="none" stroke="#7ea8c6" stroke-dasharray="5 5"/>
         <path d="M${n(kl)} ${n(kinkY)}L${cx} ${n(theoreticalY)}L${n(kr)} ${n(kinkY)}" fill="none" stroke="#82a8c3" stroke-width="1.5" stroke-dasharray="6 5"/>
-        <path d="M${n(left)} ${y0}L${n(kl)} ${n(kinkY)} M${n(kr)} ${n(kinkY)}L${n(right)} ${y0}" fill="none" stroke="#f05a1a" stroke-width="3.5"/>
+        ${art.edge(`M${n(left)} ${y0}L${n(kl)} ${n(kinkY)} M${n(kr)} ${n(kinkY)}L${n(right)} ${y0}`)}
         <path d="M${n(kl)} ${n(kinkY)}L${cx} ${n(nominalY)}L${n(kr)} ${n(kinkY)}" fill="none" stroke="#0067ad" stroke-width="3" stroke-dasharray="7 3"/>
         <path d="M${n(left)} 65V114 M${n(right)} 65V114" fill="none" stroke="#0067ad"/>
         <path d="M${n(left)} 72H${n(right)}" fill="none" stroke="#0067ad" marker-start="url(#wspDimensionArrow)" marker-end="url(#wspDimensionArrow)"/>
@@ -220,7 +224,7 @@ const NC_SPOT_WSP = (() => {
         <path d="M${cx + 8} ${n(theoreticalY)}H626 M${cx + 8} ${n(actualY)}H626 M620 ${n(actualY)}V${n(theoreticalY)}" fill="none" stroke="#7ea8c6"/>
         <path d="M620 ${n(actualY)}V${n(theoreticalY)}" fill="none" stroke="#0067ad" marker-start="url(#wspDimensionArrow)" marker-end="url(#wspDimensionArrow)"/>
         <text class="wsp-key-label" x="644" y="${n(pMid)}" text-anchor="middle" transform="rotate(-90 644 ${n(pMid)})">P ${format(result.p)} mm</text>
-        <circle cx="${cx}" cy="${n(actualY)}" r="4" fill="#f05a1a"/>
+        ${art.point(cx, n(actualY))}
         <path d="M${cx - 5} ${n(theoreticalY - 5)}L${cx + 5} ${n(theoreticalY + 5)} M${cx + 5} ${n(theoreticalY - 5)}L${cx - 5} ${n(theoreticalY + 5)}" stroke="#7ea8c6"/>
         <text class="wsp-angle-label" x="${n(left - 7)}" y="${n(y0 + 28)}" text-anchor="end" fill="#b53a0a" font-weight="700">90°</text>
         <text class="wsp-angle-label" x="${cx}" y="${n(kinkY - 12)}" text-anchor="middle" fill="#0067ad" font-weight="700">145°</text>
@@ -230,7 +234,7 @@ const NC_SPOT_WSP = (() => {
       </g></svg>`;
   }
 
-  return Object.freeze({ data, calculate, renderSection });
+  return Object.freeze({ data, materialMap, calculate, renderSection });
 })();
 
 if (typeof module !== "undefined") module.exports = NC_SPOT_WSP;

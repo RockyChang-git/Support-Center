@@ -5,6 +5,26 @@
     "sha256": "ce960438004eca8c7c6e31f9bdadf1ddba27bc9133e981f4e1118076abf8497a",
     "printed_pages": "54–67"
   },
+  "grade_applications": {
+    "source": {
+      "file": "sources/04_i-Center_p054-067.pdf",
+      "pdf_page": 2,
+      "printed_page": 55,
+      "section": "i-Center insert grades"
+    },
+    "NC2057": {
+      "ic": ["10"],
+      "material_ids": ["P-carbon-lt03", "P-carbon-gt03", "P-low-alloy-lt03", "P-high-alloy"]
+    },
+    "NC2033": {
+      "ic": ["12", "16", "20", "25"],
+      "material_ids": ["P-carbon-lt03", "P-carbon-gt03", "P-low-alloy-lt03", "P-high-alloy", "K-cast-iron"]
+    },
+    "NC5074": {
+      "ic": ["08"],
+      "material_ids": []
+    }
+  },
   "insert_inventory": {
     "section": "insert_inventory",
     "schema_version": "1.0",

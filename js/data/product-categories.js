@@ -89,13 +89,6 @@ const BORING_PRODUCTS = [
     image: "../../img/boring.png",
     description: "Select a boring bar and insert, then calculate cutting conditions.",
     href: "../../CuttingData/NineBore/index.html"
-  },
-
-  {
-    name: "NineSwiss Modular Head Boring Tool",
-    image: "../../img/boring.png",
-    description: "Modular boring tool solution.",
-    href: "../../Products/NineSwissBoring/index.html"
   }
 
 ];
@@ -276,14 +269,14 @@ const TURNING_PRODUCTS = [
   {
     name: "NineSwiss Modular Head Turning Tool",
     image: "../../img/turning.png",
-    description: "Swiss type turning tool system.",
+    description: "DM12 modular heads for external turning and parting on Swiss-type lathes.",
     href: "../../Products/NineSwissTurning/index.html"
   },
 
   {
     name: "NineSwiss Modular Head Boring Tool",
-    image: "../../img/boring.png",
-    description: "Swiss modular boring solution.",
+    image: "../../img/turning.png",
+    description: "DL bars and holders for internal turning on Swiss-type lathes.",
     href: "../../Products/NineSwissBoring/index.html"
   }
 

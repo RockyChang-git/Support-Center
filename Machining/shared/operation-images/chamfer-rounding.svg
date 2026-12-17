@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 工件外緣圓角，橘色漸層顯示圓弧過渡。 -->
+  <defs>
+    <linearGradient id="cutting" x2="0" y2="1"><stop stop-color="#e95813"/><stop offset=".33" stop-color="#ff944d"/><stop offset=".68" stop-color="#f05a1a"/><stop offset="1" stop-color="#cb430b"/></linearGradient>
+  </defs>
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="#93b6cf" d="M106 58Q106 36 136 15L154 7V72L106 94Z"/>
+    <path fill="#ebf4fb" d="M35 15L53 7H154L136 15Z"/>
+    <path fill="#c0d8eb" d="M5 58H106V94H5Z"/>
+    <path fill="url(#cutting)" stroke="#bc470e" d="M5 58Q5 36 35 15H136Q106 36 106 58Z"/>
+    <path fill="none" stroke="#ffcf93" stroke-width="2" d="M25 26H120"/>
+  </g>
+</svg>

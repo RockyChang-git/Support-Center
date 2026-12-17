@@ -12,6 +12,33 @@ const ncData = require(path.join(root, 'CuttingData/NCSpotDrill/data.js'));
 const records = selector.buildCandidates({ aceData, aceGeometry, ncData });
 const filter = input => selector.filterCandidates(records, input);
 
+test('ACE uses three-digit catalog angles and the grade for that material only', () => {
+  const ace = records.filter(item=>item.productId==='ace');
+  for(const item of ace){
+    assert.ok(item.label.endsWith('-'+String(item.angle).padStart(3,'0')));
+    assert.equal(item.grade,aceData.cuttingData.operations.find(op=>op.id==='spotting').materials[item.materialId].grade);
+  }
+  assert.equal(ace.find(item=>item.label==='SI06 - S9MT06T1-060' && item.materialId==='carbonLow').grade,'NC5254');
+});
+
+test('WSP requires its dedicated diameter check, thread part and listed material', () => {
+  const wsp = require(path.join(root,'CuttingData/NCSpotDrill/wsp.js'));
+  const rows = selector.buildCandidates({ncData,wsp}).filter(item=>item.productId==='wsp');
+  assert.equal(new Set(rows.map(item=>item.selection.insert)).size,wsp.data.variants.length);
+  assert.equal(selector.filterCandidates(rows,{angle:90}).length,0);
+  for(const material of ['titanium','heatResistant','nonFerrous']) assert.equal(selector.filterCandidates(rows,{material}).length,0);
+  for(const row of rows){
+    const variant=wsp.data.variants.find(item=>item.part===row.selection.insert);
+    assert.equal(row.grade,'NC2033');
+    assert.equal(row.operation,'wsp');
+    assert.equal(row.selection.series,variant.familyId);
+    assert.equal(row.angle,145);
+    for (const diameter of [variant.d1-.1,variant.d1,variant.recommendedDiameter,variant.maxDiameter,variant.maxDiameter+.1]) {
+      assert.equal(Boolean(selector.filterCandidates([row],{diameter}).length),wsp.calculate({variantId:variant.id,diameter}).geometryValid);
+    }
+  }
+});
+
 test('empty filters preserve all real candidate combinations', () => {
   assert.equal(records.filter(item => item.productId === 'ace').length, 6 * 4 * 7);
   assert.ok(records.some(item => item.productId === 'nc'));

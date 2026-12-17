@@ -15,6 +15,38 @@ const groups = (state, selected = {}) => Selector.selectFamilies(packages, { ...
 // 尺寸排序等測試的假產品 API：未選材料是未知，其餘材料在該假產品中明確支持。
 const stubMaterialSupport = (_catalog, materialId) => ({ supported: materialId ? true : null, sourcePage: null, note: '' });
 
+test('初篩所有鑽頭及工件材料都能回查實體刀片，缺少正式刀片時不推薦', () => {
+  for (const [key,{catalog,core}] of Object.entries(packages)) {
+    for (const tool of catalog.tools) for (const {id:material} of catalog.materials) {
+      const row=core.selectCutting(catalog,tool,{diameter:tool.D,depth:tool.T,material});
+      assert.equal(row.insertVerified,true,tool.id+' / '+material);
+    }
+    const incomplete = structuredClone(catalog);
+    if (key==='sd') incomplete.raw.inserts=[];
+    else incomplete.product.center_pilot_inserts=[];
+    const tool=catalog.tools[0];
+    const row=core.selectCutting(incomplete,tool,{diameter:tool.D,depth:tool.T,material:'carbon_low'});
+    assert.equal(row.insertVerified,false);
+  }
+});
+
+test('同一刀體切換材料時中心與外刃分開取牌號，三語交接保留材料與料號', () => {
+  const state={diameter:'19',depth:'85',material:'high_alloy'};
+  const [group]=groups(state);
+  assert.equal(group.grade.centerGrade,'NC40');
+  assert.equal(group.grade.peripheryGrade,'NC2032');
+  assert.equal(groups({...state,material:'carbon_low'})[0].grade.centerGrade,'NC2032');
+  assert.equal(groups({...state,material:''})[0].grade,null);
+  assert.equal(groups({diameter:'10',depth:'10',material:'stainless'})[0].grade.insertGrade,'NC2032');
+  for (const lang of ['en','zh-TW','ja']) {
+    const url=new URL(Selector.productUrl('https://example.test/',group.key,state,group.chosen.tool,lang));
+    assert.equal(url.searchParams.get('lang'),lang);
+    assert.equal(url.searchParams.get('material'),state.material);
+    assert.equal(url.searchParams.get('tool'),group.chosen.tool.id);
+    assert.equal(url.searchParams.has('grade'),false);
+  }
+});
+
 test('分類入口讀取兩個獨立核心及各自完整規格', () => {
   assert.notEqual(packages.sd.core, packages.spd.core);
   assert.deepEqual(groups({}).map(group => [group.key, group.matching.length]), [['sd', 51], ['spd', 81]]);

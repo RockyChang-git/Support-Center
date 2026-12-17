@@ -68,6 +68,68 @@ test('NineBore material matches the same physical insert and straight bars keep 
   }
 });
 
+test('五款孔加工初篩與詳頁的刀片建議及未確認範圍均支援三語',()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  const api={language:'en'};
+  const context=vm.createContext({window:{NINE9_I18N:api},document:{addEventListener(){}}});
+  for (const script of ['Machining/shared/i18n/common.js','Machining/shared/i18n/verified.js',
+    'Machining/Drilling/language.js','CuttingData/i18n/helix-thread.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root,script),'utf8'),context);
+  }
+  const keys=['Recommended grade','Matching inserts','Pending manufacturer confirmation',
+    'Center pilot','Periphery','Grades by material','Complete the hole dimensions to see the insert model.',
+    'Check the hole diameter and material.',
+    'Confirm the holder, order code and flute count for this insert. The values are for the thread milling family only.',
+    'F is the feed at the cutting edge. Apply circular interpolation compensation separately for the tool center.',
+    create('threading').filter({material:'stainless'}).note,
+    create('boring').filter({material:'Non-ferrous metal'}).note,
+    create('helix').filter({diameter:20,depth:10,material:'stainless'}).note,
+    create('threading').filter().note];
+  for (const key of keys) {
+    const text=['en','zh-TW','ja'].map(language=>{api.language=language;return api.translate(key);});
+    assert.equal(text[0],key);
+    assert.equal(new Set(text).size,3,key);
+  }
+});
+
+test('NineBore 初篩只交接明確的一組實體刀片，換料不沿用相同座型的舊牌號',()=>{
+  const adapter=create('boring');
+  const find=(material,diameter='8')=>setups(adapter.filter({diameter,depth:'12',material}))
+    .find(s=>s.id==='00-99121-0'+diameter);
+  for(const [material,diameter,parts,grade] of [
+    ['Stainless Steel','8','CCGT040102','NC30'],
+    ['Non-ferrous metal','8','CCGT040102','NC9036'],
+    ['Non-ferrous metal','9','CCFT060204','NC9036']
+  ]) {
+    const match=find(material,diameter);
+    assert.equal(url(match).searchParams.get('insertId'),parts+'|'+grade);
+    assert.equal(match.details.find(d=>d.label==='Matching inserts').value,parts+' · '+grade);
+  }
+  assert.equal(url(find('')).searchParams.has('insertId'),false);
+  assert.equal(find('Hardened Steel <HRC 50','9'),undefined);
+});
+
+test('NC Helix 逐一核對 10 把刀、12 種材料的表列牌號與詳頁交接',()=>{
+  const {core,data}=sources.helix;
+  const {readHelixInitialQuery}=load('CuttingData/NCHelixDrill/app.js');
+  const adapter=create('helix');
+  for (const tool of data.tools) for (const {id:material} of data.materials) {
+    const args={diameter:String(tool.dmin),depth:'10',material,coolant:tool.coolant};
+    const choice=setups(adapter.filter(args)).find(s=>s.id===tool.id);
+    const initial=readHelixInitialQuery(url(choice).search,data);
+    assert.equal(initial.values.toolId,tool.id);
+    assert.equal(initial.values.material,material);
+    assert.equal(choice.details.find(d=>d.label==='Grade').value,tool.table[0].values[material].grade);
+    assert.equal(core.materialRow(tool,material,initial.values.holeDiameter).grade,tool.table[0].values[material].grade);
+  }
+  const tool=structuredClone(data.tools[0]);
+  const middle=(tool.table[0].diameter+tool.table[1].diameter)/2;
+  tool.table[1].values.stainless.grade='OTHER';
+  assert.equal(core.materialRow(tool,'stainless',middle),null);
+  assert.equal(core.materialRow(tool,'stainless',''),null);
+  assert.equal(core.materialRow(tool,'stainless',tool.table[1].diameter).grade,'OTHER');
+});
+
 test('Helix dimensional and coolant matches come directly from the product core',()=>{
   const adapter=create('helix'), input={diameter:'20',depth:'30',coolant:'external',material:'carbon025'};
   const result=setups(adapter.filter(input));
@@ -102,6 +164,15 @@ test('Helix material missing at the requested table interval cannot borrow anoth
 
 test('MCC uses exact Quick Pick side, standard and thread / insert pairs with normalized decimal search',()=>{
   const adapter=create('threading');
+  assert.match(adapter.filter().note,/need manufacturer confirmation/);
+  const {readMccInitialQuery}=load('CuttingData/MCCThreadMill/app.js');
+  for (const item of setups(adapter.filter())) {
+    const query=url(item);
+    const initial=readMccInitialQuery(query.search,sources.threading.data);
+    assert.deepEqual(initial.invalid,[]);
+    assert.equal(initial.values.insertId,query.searchParams.get('insertId'));
+    assert.equal(query.searchParams.has('material')||query.searchParams.has('grade'),false);
+  }
   assert.equal(setups(adapter.filter()).length,476);
   const a=setups(adapter.filter({side:'internal',standard:'M',query:'M6 × 1'}));
   const b=setups(adapter.filter({side:'internal',standard:'M',query:'M6 x 1.0'}));
@@ -114,6 +185,32 @@ test('MCC uses exact Quick Pick side, standard and thread / insert pairs with no
     assert.equal(query.get('mode'),'thread'); assert.equal(query.get('side'),'internal');
     assert.equal(query.has('rpm'),false);
   }
+});
+
+test('MCC 全部牙規與材料帶入後保留相同的原廠料號，未知或矛盾牌號不套用',()=>{
+  const adapter=create('threading');
+  const {readMccInitialQuery}=load('CuttingData/MCCThreadMill/app.js');
+  const data=sources.threading.data, selector=sources.threading.core.createMccSelector(data);
+  const options=adapter.fields().find(f=>f.id==='material').options.filter(item=>item.value);
+  assert.equal(options.map(item=>item.iso).join(''),'PPMKNH');
+  for (const {value:material} of options) {
+    const choices=setups(adapter.filter({material}));
+    assert.equal(choices.length,476);
+    let calculable=0;
+    for (const item of choices) {
+      const {values,invalid}=readMccInitialQuery(url(item).search,data,selector);
+      assert.deepEqual(invalid,[]);
+      assert.equal(values.material,material);
+      const setup=selector.getSetup(values.threadId,values.insertId,material);
+      assert.equal(item.details.find(d=>d.label==='Insert').value,setup.part);
+      assert.equal(item.details.find(d=>d.label===(setup.calculation?'Recommended grade':'Series grade')).value,setup.grade);
+      if(setup.calculation) calculable++;
+    }
+    assert.equal(calculable,462);
+  }
+  assert.equal(adapter.filter({material:'unknown'}).groups.length,0);
+  assert.deepEqual(readMccInitialQuery('?material=stainless&grade=XP9000',data).invalid,['grade']);
+  assert.deepEqual(readMccInitialQuery('?material=unknown',data).invalid,['material']);
 });
 
 test('invalid numbers, unknown classifications and unlisted materials produce no false matches',()=>{

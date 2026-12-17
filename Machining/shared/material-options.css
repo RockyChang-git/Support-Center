@@ -1,0 +1,15 @@
+/* 色標與點鑽相同，保留 ISO 字母及文字，選取狀態另以框線辨認。 */
+.stock-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stock-choices button{min-height:44px;display:flex;gap:7px;align-items:center;background:white;color:#213c54;border:1px solid #c9dbe9;border-radius:9px;font-size:.9rem;text-align:start;line-height:1.3;overflow-wrap:anywhere;padding:7px}
+.stock-choices button:first-child{grid-column:1/-1;justify-content:center;font-weight:bold}
+.stock-choices button:hover{border-color:#6da8d3}
+.stock-choices button:focus-visible{outline:3px solid #0067ad;outline-offset:2px}
+.stock-choices button[aria-pressed=true],.choice-list:is([data-kind=material],[data-kind=rcMaterial]) button[aria-pressed=true]{color:#005897;background:#d4ebff;border-color:#0067ad;box-shadow:inset 0 0 0 1px #0067ad}
+.iso-tag{display:grid;place-items:center;flex:none;width:24px;height:25px;border-radius:5px;font-size:.875rem;background:#e7edf3;color:#425568}
+.iso-tag[data-iso=P]{color:#0459a2;background:#e1efff}
+.iso-tag[data-iso=M]{color:#805b02;background:#fff2bf}
+.iso-tag[data-iso=K]{color:#ab3534;background:#ffe7e4}
+.iso-tag[data-iso=N]{color:#007449;background:#daf5e8}
+.iso-tag[data-iso=S]{color:#884d1b;background:#ffeddd}
+.iso-tag[data-iso=H]{color:#344758;background:#dfe8f3}
+@media(max-width:365px){.stock-choices{grid-template-columns:1fr}}

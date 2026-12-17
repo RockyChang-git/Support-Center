@@ -101,8 +101,6 @@ body { color:var(--ink); font-family:Arial,"Microsoft JhengHei",sans-serif; font
 .form-range::-webkit-slider-thumb { background:var(--blue); }
 .form-range::-moz-range-thumb { background:var(--blue); }
 .mobile-summary { display:none; }
-.mobile-menu-btn::before { content:"☰"; }
-.mobile-menu-btn i { display:none; }
 :focus-visible { outline:3px solid #0067ad70; outline-offset:3px; }
 html { scroll-padding-top:24px; }
 @media (max-width:991.98px) { .result-panel { position:static; } }

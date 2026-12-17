@@ -1,0 +1,162 @@
+/* 型錄詳頁沿用站台網格。白底放規格，淡藍底放可變更的條件，橘色留給主要動作。 */
+.catalog-page{
+  --ink:#0c2237;--blue:#0067ad;--orange:#f05a1a;--line:#c9dce9;--muted:#48657c;--soft:#e9f4ff;
+  color:var(--ink);font-family:Arial,"Microsoft JhengHei",sans-serif;
+  font-variant-numeric:tabular-nums;padding:16px 0 48px;overflow-wrap:anywhere
+}
+.catalog-page .container-xl{max-width:1260px;padding-inline:clamp(14px,2vw,24px)}
+.catalog-page .mill{max-width:none;padding-inline:0}
+.catalog-page [hidden]{display:none!important}
+.catalog-page a{color:var(--blue);text-underline-offset:3px}
+.catalog-page a:not(:hover){text-decoration:none}
+.catalog-page nav.small{font-size:.91rem;color:#395c76}
+.catalog-page .eyebrow{font-size:.875rem;font-weight:700;letter-spacing:.09em;color:var(--blue)}
+.catalog-page .finder-heading h1{font-weight:800;line-height:1.1;letter-spacing:-.03em;font-size:clamp(1.9rem,3.5vw,2.8rem)}
+.catalog-page .lead-note{font-size:1.06rem;color:var(--muted);margin:0}
+.catalog-page .heading-icon{flex:none;padding:13px;background:var(--soft);border-radius:16px}
+.catalog-page .heading-icon img{width:62px;height:62px;object-fit:contain}
+.catalog-page :is(.status-surface,.panel){
+  min-width:0;border-radius:15px;background:white;border:1px solid var(--line);
+  box-shadow:0 5px 20px #07385909
+}
+.catalog-page .status-surface{padding:clamp(16px,3vw,32px)}
+.catalog-page .detail-setup{border-top:3px solid var(--blue);background:var(--soft)}
+.catalog-page .data-panel{border-top:3px solid #8abfdf}
+.catalog-page .kicker{line-height:1.45;letter-spacing:.035em}
+.catalog-page :is(.btn,select){white-space:normal;max-width:100%;min-height:46px}
+.catalog-page .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;font-weight:600}
+.catalog-page .btn:not(.primary){font-size:.94rem}
+.catalog-page .btn.primary{color:var(--ink)}
+.catalog-page .btn.primary[data-jump]::after,.catalog-page #deb-form button[type=submit]::after{content:"";display:inline-block;flex-shrink:0;width:9px;height:9px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.catalog-page :is(.btn-outline-primary,.btn-link):not(:hover){background:white;border-color:#b9d2e6;color:var(--blue);text-decoration:none}
+.catalog-page .mill .btn-outline-primary:hover{color:white;background:var(--blue)}
+.catalog-page .mill .form-label{font-size:.96rem;line-height:1.3}
+.catalog-page .mill .form-select{white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.catalog-page .mill .form-control[aria-invalid=true]{border-color:#bb3831}
+.catalog-page .mill .muted{font-size:.925rem;line-height:1.52}
+.catalog-page .pending-note{border-color:#e78b43;background:#fff7ed;padding:11px 14px;border-radius:0 8px 8px 0;font-size:.94rem}
+.catalog-page #tool-host :is([tabindex="-1"],select,input){scroll-margin-top:20px}
+.catalog-page #tool-host :is(.col,.row>*,.d-grid>*,.d-flex>*){min-width:0}
+.catalog-page .catalog-links{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between;font-size:.9rem}
+.catalog-page .catalog-links .action-link{font-size:.91rem}
+.catalog-page #ns-links{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.catalog-page #ns-links a{padding:6px 2px;font-size:.93rem}
+.catalog-page nav[aria-label]:last-child{border-top:1px solid var(--line);padding-top:12px}
+
+/* 工法、單位、ER 介面與去毛邊加工面保留原生 radio 的方向鍵與選取狀態。 */
+.catalog-page fieldset{min-width:0}
+.catalog-page legend{float:none;width:auto;color:var(--ink);font-size:1rem;line-height:1.3;font-weight:700;margin-bottom:8px}
+.catalog-choices>div{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:7px}
+.catalog-page .catalog-choices label,.catalog-page #deb-form .btn-check+label{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+  min-height:48px;height:100%;position:relative;padding:8px 4px;gap:5px;
+  color:#1b405e;background:white;border:1px solid #bfd6e7;border-radius:9px;
+  font-size:.93rem;font-weight:600;text-align:center;line-height:1.25
+}
+.catalog-choices img,.catalog-page #deb-form img{max-width:85%;object-fit:contain}
+.catalog-choices .catalog-reverse{transform:scaleY(-1)}
+.catalog-page .catalog-choices label:hover,.catalog-page #deb-form .btn-check+label:hover{border-color:var(--blue)}
+.catalog-page .catalog-choices label:has(:checked),.catalog-page #deb-form .btn-check:checked+label{
+  border-color:var(--blue);background:#f7fcff;box-shadow:inset 0 0 0 1px var(--blue);color:#005a95
+}
+.catalog-page .catalog-choices label:has(:checked)::before,.catalog-page #deb-form .btn-check:checked+label::before{
+  content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--blue)
+}
+.catalog-page .catalog-choices label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+.catalog-page .catalog-choices input:focus-visible+img{box-shadow:none}
+.catalog-page #deb-form fieldset+fieldset{border-top:1px solid #bed8ed}
+.catalog-page #deb-form fieldset+fieldset legend{padding:0 8px 0 0;color:var(--blue)}
+.catalog-page #deb-form fieldset .col-sm-6{display:flex;flex-direction:column;justify-content:flex-end}
+.catalog-page #deb-form #deb-reset{flex:none}
+.catalog-page #deb-form #deb-error:empty{display:none}
+.catalog-page #deb-holder-info details summary{padding:11px 0}
+.catalog-page #deb-holder-info details{border-block:1px solid var(--line);margin-block:12px}
+.catalog-page #deb-status{display:inline-flex;border-radius:8px;color:#015994;background:#dceeff;padding:7px 12px}
+.catalog-page .catalog-interface>div{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.65fr)}
+.catalog-page .catalog-interface label{font-size:.91rem;padding:4px}
+.catalog-page .catalog-hardware h2{color:var(--blue)}
+.catalog-page .catalog-hardware .panel{border-top:3px solid #b8d9f0}
+
+/* 訂購碼用可複製的完整文字呈現，長料號可換行，原始值保留。 */
+.catalog-page .catalog-identity{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,157px),1fr));gap:12px;
+  padding:12px 16px;border-radius:10px;background:#eef7ff;margin:0 0 18px
+}
+.catalog-page .catalog-code-row{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.catalog-page .catalog-code-row>span,.catalog-identity dt{font-size:.91rem;color:var(--muted);font-weight:500}
+.catalog-page .catalog-identity dd{display:flex;align-items:center;min-height:44px;margin:0;font-weight:700;line-height:1.32}
+.catalog-page button[data-copy-code]{
+  display:inline-flex;align-items:center;gap:10px;min-height:44px;
+  border:none;background:none;color:#005c9f;padding:0 5px 0 0;text-align:left;line-height:1.24
+}
+.catalog-page button[data-copy-code] strong{user-select:all;overflow-wrap:anywhere}
+.catalog-page button[data-copy-code]::after{
+  content:"";flex:none;width:17px;height:17px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2v2a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zm1 2h5a2 2 0 0 1 2 2v5h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z'/%3E%3C/svg%3E") center/contain no-repeat
+}
+.catalog-page button[data-copy-code]:hover strong{text-decoration:underline;text-underline-offset:3px}
+.catalog-page #code-feedback{position:fixed;z-index:1050;bottom:16px;left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;background:#0c2237;color:white;border-radius:10px;padding:12px 18px}
+.catalog-page .catalog-specs dt,.catalog-page dl dt{font-size:.91rem}
+.catalog-page .catalog-range{margin:0;background:#eef7fe;border-radius:10px;padding:12px}
+.catalog-page .catalog-range dd{font-size:clamp(1.1rem,1.75vw,1.42rem);color:#005a97}
+.catalog-page .catalog-range .col-6{width:50%}
+.catalog-page .catalog-table :is(th,td){padding:10px;font-size:.94rem}
+.catalog-page .catalog-table th{font-size:.9rem;background:#ecf5fd;color:#304e69}
+.catalog-page .catalog-table tr.table-primary>*{color:#014b83;background:#dceefe;font-weight:bold}
+.catalog-page .catalog-table tbody tr:hover td{background:#f3f9ff}
+.catalog-page .table-responsive{max-width:100%;border-radius:8px;overscroll-behavior-inline:contain}
+.catalog-page .table-responsive :is(th,td):first-child{position:sticky;left:0}
+.catalog-page .table-responsive td:first-child{background-color:white}
+.catalog-page [data-cuts] .table-responsive table{min-width:505px;overflow-wrap:normal}
+.catalog-page [data-cuts] [role=status]{font-weight:600;color:var(--blue)}
+.catalog-page #ns-specs #ns-pair{overflow-wrap:anywhere}
+/* 讓材料、建議牌號與目前刀片在同一個視野中，較長的英日文操作可另起一行。 */
+.catalog-page .deb-recommendation{
+  padding:10px 12px 6px;background:#fff;border-inline-start:3px solid var(--blue);
+  border-radius:3px 9px 9px 3px;font-size:.94rem;line-height:1.45
+}
+.catalog-page .deb-recommendation strong{color:#00558f;font-size:1.125rem}
+.catalog-page .deb-recommendation b{white-space:nowrap}
+.catalog-page .deb-recommendation button{margin-inline-start:auto;min-height:44px}
+.catalog-page .deb-review{
+  display:inline-flex;align-items:center;gap:6px;background:none;border:0;
+  color:#005b99;font-size:.91rem;font-weight:700;padding:4px 0
+}
+.catalog-page .deb-review:is(:hover,:focus-visible)>span:first-child{text-decoration:underline}
+/* 剖面圖只出現在已確認料號的詳頁。雙面加工和銑削兩圖在窄欄各自佔滿一行。 */
+.catalog-page .catalog-sections{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:12px;max-width:56rem;margin:16px auto;min-width:0;
+}
+.catalog-page .catalog-sections>.n9-diagram:only-child{max-width:25rem;justify-self:center}
+.catalog-page .catalog-sections .n9-diagram{min-width:0;width:100%}
+.catalog-page .catalog-sections .n9-diagram>svg{width:100%;height:auto;display:block}
+.catalog-page .catalog-sections .n9-diagram-caption{overflow-wrap:anywhere;white-space:normal}
+.catalog-page .catalog-sections .n9-diagram-caption>span{display:block}
+.catalog-page #ns-conditions .n9-diagram{max-width:14rem}
+@media(min-width:992px) and (min-height:800px){
+  .catalog-page #tool-host>.row>.col-lg-4>.detail-setup{position:sticky;top:16px}
+}
+@media(max-width:767.98px){
+  .catalog-page .finder-heading h1{font-size:1.78rem}
+  .catalog-page .heading-icon{display:none}
+  .catalog-page .lead-note{font-size:1rem}
+  .catalog-page #deb-form .col-sm-6{width:50%}
+  .catalog-page .catalog-identity{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+  .catalog-page .catalog-identity>div:last-child:nth-child(3){grid-column:1/-1;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding-top:4px;gap:8px}
+  .catalog-page .catalog-identity dd{font-size:.95rem}
+  .catalog-page .table-responsive :is(td,th):first-child{max-width:42vw;white-space:normal;overflow-wrap:anywhere}
+  /* 去毛邊刀柄表的首欄是短訂購碼。保留完整一行，其餘尺寸仍可左右滑動。 */
+  .catalog-page .table-responsive .catalog-table.text-nowrap th:first-child{min-width:min(7rem,38vw)}
+  .catalog-page details .catalog-table.text-nowrap th:first-child{white-space:nowrap}
+  .catalog-page .catalog-choices label{font-size:.875rem}
+}
+@media(max-width:460px){
+  .catalog-page .catalog-interface>div{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+  .catalog-page #deb-form .col-sm-6:has(select){width:100%}
+  .catalog-page .catalog-range .col-6{width:100%}
+}
+@media(max-width:359px){
+  .catalog-page .catalog-identity{grid-template-columns:1fr}
+  .catalog-page #deb-form .col-sm-6{width:100%}
+}

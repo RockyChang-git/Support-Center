@@ -71,7 +71,8 @@
       if (!(number(state.diameter) > 0)) query.set('diameter', String(tool.D));
     }
     // 語言不是加工篩選條件，獨立於五欄白名單；明示參數優先於網址中的有效語言。
-    if (language !== undefined) query.set('lang', languageCode(language));
+    if ((language ?? state.lang) === 'ja') query.set('lang', 'ja');
+    else if (language !== undefined) query.set('lang', languageCode(language));
     else if (state.lang === 'en' || state.lang === 'zh-TW') query.set('lang', state.lang);
     url.search = query.toString();
     return url.href;
@@ -114,7 +115,14 @@
       const selectionNote = !complete ? (en ? 'Enter the finished hole diameter and drilling depth first.' : '請先填寫加工孔徑與鑽孔深度。')
         : group.chosen.eligibility === 'blocked' || !preferred ? (en ? 'These machining conditions are not applicable; selection is unavailable.' : '目前機台與加工條件不適用，暫不開放選用。')
           : !canSelect ? (en ? `${preferred.product.name} meets the required depth with a shorter drill body. This series is not available for selection.` : `${preferred.product.name} 已能滿足需求深度，先使用較短刀體；本系列暫不開放選用。`) : '';
-      return { ...group, canSelect, selectionNote, recommended: canSelect && group.chosen.tool.id === group.shortest.tool.id };
+      // 僅在可選的刀體上列確切料號。尚未填完尺寸時顯示共同牌號，不暗選特定刀體。
+      const entry = packages[group.key];
+      const rows = job.material && entry.core.selectCutting && (!complete || canSelect)
+        ? (complete ? [group.chosen] : group.matching).map(({tool})=>entry.core.selectCutting(entry.catalog,tool,job)) : [];
+      const verified = rows.length && rows.every(r=>r.insertVerified && r.status!=='blocked' &&
+        r.insertGrade===rows[0].insertGrade && r.centerGrade===rows[0].centerGrade && r.peripheryGrade===rows[0].peripheryGrade);
+      const grade = verified ? rows[0] : null;
+      return { ...group, grade, canSelect, selectionNote, recommended: canSelect && group.chosen.tool.id === group.shortest.tool.id };
     });
   }
 

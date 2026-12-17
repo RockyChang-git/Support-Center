@@ -31,6 +31,7 @@ async function page(search=''){
   assert.ok(u.pathname.startsWith('/CuttingData/SuperDrill/data/'),u.pathname);
   return{ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(base,'data',path.basename(u.pathname)),'utf8'))};
  }};
+ if(new URLSearchParams(search).get('lang')==='ja') context.window.NINE9_I18N={language:'ja',htmlLanguage:'ja'};
  vm.runInNewContext(source,context);await new Promise(resolve=>setImmediate(resolve));
  return{get,history,errors,requests,links,document:context.document,input(id,value){const e=get(id);e.value=value;if(e.listeners.input)e.listeners.input({target:e});listeners.input({target:e});},choose(id){get('toolList').listeners.change({target:{name:'tool',value:id}});},async copy(){await get('copyButton').listeners.click();return clipboard;}};
 }
@@ -92,12 +93,14 @@ test('已支援材料缺工況參數仍可手動試算並標明限制',async()=>
 
 test('未選材料可看幾何，但手動值及清空不適用材料均不能算或複製',async()=>{
  const p=await page('?diameter=20&depth=20&shank=25&tool=00-99313-20&values=manual&vc=100&feed=0.06');
+ assert.doesNotMatch(p.get('assemblySummary').innerHTML,/NC2032|Recommended grade/);
  assert.match(p.get('resultCount').textContent,/2 body/);assert.equal(p.get('material').value,'');
  p.input('vc','100');p.input('feed','0.06');assert.equal(p.get('rpmResult').textContent,'—');assert.equal(p.get('copyButton').disabled,true);assert.equal(await p.copy(),'');
  p.input('material','non_ferrous');p.input('material','');
  assert.match(p.get('resultCount').textContent,/2 body/);
  p.input('vc','100');p.input('feed','0.06');assert.equal(p.get('rpmResult').textContent,'—');assert.equal(p.get('copyButton').disabled,true);
  p.input('material','carbon_low');assert.equal(p.get('copyButton').disabled,false);assert.notEqual(p.get('rpmResult').textContent,'—');
+ assert.match(p.get('assemblySummary').innerHTML,/Recommended grade[\s\S]*NC2032/);
 });
 
 test('拆分來源頁次在1–6內，且來源原頁碼逐筆保留',()=>{
@@ -148,4 +151,40 @@ test('dropdown shows only the eight supported materials; rejected URL values sta
    else assert.match(option.textContent,/[\u3400-\u9fff]/);
   }
  }
+});
+
+// 從正式初篩產生網址，逐次重載到另外兩個語系，驗證料號、需求及公差不變。
+test('加工初篩帶入的刀體和公差在三種語言均可重載', async () => {
+  const finder = require('../../../Machining/Drilling/selector.js');
+  const job = {diameter:'20', depth:'70', material:'carbon_low', toleranceUpper:'+0.05', toleranceLower:'-0.02'};
+  const catalog = Core.normalizeCatalog(require('../data/catalog.json'),require('../data/cutting-data.json'));
+  const family = finder.selectFamilies({sd:{core:Core,catalog}},job,{sd:'00-99314-20'},'en')[0];
+  const tool = family.chosen.tool;
+  assert.equal(tool.id,'00-99314-20');
+  let url = new URL(finder.productUrl('https://example.test/','sd',job,tool,'en'));
+  for (const lang of ['en','zh-TW','ja']) {
+    url.searchParams.set('lang',lang);
+    const app = await page(url.search);
+    const get = id => app.get(id);
+    assert.equal(get('selectedId').textContent,tool.id);
+    assert.equal(get('material').value,job.material);
+    const material = get('material').options.find(item=>item.value === job.material);
+    assert.match(material.textContent,/^P · /);
+    const rpm = 1000 * Number(get('vc').value) / (Math.PI * tool.D);
+    const feedRate = rpm * Number(get('feed').value);
+    assert.ok(rpm>0 && feedRate>0);
+    assert.equal(Number(get('rpmResult').textContent.replaceAll(',','')),Math.round(rpm));
+    assert.ok(Math.abs(Number(get('feedResult').textContent.replaceAll(',',''))-feedRate)<0.051);
+    url = new URL(app.history.last,url);
+    for (const [key,value] of Object.entries({...job,tool:tool.id,lang})) assert.equal(url.searchParams.get(key),value,key);
+  }
+});
+
+// 公差字串含動態上下限，完整句子的後半段也須翻成日文。
+test('日文孔徑範圍不混入英文公差說明',()=>{
+ const api={language:'ja',register(){}};
+ const translation=fs.readFileSync(path.resolve(base,'../i18n/holes.js'),'utf8');
+ vm.runInNewContext(translation,{window:{NINE9_I18N:api}});
+ const input=Locale.text('要求孔徑範圍：23.98–24.05 mm；公差作為加工需求紀錄。','en');
+ assert.equal(api.holeSetupText(input),'必要穴径範囲：23.98–24.05 mm。許容差は加工要件として記録します。');
 });

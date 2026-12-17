@@ -14,6 +14,28 @@ const common = load(path.join(__dirname, "../data/common.json"));
 const directories = ["X060", "V060", "W060", "N9MTW"];
 const catalog = directory => core.normalizeCatalog(load(path.join(root, "CuttingData", directory, "data/catalog.json")), load(path.join(root, "CuttingData", directory, "data/cutting-data.json")), common);
 
+test("雕刻七種材料逐片比對初篩與詳頁，缺寬深或硬度不得產生切削值", () => {
+  const finder = require("../../../Machining/Engraving/engraving-engine.js");
+  const families = { X060: ["X060"], V060: ["V045", "V060"], W060: ["W060"], N9MTW: ["N9MT-W"] };
+  const ids = items => items.map(row => row.id).sort();
+  for (const directory of directories) {
+    const data = catalog(directory);
+    for (const { id: material } of finder.data.materials) {
+      for (const dims of [{}, { width: 0.2, depth: 0.1 }, { angle: 90, depth: 0.85 }]) {
+        const input = { material, ...dims };
+        const found = finder.match(input).families.filter(f => families[directory].includes(f.id));
+        const detail = core.filterInserts(data, input);
+        assert.deepEqual(ids(detail.candidates), ids(found.flatMap(f => [...f.matches, ...f.reviewMatches])), directory + material);
+        if (material === "hardened_steel") assert.equal(detail.matches.length, 0);
+        for (const row of detail.candidates) {
+          assert.ok(row.cuttingRows.some(r => r.material === material && r.insertIds.includes(row.id)));
+          if (!detail.ready || row.status === "review") assert.equal(core.selectCutting(data, row, input).valid, false);
+        }
+      }
+    }
+  }
+});
+
 test("四組正式資料完整、配對引用存在，執行期沒有研究資料路徑", () => {
   const totals = { inserts: 0, holders: 0, rows: 0, kits: 0 };
   for (const directory of directories) {

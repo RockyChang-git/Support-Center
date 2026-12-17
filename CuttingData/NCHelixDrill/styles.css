@@ -79,6 +79,9 @@ body { color: var(--helix-ink); font: 16px Arial, "Microsoft JhengHei", sans-ser
 .diagram-tabs button { min-height: 44px; padding: 8px; border: 0; border-bottom: 2px solid #e4edf3; background: #fff; color: var(--helix-muted); font-size: 14px; font-weight: 650; }
 .diagram-tabs button[aria-pressed="true"] { color: var(--helix-blue); border-bottom-color: var(--helix-blue); }
 .diagram-canvas svg { display: block; width: 100%; height: auto; }
+.motion-panel .n9-diagram:disabled { cursor: default; border-color: #d7e8f5; }
+.motion-panel .n9-diagram:disabled .n9-diagram-heading::after { display: none; }
+.motion-panel .diagram-canvas { display: block; margin: 6px 0; }
 .motion-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; color: var(--helix-muted); font-size: 14px; }
 .motion-legend i { display: inline-block; width: 16px; margin-right: 6px; vertical-align: 4px; border-top: 2px solid var(--helix-blue); }
 .motion-legend .legend-path { border-top-style: dashed; }
@@ -105,8 +108,6 @@ body { color: var(--helix-ink); font: 16px Arial, "Microsoft JhengHei", sans-ser
 .mobile-summary small { color: #c6dfef; margin-top: 4px; }
 .mobile-summary > span:last-child { white-space: nowrap; font-weight: 650; }
 #resultTitle { scroll-margin-top: 20px; }
-.mobile-menu-btn::before { content: "☰"; }
-.mobile-menu-btn i { display: none; }
 :focus-visible { outline: 3px solid #0067ad70; outline-offset: 3px; }
 @media (min-width: 992px) { .results-panel { position: sticky; top: 20px; } }
 @media (max-width: 991.98px) { body { padding-bottom: 92px; } }
