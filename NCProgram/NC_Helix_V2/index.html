@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NC Helix Drill V2.0 Beta | Nine9 Support Center</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/header/header.css">
+  <link rel="stylesheet" href="/footer/footer.css">
+  <link rel="stylesheet" href="./studio.css">
+  <script defer src="/header/language.js"></script>
+  <script defer src="/NCProgram/scripts/layout.js"></script>
+  <!-- 用意：原表選刀及供液由切削資料頁維護。 -->
+  <script defer src="/CuttingData/NCHelixDrill/data.js"></script>
+  <script defer src="/CuttingData/NCHelixDrill/core.js"></script>
+  <!-- 用意：直接讀取 NC 工具的資料與產生器，不從另一套切削資料工具複製數值。 -->
+  <script defer src="/NCProgram/NC_Helix/src/data/tool-data.js"></script>
+  <script defer src="/NCProgram/NC_Helix/src/data/cutting-data.js"></script>
+  <script defer src="/NCProgram/NC_Helix/src/services/cutting-params.js"></script>
+  <script defer src="/NCProgram/NC_Helix/src/services/feed-calculator.js"></script>
+  <script defer src="/NCProgram/NC_Helix/src/services/export-file.js"></script>
+  <script defer src="/NCProgram/NC_Helix/src/services/gcode-generator.js"></script>
+  <script defer src="./language.js"></script>
+  <!-- 沿用本機已收錄的 CNC GCode Tools，解析器和去料模組不連機台。 -->
+  <script defer src="./vendor/cnc-gcode-tools/parser.js"></script>
+  <script defer src="./vendor/cnc-gcode-tools/stock-sim.js"></script>
+  <script defer src="./nc-motion.js"></script>
+  <script defer src="./cutter-mesh.js"></script>
+  <script defer src="./cad-loader.js"></script>
+  <script defer src="./machining-3d.js"></script>
+  <script defer src="./canvas.js"></script>
+  <script defer src="./helix.js"></script>
+  <script defer src="./studio.js"></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<div id="header-placeholder"></div>
+<svg width="0" height="0" class="position-absolute" aria-hidden="true">
+  <defs>
+    <path id="arr" d="M3 12h17m-7-7 7 7-7 7"/>
+    <path id="restart" d="M3 5v6h6m-6 0a9 9 0 1 1 2.2 7"/>
+    <path id="search" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/>
+    <path id="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+    <path id="collapse" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
+    <path id="cube" d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12m-9-5 9 5 9-5M7.5 4.5l9 5"/>
+    <path id="code" d="M6.5 6.5 1 12l5.5 5.5m11-11L23 12l-5.5 5.5M14.5 3l-5 18"/>
+    <path id="plus" d="M12 4v16M4 12h16"/>
+    <path id="down" d="m6 9 6 6 6-6"/>
+    <path id="play" d="M6 4v16l14-8Z" fill="currentColor" stroke-width="1.5"/>
+    <path id="pause" d="M8 5v14m8-14v14" stroke-width="4"/>
+    <path id="download" d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/>
+    <path id="copy" d="M8 8h12v13H8zM4 16V3h12"/>
+    <path id="trash" d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7"/>
+    <path id="minus" d="M5 12h14"/>
+    <path id="speed" d="M3.5 18a10 10 0 1 1 17 0H3.5Zm8.5-5 5-5m-10 4H5m7-6V5M11 14a1 1 0 1 0 2 0 1 1 0 1 0-2 0Z"/>
+    <path id="feed" d="M2 12h19m-5-5 5 5-5 5M2 6h5m-5 12h5"/>
+    <path id="spiral" d="M20 18c-3 4-13 5-16-1C-2 6 14-2 20 7c4 7-6 14-11 8-3-4 3-9 6-5 2 3-2 5-3 3"/>
+    <path id="cross" d="M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0Z"/>
+    <path id="eye" d="M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/>
+    <path id="sliceIcon" d="m3 7 9-5 9 5v10l-9 5-9-5V7l9 5 9-5M12 12v10M3 11l3-2m-3 6 6-4m-4 7 7-5m-4 7 4-3"/>
+    <path id="cut" d="M3 4v16h18V4h-5v10H8V4Zm9-1v7"/>
+  </defs>
+</svg>
+<main class="helix-app flex-grow-1" id="main">
+  <!-- 用意：文件工具列固定在工作區上方，產生程式時不需捲到表單底部。 -->
+  <header class="bar">
+    <div class="identity">
+      <a href="/NCProgram/index.html" data-aria="back"><svg class="ico" aria-hidden="true"><use href="#arr" transform="rotate(180 12 12)"/></svg></a>
+      <h1>NC Helix Drill <span id="version">V2.0 Beta</span></h1><span class="subtitle" data-label="subtitle"></span>
+      <span id="sampleNote" data-t="sample"></span>
+      <button id="backToPath" class="link-action" data-aria="view" hidden><span data-t="view"></span><svg class="ico" aria-hidden="true"><use href="#arr" transform="rotate(-90 12 12)"/></svg></button>
+    </div>
+    <div class="actions">
+      <button class="link-action" type="button" id="load"><svg class="ico" aria-hidden="true"><use href="#restart"/></svg><span data-t="load"></span></button>
+      <button id="addToolButton"><svg class="ico" aria-hidden="true"><use href="#plus"/></svg><span data-t="add"></span></button>
+      <button id="generateButton"><span data-t="generate"></span><svg class="ico" aria-hidden="true"><use href="#arr"/></svg></button>
+    </div>
+  </header>
+  <div class="desk">
+    <div class="preview-column">
+      <section id="preview">
+        <div class="view-head">
+          <div class="view-tabs" role="tablist" data-aria="views">
+            <button role="tab" id="pathTab" aria-selected="true" aria-controls="drawing"><svg class="ico" aria-hidden="true"><use href="#cube"/></svg><span data-t="view"></span></button>
+            <button role="tab" id="ncTab" aria-selected="false" aria-controls="program" tabindex="-1"><svg class="ico" aria-hidden="true"><use href="#code"/></svg><span data-t="nc"></span><span id="dot" hidden></span></button>
+          </div>
+          <div class="tools">
+            <button id="minusZoom" data-label-title="out"><svg class="ico" aria-hidden="true"><use href="#minus"/></svg></button>
+            <button id="fit" data-label-title="fit">100%</button>
+            <button id="plusZoom" data-label-title="in"><svg class="ico" aria-hidden="true"><use href="#plus"/></svg></button>
+            <button id="enlarge" data-aria="enlarge" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
+          </div>
+        </div>
+        <div id="drawing" role="tabpanel" aria-labelledby="pathTab">
+          <div class="draft">
+            <div class="view-controls">
+              <div class="segments" id="projection">
+                <button id="isoView" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#cube"/></svg>3D</button>
+                <button aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#cut"/></svg><span data-t="cutaway"></span></button>
+                <button aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#cross"/></svg><span data-t="top"></span></button>
+              </div>
+              <div class="segments" id="passes" hidden>
+                <button data-t="pass1" aria-pressed="true"></button><button data-t="pass2" aria-pressed="false"></button>
+              </div>
+              <div id="sceneTools" hidden>
+                <button id="orbitReset" data-label-title="origin"><svg class="ico" aria-hidden="true"><use href="#restart"/></svg></button>
+                <button id="slice" aria-pressed="false" data-label-title="slice"><svg class="ico" aria-hidden="true"><use href="#sliceIcon"/></svg><span data-label="slice"></span></button>
+                <button id="trace" aria-pressed="true" data-label-title="trace"><svg class="ico" aria-hidden="true"><use href="#eye"/></svg><span data-label="trace"></span></button>
+              </div>
+              <button id="guides" aria-pressed="true" data-label-title="guides"><svg class="ico" aria-hidden="true"><use href="#eye"/></svg><span data-label="dims"></span></button>
+            </div>
+            <div id="scene" hidden>
+              <canvas id="solid" tabindex="0" data-label-title="orbit"></canvas>
+              <canvas id="linework" aria-hidden="true"></canvas>
+            </div>
+            <div id="drawingArea">
+              <!-- 用意：兩種投影共用幾何與進度，不以圖塊透視假裝立體。 -->
+              <svg id="plot" viewBox="0 0 720 510" role="group" aria-labelledby="sceneTitle">
+                <title id="sceneTitle"></title>
+                <defs>
+                  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+                    <rect width="8" height="8" fill="#ecf0f3"/><path d="M0 0V8" stroke="#bcc8d1" stroke-width="1.5"/>
+                  </pattern>
+                  <marker id="arrowHead" viewBox="0 0 10 8" refX="9.5" refY="4" markerWidth="8" markerHeight="7" orient="auto-start-reverse"><path d="M10 4 0 0V8Z" fill="#42576a"/></marker>
+                  <linearGradient id="extensionSteel">
+                    <stop stop-color="#646975"/><stop offset=".09" stop-color="#a7abb4"/><stop offset=".24" stop-color="#fcfcfc"/>
+                    <stop offset=".42" stop-color="#c8c9c7"/><stop offset=".74" stop-color="#54585d"/><stop offset=".94" stop-color="#989fa6"/><stop offset="1" stop-color="#616469"/>
+                  </linearGradient>
+                  <!-- 剖視只畫刀具包絡與刀尖，避免用產品照片替代幾何。 -->
+                  <linearGradient id="sectionSteel">
+                    <stop stop-color="#bccbd7"/><stop offset=".35" stop-color="#e1eaf0"/><stop offset="1" stop-color="#9bafbe"/>
+                  </linearGradient>
+                </defs>
+                <g id="sectionView" transform="translate(360 190)">
+                  <path id="volume" fill="#eaf4fb"/>
+                  <rect id="done" x="-125" width="250" height="0" fill="#cde7f9"/>
+                  <path id="work" fill="url(#hatch)" stroke="#526677" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path id="axis" class="axis"/>
+                  <path id="travel" class="pathline"/>
+                  <g id="tool">
+                    <path d="M-42 -600V-14H42V-600" fill="url(#sectionSteel)" stroke="#486176" stroke-width="1.2"/>
+                    <path d="M-42 -27H42V-18L48 -14V-3L44 0H-44L-48 -3V-14L-42 -18Z" fill="#526b80" stroke="#223849" stroke-width="1.2"/>
+                    <path d="M-50 -12h15V0h-15zM35 -12h15V0H35Z" fill="#db9857" stroke="#85401a" stroke-width="1"/>
+                    <path d="M0 -520V-6" stroke="#526e86" stroke-dasharray="10 4 1 4"/>
+                  </g>
+                  <g class="annotation">
+                    <path id="extLines" class="extension"/>
+                    <path id="dims" class="dimension"/>
+                    <g class="edit-dim" id="widthEdit" tabindex="0" role="button">
+                      <rect class="hit" x="-62" y="-40" width="124" height="80"/>
+                      <rect x="-55" y="-18" width="110" height="36" rx="6"/><text id="widthText"></text>
+                    </g>
+                    <g class="edit-dim" id="depthEdit" tabindex="0" role="button">
+                      <rect class="hit" x="-62" y="-40" width="124" height="80"/>
+                      <rect x="-53" y="-18" width="106" height="36" rx="6"/><text id="depthText"></text>
+                    </g>
+                  </g>
+                  <g id="readout">
+                    <path id="pointer" stroke="#e95416" stroke-width="1.5" stroke-dasharray="5 4"/>
+                    <circle id="tip" r="5" fill="#f05a1a" stroke="white" stroke-width="2"/>
+                    <rect x="-349" y="-18" width="120" height="36" rx="6" fill="#152537"/>
+                    <text x="-289" id="zReadout" fill="#fff"></text>
+                  </g>
+                </g>
+                <g id="planView" transform="translate(360 256)">
+                  <path d="M-179 0a179 179 0 1 0 358 0 179 179 0 1 0-358 0 M-145 0a145 145 0 1 0 290 0 145 145 0 1 0-290 0" fill-rule="evenodd" fill="url(#hatch)" stroke="#586c7e" stroke-width="1.8"/>
+                  <circle r="144" fill="#e7f4ff"/>
+                  <path class="axis" d="M-216 0H216M0-199V193"/>
+                  <g id="endFace">
+                    <circle r="100" fill="url(#extensionSteel)" stroke="#495662" stroke-width="2"/>
+                    <g id="insert">
+                      <path d="M-99-8Q-97-46-65-75Q-36-74-17-48L-35-8Z" fill="#263645"/>
+                      <path d="M-99-10L-42-16 -40 7 -98 11Z" fill="#637383" stroke="#171e26" stroke-width="2"/>
+                      <path d="M-97-8L-45-14" stroke="#ff7430" stroke-width="5"/>
+                      <circle cx="-43" cy="-40" r="8" fill="#b4c4d1" stroke="#162638" stroke-width="3"/>
+                    </g>
+                    <use href="#insert" transform="rotate(180)"/>
+                  </g>
+                  <circle id="orbit" fill="none" stroke="#0067ad" stroke-width="2" stroke-dasharray="6 4"/>
+                  <circle id="planTip" fill="#f05a1a" stroke="#fff" stroke-width="2" r="6"/>
+                  <g class="annotation">
+                    <path d="M-145-202V0M145-202V0" class="extension"/>
+                    <path d="M-145-195H145" class="dimension"/>
+                    <text id="planD" y="-218"/>
+                    <text id="radius" y="219"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div id="noGeometry" hidden>
+              <svg viewBox="0 0 80 68" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="40" cy="15" rx="32" ry="11"/><path stroke-dasharray="4 3" d="M8 15v37a32 11 0 0 0 64 0V15M40 0v68"/><path stroke="#f05a1a" d="M20 16c0 9 40 6 40 15s-40 8-40 16 40 7 40 7"/></svg>
+              <span id="needed"></span>
+              <button class="link-action" id="tryExample" data-t="load"></button>
+            </div>
+
+            <div class="legend">
+              <span id="pitchNote"></span>
+              <span id="modelTools" hidden>
+                <select id="model" data-label-title="model">
+                  <option value="detail" data-label="detail"></option>
+                  <option value="cad" data-label="cad"></option>
+                </select>
+                <a id="downloadCad" target="_blank" rel="noopener" data-label-title="download">STEP <svg class="ico" aria-hidden="true"><use href="#download"/></svg></a>
+              </span>
+              <span id="units">mm</span>
+            </div>
+          </div>
+          <!-- 逐節檢查。尚未產生 NC 時，以完全相同的毫米精度預覽加工段。 -->
+          <div id="inspectLine" hidden>
+            <button id="inspectToggle" aria-expanded="false" aria-controls="blocks" data-label-title="jump">
+              <span id="lineNumber"></span><code id="command"></code><svg class="ico" aria-hidden="true"><use href="#down"/></svg>
+            </button>
+            <div id="blocks" hidden></div>
+            <output id="position" aria-live="off"></output>
+          </div>
+          <div class="transport">
+            <button id="toggle" data-aria="start"><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button>
+            <button id="rewind" data-aria="rewind"><svg class="ico" aria-hidden="true"><use href="#restart"/></svg></button>
+            <input type="range" min="0" max="100" value="0" step=".1" id="progress" data-aria="progress">
+            <output for="progress" id="percent">0%</output>
+            <button id="speedControl" data-label-title="speed">1×</button>
+          </div>
+        </div>
+        <div id="program" role="tabpanel" aria-labelledby="ncTab" hidden>
+          <div class="code-shell">
+            <textarea id="result" spellcheck="false" readonly wrap="soft" data-aria="nc"></textarea>
+            <div id="emptyCode"><svg class="ico" aria-hidden="true"><use href="#code"/></svg><span data-t="empty"></span></div>
+          </div>
+          <div class="code-tools">
+            <span id="machiningTimeResult"></span>
+            <button id="simulate" class="link-action" data-label-title="replay"><svg class="ico" aria-hidden="true"><use href="#play"/></svg><span data-label="replay"></span></button>
+            <button class="link-action" id="copyButton"><svg class="ico" aria-hidden="true"><use href="#copy"/></svg><span data-t="copy"></span></button>
+            <button class="link-action" id="exportButton"><svg class="ico" aria-hidden="true"><use href="#download"/></svg><span data-t="export"></span></button>
+            <button id="clearButton" data-aria="clearCode"><svg class="ico" aria-hidden="true"><use href="#trash"/></svg></button>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div><svg class="ico" aria-hidden="true"><use href="#speed"/></svg><span data-t="rpm"></span><strong id="rpmLabel"></strong> <small>rpm</small><input id="n" type="hidden"></div>
+          <div><svg class="ico" aria-hidden="true"><use href="#feed"/></svg><span data-t="feed"></span><strong id="feedLabel"></strong> <small>mm/min</small><input id="vf" type="hidden"></div>
+          <div><svg class="ico" aria-hidden="true"><use href="#spiral"/></svg><span data-t="turns"></span><strong id="turnLabel"></strong> <small data-t="turnUnit"></small></div>
+        </div>
+
+        <p id="message" class="notice" role="status" hidden></p>
+      </section>
+    </div>
+    <!-- 用意：工作畫布與屬性欄共用同一份輸入與輸出，不另存桌機或手機數值。 -->
+    <div class="inspector">
+      <form id="settings" class="paper" autocomplete="off" novalidate>
+        <section>
+          <div class="section-head">
+            <h2><b data-t="tools"></b></h2>
+            <button type="button" id="find" class="link-action" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#search"/></svg><span data-t="find"></span></button>
+          </div>
+          <div class="parameter-list">
+            <div class="spec">
+              <label for="series" data-t="series"></label>
+              <select id="series" class="form-select"><option value="99321" data-t="shank"></option><option value="99323" data-t="head"></option></select>
+            </div>
+            <div class="spec">
+              <div class="part-head"><label for="partsGroup1" id="partLabel" data-t="part"></label>
+
+              </div>
+              <select class="form-select" id="partsGroup1" required></select>
+              <select class="form-select" id="partsGroup2" required hidden disabled></select>
+            </div>
+            <div id="extension" class="spec" hidden>
+              <label for="extensionBarSelect" data-t="bar"></label>
+              <select class="form-select" id="extensionBarSelect"></select>
+            </div>
+            <div class="spec">
+              <label for="selectMaterial" data-t="material"></label>
+              <div class="position-relative"><span id="iso" aria-hidden="true"></span><select id="selectMaterial" class="form-select" required></select></div>
+            </div>
+            <div class="spec">
+              <label for="selectPower" data-t="power"></label>
+              <select id="selectPower" class="form-select">
+                <option value="low">&lt; 12 kW</option><option value="medium">12 – 20 kW</option><option value="high">&gt; 20 kW</option>
+              </select>
+            </div>
+          </div>
+          <input type="hidden" id="toolDiameter"><input type="hidden" id="z" value="2">
+        </section>
+        <section>
+          <div class="section-head">
+            <h2><b data-t="geometry"></b></h2>
+            <span id="limits"></span>
+          </div>
+          <div id="modes" role="group" data-aria="modes">
+            <button type="button" data-mode="Mode1" aria-pressed="true">
+              <svg viewBox="0 0 36 28" aria-hidden="true"><path d="M2 4h8v16h16V4h8v22H2Z"/><path d="M18 1v16"/></svg><span data-t="Mode1"></span>
+            </button>
+            <button type="button" data-mode="Mode2" aria-pressed="false">
+              <svg viewBox="0 0 36 28" aria-hidden="true"><path d="M2 4h5v8h6v9h10v-9h6V4h5v22H2Z"/><path d="M18 1v17"/></svg><span data-t="Mode2"></span>
+            </button>
+            <button type="button" data-mode="Mode3" aria-pressed="false">
+              <svg viewBox="0 0 36 28" aria-hidden="true"><path d="M2 4h8v15h4v7H2Zm32 0h-8v15h-4v7h12Z"/><path d="M14 4v14m8-14v14"/></svg><span data-t="Mode3"></span>
+            </button>
+          </div>
+          <div id="dimensions"></div>
+        </section>
+        <section>
+          <div class="section-head">
+            <h2><b data-t="cut"></b></h2>
+            <button id="suggest" type="button" class="link-action" data-t="suggest"></button>
+          </div>
+          <div id="cutting" class="row g-3"></div>
+          <div class="tool-meta"><span id="toolSummary"></span><button type="button" id="compare" class="link-action" aria-haspopup="dialog" data-t="compare"></button></div>
+          <p class="notice mx-0 mt-3 mb-0" id="catalogAlert" role="status" hidden></p>
+        </section>
+        <details id="coords">
+          <summary>
+            <b data-t="machine"></b><span id="machineHint"></span>
+            <svg class="ico" aria-hidden="true"><use href="#down"/></svg>
+          </summary>
+          <div class="row g-3" id="machineFields"></div>
+        </details>
+        <p id="inputError" class="notice" role="alert" hidden></p>
+      </form>
+      <div class="under d-flex align-items-center justify-content-between flex-wrap">
+        <a id="toCut" href="/CuttingData/NCHelixDrill/index.html" target="_blank" rel="noopener"><span data-t="cuttingLink"></span><svg class="ico" aria-hidden="true"><use href="#arr" transform="rotate(-45 12 12)"/></svg></a>
+        <a href="/ContactUs/index.html"><span data-t="help"></span><svg class="ico" aria-hidden="true"><use href="#arr" transform="rotate(-45 12 12)"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <dialog id="comparison" aria-labelledby="compareTitle">
+    <div class="section-head">
+      <h2 id="compareTitle" data-t="compare"></h2>
+      <button id="closeCompare" data-aria="close"><svg class="ico" aria-hidden="true"><use href="#plus" transform="rotate(45 12 12)"/></svg></button>
+    </div>
+    <p id="compareTool"></p>
+    <label for="catalogMaterial" data-t="tableMaterial"></label>
+    <select class="form-select" id="catalogMaterial"></select>
+    <table class="table mt-3">
+      <thead><tr><th data-t="params"></th><th data-t="current"></th><th data-t="reference"></th></tr></thead>
+      <tbody id="diff"></tbody>
+    </table>
+    <p id="basis"></p>
+    <p data-t="independent"></p>
+    <a id="source" target="_blank" rel="noopener"><span data-t="source"></span><svg class="ico" aria-hidden="true"><use href="#arr" transform="rotate(-45 12 12)"/></svg></a>
+  </dialog>
+  <dialog id="finder" aria-labelledby="finderTitle">
+    <div class="section-head">
+      <h2 id="finderTitle" data-t="find"></h2>
+      <button id="closeFind" data-aria="close"><svg class="ico" aria-hidden="true"><use href="#plus" transform="rotate(45 12 12)"/></svg></button>
+    </div>
+    <div class="finder-image"><img src="/assets/home-products/helix.webp" alt="NC Helix Drill"></div>
+    <div class="row g-3" id="findFields"></div>
+    <label for="coolant" class="mt-3" data-t="coolant"></label>
+    <select class="form-select" id="coolant">
+      <option value="all" data-t="all"></option><option value="internal" data-t="internal"></option><option value="external" data-t="external"></option>
+    </select>
+    <p id="found" role="status"></p>
+    <div id="matches"></div>
+    <p class="mb-0" data-t="scope"></p>
+  </dialog>
+  <dialog id="zoom" data-aria="views"></dialog>
+  <!-- 在圖面就地改尺寸。確認後才同步屬性欄，取消不會覆寫原始數值。 -->
+  <dialog id="dimensionEditor" aria-labelledby="editLabel">
+    <form>
+      <div class="d-flex align-items-center justify-content-between">
+        <label id="editLabel" for="editValue"></label>
+        <button id="cancelEdit" type="button" data-aria="close"><svg class="ico" aria-hidden="true"><use href="#plus" transform="rotate(45 12 12)"/></svg></button>
+      </div>
+      <div class="d-flex gap-2 field">
+        <div class="position-relative flex-grow-1">
+          <input id="editValue" class="form-control has-unit" type="number" inputmode="decimal" step="any" autofocus required aria-describedby="editRange">
+          <span class="unit">mm</span>
+        </div>
+        <button id="applyEdit" type="submit" data-label-title="apply"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg></button>
+      </div>
+      <p id="editRange" hidden></p>
+    </form>
+  </dialog>
+</main>
+<div id="footer-placeholder"></div>
+</body>
+</html>

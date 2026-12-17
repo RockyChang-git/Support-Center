@@ -183,13 +183,14 @@
 .assistance { padding: 28px 0 36px; color: var(--body); }
 @media (hover:hover) {
   .nc-portal :is(.data-link,.classic,.assistance a):hover { color: #ae3908; }
-  .method:hover { box-shadow: 0 0 0 1px #0067ad70, 0 12px 28px #12345615; }
-  .method:hover .launch { color: #ae3908; }
+  /* 雙入口卡片只回應指向的版本，單一入口仍可整張點擊。 */
+  a.method:hover { box-shadow: 0 0 0 1px #0067ad70, 0 12px 28px #12345615; }
+  a.method:hover .launch { color: #ae3908; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .method, .launch, .nc-portal a, .nc-portal .motion { transition: background-color .2s, box-shadow .2s, color .2s; }
   .method .arrow, .classic .arrow { transition: transform .2s; }
-  .method:hover .arrow, .classic:hover .arrow { transform: translateX(4px); }
+  a.method:hover .arrow, .classic:hover .arrow { transform: translateX(4px); }
 }
 @media (max-width: 1199.98px) {
   .nc-portal { width: 93%; --inset: 32px; }

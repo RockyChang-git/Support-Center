@@ -9,9 +9,9 @@
   const labels = {
     title: ['NC 程式工具', 'NC Programming', 'NCプログラム作成'],
     description: [
-      '使用 Nine9 螺紋銑削、螺旋鑽孔及雕刻工具產生 NC 程式，並透過 V2.0 模擬器或雕刻 CAD/CAM 測試版預覽刀路。',
+      '使用 Nine9 螺紋銑削、螺旋鑽孔及雕刻工具產生 NC 程式。螺旋鑽孔提供 V1.0 與支援 3D 刀路預覽的 V2.0 Beta。',
       description.content,
-      'Nine9のねじ切りフライス加工、ヘリカル穴あけ、彫刻用NCプログラムを作成。V2.0シミュレーターと彫刻CAD/CAMベータ版で工具経路を確認できます。'
+      'Nine9のねじ切りフライス加工、ヘリカル穴あけ、彫刻用NCプログラムを作成。ヘリカル穴あけは V1.0 と、工具経路を3Dで確認できる V2.0 Beta から選べます。'
     ],
     intro: ['選擇工法，設定刀具與尺寸，產生 NC 程式。', 'Select a machining method to generate NC code.', '加工方法を選び、工具と寸法を設定します。'],
     speeds: ['查轉速與進給', 'Check speeds and feeds', '回転数と送りを確認'],
@@ -20,8 +20,7 @@
     simulate: ['刀路模擬器', 'Simulator', 'シミュレーター'],
     classic: ['原版產生器', 'Classic tool', '従来版'],
     helix: ['螺旋鑽孔', 'Helical drilling', 'ヘリカル穴あけ'],
-    helixCopy: ['選擇刀具型號，輸入孔徑、深度與螺距，產生鑽孔程式。', 'Select a drill and set the hole diameter, depth and pitch.', '工具の型番を選び、穴径・深さ・ピッチを設定します。'],
-    generate: ['開啟程式產生器', 'Open generator', 'プログラムを作成'],
+    helixCopy: ['選擇刀具，設定孔徑、孔深與螺距。V2.0 Beta 可預覽 3D 刀路。', 'Set the drill, hole diameter, depth and pitch. Preview the 3D toolpath in V2.0 Beta.', '工具と穴径・深さ・ピッチを設定します。V2.0 Beta では工具経路を3Dで確認できます。'],
     engrave: ['雕刻 CAD/CAM', 'Engraving CAD/CAM', '彫刻 CAD/CAM'],
     engraveCopy: ['匯入 DXF 圖檔或輸入文字，預覽雕刻刀路與 NC 程式。', 'Import a DXF or enter text to preview toolpaths and NC code.', 'DXFの読み込みや文字入力で、彫刻経路とNCコードを確認できます。'],
     workbench: ['開啟雕刻工作台', 'Open workbench', 'ワークベンチを開く'],

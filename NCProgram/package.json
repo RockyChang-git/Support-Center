@@ -1,6 +1,6 @@
 {
   "scripts": {
     "dev": "node scripts/dev-server.js",
-    "test": "node Thread_Milling/tests/run-tests.js && node NC_Helix/tests/run-tests.js && node --test Thread_Milling_V2/tests/motion.test.js"
+    "test": "node Thread_Milling/tests/run-tests.js && node NC_Helix/tests/run-tests.js && node --test tests/home.test.js Thread_Milling_V2/tests/motion.test.js NC_Helix_V2/nc-motion.test.cjs"
   }
 }
