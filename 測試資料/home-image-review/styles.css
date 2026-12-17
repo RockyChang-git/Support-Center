@@ -11,6 +11,10 @@
   font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
 }
 
+.image-review:lang(ja) {
+  font-family: "Yu Gothic", Meiryo, "Hiragino Sans", system-ui, sans-serif;
+}
+
 .review-shell {
   width: min(100%, 76rem);
   margin-inline: auto;
@@ -18,7 +22,17 @@
 }
 
 .review-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .8rem 1.5rem;
   padding-block: clamp(1.5rem, 3vw, 2.25rem) 1rem;
+}
+
+.review-intro > div {
+  flex: 1 1 28rem;
+  min-width: 0;
 }
 
 .review-intro h1 {
@@ -42,6 +56,37 @@
 .image-review :is(a, select):focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
+}
+
+/* 三個語系入口固定可見，較窄螢幕由標題下方換行。 */
+.review-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.review-languages a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-inline: .75rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: white;
+  font-size: .9375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.image-review .review-languages a[aria-current="page"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: white;
+}
+
+.review-languages a:hover {
+  text-decoration: underline;
 }
 
 .hero-sample {
@@ -177,6 +222,10 @@
   min-height: 3.5rem;
   padding-top: .55rem;
   justify-content: space-between;
+}
+
+#picker-wrap {
+  max-width: 100%;
 }
 
 #shown-product {
