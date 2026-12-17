@@ -1,0 +1,526 @@
+/* 首頁主內容與產品入口；導覽、背景及頁尾沿用共用元件。 */
+.editorial {
+  --ink: #0c2237;
+  --muted: #445566;
+  --blue: #0067ad;
+  --orange: #f05a1a;
+  --rust: #ae3e19;
+  --warm: #faf7f0;
+  --line: #dcd9d1;
+  background: #fffefa;
+  color: var(--ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+.editorial-shell {
+  width: min(100%, 1330px);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3.25rem);
+}
+
+.editorial-icon-library {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.editorial-icon {
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.skip-to-main {
+  position: fixed;
+  z-index: 10;
+  top: .75rem;
+  left: .75rem;
+  transform: translateY(calc(-100% - 1.5rem));
+  padding: .65rem 1rem;
+  background: #fff;
+  color: #0c2237;
+}
+
+.skip-to-main:focus {
+  transform: none;
+}
+
+.skip-to-main:focus-visible,
+.editorial :is(a, button):focus-visible,
+#header-placeholder .mobile-menu-btn:focus-visible {
+  outline: 3px solid #0067ad;
+  outline-offset: 4px;
+}
+
+/* 以暖色留白銜接冷色金屬產品照，首屏不使用外框包住整段內容。 */
+.hero {
+  overflow: clip;
+  isolation: isolate;
+  padding-block: 0 clamp(1.4rem, 2.6vw, 2.45rem);
+  background:
+    radial-gradient(ellipse at 65% 23%, #fff 4%, transparent 57%),
+    linear-gradient(112deg, #fcf6eb 7%, #f7f6f2 42%, #e2ebf2 95%);
+}
+
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  position: relative;
+  gap: clamp(.5rem, 1.6vw, 1.5rem);
+  align-items: center;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding-top: 2rem;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(3.75rem, 6vw, 5.625rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+
+.hero h1 span {
+  color: var(--rust);
+}
+
+.hero h1 .heading-first {
+  color: inherit;
+}
+
+.hero h1:lang(en) {
+  font-size: clamp(2.7rem, 5.05vw, 4.4rem);
+}
+
+.editorial:lang(ja) {
+  font-family: "Yu Gothic", Meiryo, "Hiragino Sans", system-ui, sans-serif;
+}
+
+.hero h1:lang(ja) {
+  font-size: clamp(2.65rem, 5vw, 4.45rem);
+}
+
+.hero-copy p {
+  max-width: 23rem;
+  margin: 1.5rem 0 1.75rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.78;
+  text-wrap: pretty;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem clamp(.75rem, 2vw, 1.5rem);
+}
+
+.primary-cta,
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  gap: .625rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.primary-cta {
+  min-height: 3.25rem;
+  padding-inline: 1.125rem;
+  border-radius: .4rem;
+  background: var(--orange);
+  color: var(--ink);
+  transition: background-color .2s;
+}
+
+.primary-cta:hover {
+  background: #ff7945;
+}
+
+.action-link:hover {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: .26em;
+}
+
+.product-stage {
+  min-width: 0;
+  margin: 0;
+}
+
+/* 工法入口在大螢幕使用照片欄列，手機沿用同一組連結改為橫向圖文。 */
+.machining {
+  padding-block: clamp(2rem, 3.1vw, 3.5rem) clamp(2.25rem, 4.25vw, 3.75rem);
+  scroll-margin-block-start: 1rem;
+}
+
+.editorial h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.75vw, 2.4rem);
+  font-weight: 850;
+  letter-spacing: -.025em;
+  line-height: 1.17;
+}
+
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.875rem, 2vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.method-entry {
+  display: grid;
+  grid-template-areas:
+    "photo photo"
+    "copy arrow";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .9rem .6rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.method-image {
+  display: block;
+  grid-area: photo;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 8 / 5;
+  border-radius: .55rem;
+  background: #f3f3ef;
+}
+
+.method-image > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  transition: transform .28s ease-out;
+}
+
+/* 只裁照片內容，圖片元素維持與圓角框等寬，滑入時以縮圖中心等比放大。 */
+.method-image .drill-workpiece {
+  object-view-box: inset(22% 11% 21% 21%);
+}
+
+.method-copy {
+  grid-area: copy;
+  padding-inline: .125rem;
+}
+
+.method-copy strong,
+.programs strong {
+  display: block;
+  font-size: 1.175rem;
+  font-weight: 800;
+}
+
+.method-copy > span,
+.programs a span span {
+  display: block;
+  margin-top: .2rem;
+  color: var(--muted);
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.method-arrow {
+  grid-area: arrow;
+  margin-inline-end: .25rem;
+}
+
+.method-entry:hover strong,
+.programs a:hover strong {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (hover: hover) {
+  .method-entry:hover .method-image > * {
+    transform: scale(1.045);
+  }
+}
+
+.resources {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 4.25rem);
+  padding-block: .75rem clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.resources h2 {
+  font-size: clamp(1.45rem, 2.2vw, 1.875rem);
+}
+
+.programs h2 {
+  margin-bottom: .85rem;
+}
+
+.programs a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: .75rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.support {
+  padding: clamp(1.25rem, 3.25vw, 2.5rem);
+  border-radius: .65rem;
+  background: linear-gradient(120deg, #fcf4e5, #f4f7f8);
+}
+
+.support p {
+  margin: .7rem 0 .65rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+@media (max-width: 1000px) {
+  .hero-layout {
+    grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+    gap: .85rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.8rem, 6.3vw, 4.25rem);
+  }
+
+  .method-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.75rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-layout,
+  .resources {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .hero {
+    padding-bottom: 1.15rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.65rem, 10.7vw, 4.25rem);
+  }
+
+  .hero-copy p {
+    max-width: 28rem;
+    margin-block: 1rem 1.15rem;
+  }
+
+}
+
+@media (max-width: 575.98px) {
+  .hero-actions a {
+    font-size: .9375rem;
+  }
+
+  .primary-cta {
+    padding-inline: .75rem;
+  }
+
+  .method-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .method-entry {
+    grid-template-areas: "photo copy arrow";
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    gap: .75rem;
+    min-height: 4.75rem;
+    padding-block: .55rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .method-image {
+    border-radius: .35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-cta,
+  .method-image > * {
+    transition: none;
+  }
+
+  .method-entry:hover .method-image > * {
+    transform: none;
+  }
+}
+/* 工法與系列共用搜尋欄，切換目錄時保留查詢。 */
+.finder-bar, .finder-modes, .finder-modes button, .tool-query {
+  display: flex;
+  align-items: center;
+}
+
+.finder-bar {
+  gap: 1.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.finder-modes {
+  gap: clamp(1.1rem, 2.4vw, 2.2rem);
+  margin-right: auto;
+}
+
+.finder-modes button {
+  padding: .5rem 0;
+  gap: .55rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-size: clamp(1.25rem, 2vw, 1.85rem);
+  font-weight: 850;
+  line-height: 1.3;
+  color: #546373;
+  min-height: 44px;
+}
+
+.finder-modes button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--orange);
+}
+
+.finder-modes small {
+  color: var(--blue);
+  font-size: .9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.finder-modes button:hover, .series-grid a:hover {
+  color: var(--blue);
+}
+
+.tool-query {
+  gap: .7rem;
+  border: 1px solid #c4d1db;
+  color: #455c6f;
+  background: white;
+  padding-inline: 1rem;
+  border-radius: 2rem;
+  width: clamp(15rem, 24vw, 21rem);
+}
+
+.tool-query input {
+  border: none;
+  color: var(--ink);
+  min-width: 0;
+  width: 100%;
+  height: 2.8rem;
+  background: transparent;
+  font-size: 1rem;
+  outline: none;
+}
+
+.tool-query:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.method-grid {
+  row-gap: 2rem;
+}
+
+/* 縮圖只在頁面取景，不改動產品原照。 */
+.method-image .photo-thread { object-position: right; }
+.method-image .photo-chamfer { object-view-box: inset(22.5% 6% 2.5% 27.33%); object-position: 50% 90%; }
+.method-image .photo-helix { object-view-box: inset(8.6% 21% 11.9% 3.8%); object-position: 50% 42%; }
+.method-image .photo-deburring { object-position: 50% 90%; }
+.method-image .photo-power {
+  object-fit: contain;
+  rotate: -17deg;
+  padding: 5%;
+  filter: drop-shadow(-3px 11px 6px #151e3050);
+}
+.method-image .photo-ninebore {
+  object-fit: contain;
+  padding: 3%;
+  filter: drop-shadow(-2px 6px 4px #151e3029);
+}
+.method-image:has(.photo-power, .photo-ninebore, .photo-swiss) {
+  background: linear-gradient(122deg,#f5f6f8,#dce2e7);
+}
+/* NineSwiss 型錄右欄是 DL 刀桿。隔開左欄的刀頭與下方文字，四角一律由外框裁切。 */
+.method-image .photo-swiss {
+  object-view-box: inset(8% 2% 23.5% 67%);
+  object-fit: contain;
+  clip-path: inset(5% 10%);
+  filter: contrast(1.16) brightness(1.1);
+  mix-blend-mode: multiply;
+}
+.method-image span.photo-swiss {
+  background-size: 264% auto;
+  background-position: 102.3% 24.5%;
+  background-repeat: no-repeat;
+}
+
+/* 系列以名稱為主，不把同工法其他系列的相片當成產品圖。 */
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  list-style: none;
+  padding: 0;
+  gap: 0 2.5rem;
+}
+
+.series-grid a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .15rem 1rem;
+  padding: 1.1rem 0;
+  height: 100%;
+  color: var(--ink);
+  text-decoration: none;
+  border-block-end: 1px solid var(--line);
+}
+
+.series-grid strong { font-size: 1.125rem; }
+.series-grid span { color: var(--muted); font-size: .9375rem; }
+.series-grid svg { grid-area: 1 / 2 / 3 / 3; }
+
+@media (max-width: 1000px) {
+  .finder-bar { flex-wrap: wrap; gap: .85rem; }
+  .series-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+@media (max-width: 890px) {
+  .tool-query { order: 3; width: 100%; }
+  .catalog-link { font-size: .9rem; }
+}
+
+@media (max-width: 575.98px) {
+  .finder-bar { margin-bottom: .8rem; gap: .65rem; }
+  .finder-modes { width: 100%; gap: 1.25rem; }
+  .finder-modes button { font-size: 1.14rem; gap: .35rem; }
+  .tool-query { flex: 1 1 10rem; order: 0; min-width: 0; padding-inline: .65rem; gap: .4rem; }
+  .series-grid { grid-template-columns: minmax(0,1fr); }
+  .method-grid { row-gap: 0; }
+  .catalog-link { gap: .3rem; }
+}

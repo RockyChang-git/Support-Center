@@ -1,140 +1,165 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>Nine9 Tech Center</title>
-
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-  <!-- 首頁移到專案根目錄後，資源路徑都以根目錄為基準。 -->
-  <link rel="stylesheet" href="nine9/css/products.css">
-  <link rel="stylesheet" href="header/header.css">
-  <link rel="stylesheet" href="footer/footer.css">
-  <!-- 全站共用的瀏覽器分頁圖示；版本參數用來更新瀏覽器快取。 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nine9 Support Center | Find a Tool &amp; Cutting Data</title>
+  <meta name="description" content="Find Nine9 tools by machining application or product series, check speeds and feeds, and generate NC programs.">
   <link rel="icon" type="image/png" href="/favicon.png?v=20260904">
-  <!-- 全站共用的 iPhone／iPad 主畫面圖示。 -->
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/home-products/x060.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/header/header.css">
+  <link rel="stylesheet" href="/footer/footer.css">
+  <link rel="stylesheet" href="/home/home.css">
+  <link rel="stylesheet" href="/home/stage.css">
+  <link rel="stylesheet" href="/home/agents.css">
+  <!-- 首頁、分類初篩及目錄共用語系、分類、刀具名稱與入口。 -->
+  <script src="/header/language.js" defer></script>
+  <script src="/Machining/shared/i18n/common.js" defer></script>
+  <script src="/nine9/js/products-data.js?v=20261217-catalog" defer></script>
+  <script src="/NCProgram/scripts/layout.js" defer></script>
+  <script src="/home/words.js" defer></script>
+  <script src="/home/catalog.js" defer></script>
+  <script src="/home/stage.js" defer></script>
+  <script src="/home/agents.js" defer></script>
 </head>
-
 <body class="d-flex flex-column min-vh-100">
+  <a class="skip-to-main" href="#main">Skip to main content</a>
   <div id="header-placeholder"></div>
 
-  <main class="home-page flex-grow-1">
-    <section class="home-hero" aria-labelledby="homeTitle">
-      <div class="home-hero-copy">
-        <span class="home-kicker">Nine9 Support Center</span>
-        <h1 id="homeTitle">Technical Support Portal</h1>
-        <p>
-          Find products, cutting data, NC program tools, and technical support resources from one place.
-        </p>
+  <svg class="editorial-icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="arrow" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793L9.146 3.354a.5.5 0 1 1 .708-.708l5 5a.5.5 0 0 1 0 .708l-5 5a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
+    </symbol>
+    <symbol id="arrow-diagonal" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M14 2.5a.5.5 0 0 0-.5-.5h-6a.5.5 0 0 0 0 1h4.793L2.146 13.146a.5.5 0 0 0 .708.708L13 3.707V8.5a.5.5 0 0 0 1 0z"/>
+    </symbol>
+    <symbol id="play-fill" viewBox="0 0 16 16">
+      <path d="M11.596 8.697l-6.363 3.692A.8.8 0 0 1 4 11.692V4.308a.8.8 0 0 1 1.233-.697l6.363 3.692a.802.802 0 0 1 0 1.394"/>
+    </symbol>
+    <symbol id="pause-fill" viewBox="0 0 16 16">
+      <path d="M5.5 3.5A1.5 1.5 0 0 0 4 5v6a1.5 1.5 0 0 0 3 0V5a1.5 1.5 0 0 0-1.5-1.5m5 0A1.5 1.5 0 0 0 9 5v6a1.5 1.5 0 0 0 3 0V5a1.5 1.5 0 0 0-1.5-1.5"/>
+    </symbol>
+    <symbol id="pointer" viewBox="0 0 24 24">
+      <path d="M2 2 22 11 13 14 9 23Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="search" viewBox="0 0 16 16">
+      <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.045.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+    </symbol>
+  </svg>
+
+  <main id="main" class="flex-grow-1" tabindex="-1">
+    <div class="editorial">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="editorial-shell hero-layout">
+          <div class="hero-copy">
+            <h1 id="hero-title"><span class="heading-first">Ready for</span><br><span>the next cut.</span></h1>
+            <p>Choose a tool for your job, then find the right speed and feed. Contact Nine9 technical support for special applications.</p>
+            <div class="hero-actions">
+              <a class="primary-cta" href="#machining">
+                Find a Tool <svg class="editorial-icon" aria-hidden="true"><use href="#arrow"></use></svg>
+              </a>
+              <a class="action-link" href="/CuttingData/index.html">
+                Find Speed and Feed <svg class="editorial-icon" aria-hidden="true"><use href="#arrow-diagonal"></use></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- 固定首張與入口，圖片載入及開場動畫期間都能立即查資料。 -->
+          <figure class="product-stage" aria-label="Featured Nine9 tools">
+            <a class="stage-image-link" id="stage-image-link" href="/CuttingData/X060/index.html">
+              <span class="stage-photo-frame" data-shot="x060">
+                <img src="/assets/home-products/x060.webp" alt="X060 Engraving Tool" width="2929" height="3667" fetchpriority="high">
+              </span>
+            </a>
+            <figcaption class="stage-caption">
+              <div id="stage-details">
+                <strong id="stage-name" lang="en" translate="no">X060 Engraving Tool</strong>
+                <span id="stage-note">Indexable engraving tool</span>
+              </div>
+              <div class="stage-track" role="group" aria-label="Choose a featured tool"></div>
+              <div class="stage-rotation" role="group" aria-label="Slideshow controls" hidden>
+                <button class="rotation-toggle" type="button" aria-label="Pause slideshow">
+                  <svg class="editorial-icon" aria-hidden="true"><use href="#pause-fill"></use></svg>
+                </button>
+                <button class="rotation-prev" type="button" aria-label="Previous tool">
+                  <svg class="editorial-icon" aria-hidden="true"><use href="#arrow"></use></svg>
+                </button>
+                <span id="stage-position"></span>
+                <button class="rotation-next" type="button" aria-label="Next tool">
+                  <svg class="editorial-icon" aria-hidden="true"><use href="#arrow"></use></svg>
+                </button>
+              </div>
+              <a class="action-link stage-cta" id="stage-cta" href="/CuttingData/X060/index.html">
+                <span>View cutting data</span>
+                <svg class="editorial-icon" aria-hidden="true"><use href="#arrow-diagonal"></use></svg>
+              </a>
+              <span class="visually-hidden" role="status" id="stage-announcement"></span>
+            </figcaption>
+          </figure>
+
+          <!-- 開場的游標及參考線為裝飾層，絕不擋住選刀操作。 -->
+          <div class="assembly" aria-hidden="true" hidden>
+            <i class="guide"></i><i class="scan"></i>
+            <span class="agent agent-1"><svg><use href="#pointer"></use></svg><b>AI · Design</b></span>
+            <span class="agent agent-2"><svg><use href="#pointer"></use></svg><b>AI · CAD</b></span>
+            <span class="agent agent-3"><svg><use href="#pointer"></use></svg><b>AI · CAM</b></span>
+          </div>
+          <i class="registration" aria-hidden="true"></i>
+          <button class="replay" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+              <path d="M9 3 11.4 9.6 18 12 11.4 14.4 9 21 6.6 14.4 0 12 6.6 9.6Z M19 1 20.2 4.8 24 6 20.2 7.2 19 11 17.8 7.2 14 6 17.8 4.8Z"/>
+            </svg>
+            <span>Replay intro</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="editorial-shell machining" id="machining" aria-label="Find a Tool" tabindex="-1">
+        <div class="finder-bar">
+          <div class="finder-modes" role="group" aria-label="Browse tools by">
+            <button id="show-methods" type="button" aria-controls="method-list" aria-pressed="true"><span>Applications</span> <small></small></button>
+            <button id="show-series" type="button" aria-controls="series-list" aria-pressed="false"><span>Tool series</span> <small></small></button>
+          </div>
+          <label class="tool-query">
+            <svg class="editorial-icon" aria-hidden="true"><use href="#search"></use></svg>
+            <input type="search" id="tool-search" autocomplete="off" maxlength="80" placeholder="Search tools or applications" aria-label="Search tools or applications">
+          </label>
+          <a class="action-link catalog-link" href="/nine9/products.html">
+            Full catalog <svg class="editorial-icon" aria-hidden="true"><use href="#arrow-diagonal"></use></svg>
+          </a>
+        </div>
+        <ul class="method-grid" id="method-list"></ul>
+        <ul class="series-grid" id="series-list" hidden></ul>
+        <div id="search-empty" class="text-center py-5" hidden>
+          <p>No matches. Try a tool series or an application.</p>
+          <button type="button" class="btn btn-outline-primary">Clear search</button>
+        </div>
+        <span class="visually-hidden" role="status" id="search-count"></span>
+      </section>
+      <div class="editorial-shell resources">
+        <section class="programs" aria-labelledby="programs-title">
+          <h2 id="programs-title">Programs &amp; toolpaths</h2>
+          <a href="/NCProgram/index.html">
+            <span><strong>NC program tools</strong><span>Generate a starter program for your operation</span></span>
+            <svg class="editorial-icon" aria-hidden="true"><use href="#arrow-diagonal"></use></svg>
+          </a>
+          <a href="/NCProgram/Thread_Milling_V2/index.html">
+            <span><strong>Thread milling simulator</strong><span>Review the toolpath from the top and side</span></span>
+            <svg class="editorial-icon" aria-hidden="true"><use href="#arrow-diagonal"></use></svg>
+          </a>
+        </section>
+        <section class="support" aria-labelledby="support-title">
+          <h2 id="support-title">Need help with a special application?</h2>
+          <p>Tell us the material, workpiece dimensions and tool model, along with the issue you are facing.</p>
+          <a class="action-link" href="/ContactUs/index.html">
+            Contact technical support <svg class="editorial-icon" aria-hidden="true"><use href="#arrow-diagonal"></use></svg>
+          </a>
+        </section>
       </div>
-
-      <div class="home-hero-panel" aria-label="Featured technical tools">
-        <a class="home-feature is-primary" href="nine9/products.html">
-          <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
-          <span>Product Finder</span>
-          <strong>Browse by machining category</strong>
-        </a>
-
-        <a class="home-feature" href="NCProgram/index.html">
-          <i class="fa-solid fa-code" aria-hidden="true"></i>
-          <span>NC Program</span>
-          <strong>Generate starter NC code</strong>
-        </a>
-      </div>
-    </section>
-
-    <section class="home-tool-grid" aria-label="Tech Center shortcuts">
-
-      <a class="home-tool-card" href="CuttingData/index.html">
-        <i class="fa-solid fa-calculator" aria-hidden="true"></i>
-        <h2>Cutting Data</h2>
-        <p>先選產品與加工條件，即時取得轉速與進給。</p>
-      </a>
-
-      <a class="home-tool-card" href="NCProgram/index.html">
-        <i class="fa-solid fa-gears" aria-hidden="true"></i>
-        <h2>NC Program</h2>
-        <p>給沒有 CAM 軟體的使用者建立起始加工程式。</p>
-      </a>
-
-      <a class="home-tool-card" href="nine9/products.html">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <h2>找產品</h2>
-        <p>依工法分類快速找到 Nine9 產品與技術資料。</p>
-      </a>
-
-      <!-- 影片行銷內容暫停參與，先關閉首頁入口；保留既有頁面與資料。 -->
-      <a class="home-tool-card d-none" href="ProductVideos/index.html" hidden>
-        <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
-        <h2>Product Videos</h2>
-        <p>放置企劃與行銷拍攝的產品介紹影片。</p>
-      </a>
-
-      <!-- FAQ 待重新設計後再恢復首頁入口，避免把目前內容當作完成版本。 -->
-      <a class="home-tool-card d-none" href="TechnicalFAQ/index.html" hidden>
-        <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
-        <h2>Technical FAQ</h2>
-        <p>選擇產品查看常見加工問題、應用說明與技術資料。</p>
-      </a>
-    </section>
-
-    <section class="home-product-strip" aria-labelledby="popularTitle">
-      <div class="home-section-heading">
-        <h2 id="popularTitle">Popular Machining Methods</h2>
-        <a href="nine9/products.html">View all products</a>
-      </div>
-
-      <div class="home-method-row">
-        <a href="Machining/Spotting/index.html">
-          <img src="img/spotting.png" alt="">
-          <span>Spotting</span>
-        </a>
-        <a href="Machining/Engraving/index.html">
-          <img src="img/engraving.png" alt="">
-          <span>Engraving</span>
-        </a>
-        <a href="Machining/Drilling/index.html">
-          <img src="img/drilling.png" alt="">
-          <span>Drilling</span>
-        </a>
-        <a href="Machining/Chamfering_Corner_Radii/index.html">
-          <img src="img/chamfering.png" alt="">
-          <span>Chamfering</span>
-        </a>
-      </div>
-    </section>
+    </div>
   </main>
-
   <div id="footer-placeholder"></div>
-
-  <script>
-    // 載入共用頁首，再啟用行動版選單按鈕。
-    fetch("header/header.html?v=20260520-news")
-      .then(response => response.text())
-      .then(data => {
-        document.getElementById("header-placeholder").innerHTML = data;
-
-        const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-        const topNav = document.getElementById("topNav");
-
-        if (mobileMenuBtn && topNav) {
-          mobileMenuBtn.addEventListener("click", function () {
-            topNav.classList.toggle("active");
-          });
-        }
-      });
-
-    // 載入共用頁尾，避免每個頁面維護重複內容。
-    fetch("footer/footer.html")
-      .then(response => response.text())
-      .then(data => {
-        document.getElementById("footer-placeholder").innerHTML = data;
-      });
-  </script>
 </body>
-
 </html>

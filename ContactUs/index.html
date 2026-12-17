@@ -1,184 +1,98 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>Nine9 Tech Center | Contact Us</title>
-
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="../header/header.css">
-  <link rel="stylesheet" href="../footer/footer.css">
-  <link rel="stylesheet" href="./contact-us.css">
-  <!-- 全站共用的瀏覽器分頁圖示；版本參數用來更新瀏覽器快取。 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact us | Nine9 Support Center</title>
   <link rel="icon" type="image/png" href="/favicon.png?v=20260904">
-  <!-- 全站共用的 iPhone／iPad 主畫面圖示。 -->
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/header/header.css">
+  <link rel="stylesheet" href="/footer/footer.css">
+  <link rel="stylesheet" href="./contact-us.css?v=20261217">
+  <!-- 先取得頁首語系與正式目錄，再依目前語系建立問題及信件。 -->
+  <script src="/header/language.js" defer></script>
+  <script src="/Machining/shared/i18n/common.js" defer></script>
+  <script src="/nine9/js/products-data.js" defer></script>
+  <script src="/NCProgram/scripts/layout.js" defer></script>
+  <script src="./questions.js?v=20261217" defer></script>
+  <script src="./words.js?v=20261217" defer></script>
+  <script src="./contact-us.js?v=20261217" defer></script>
 </head>
-
 <body class="d-flex flex-column min-vh-100">
   <div id="header-placeholder"></div>
-
-  <main class="contact-page flex-grow-1">
-    <section class="contact-hero" aria-labelledby="contactTitle">
-      <span>Contact Us</span>
-      <h1 id="contactTitle">Nine9 Worldwide</h1>
-      <p>Contact JIMMORE International Corp. for product information, distribution support, and technical application questions.</p>
-    </section>
-
-    <section class="contact-workspace" aria-label="Contact Jimmore">
-      <div class="contact-shell">
-        <div class="contact-card">
-          <div class="contact-head">
-            <div>
-              <span class="contact-kicker">JIMMORE International Corp.</span>
-              <h2>Send your inquiry to Nine9</h2>
-              <p>
-                In countries without a direct Nine9 sales representative, our distribution partner can help you with product selection,
-                application support, and local service.
-              </p>
-            </div>
-
-            <div class="contact-meta" aria-label="Jimmore contact information">
-              <div>
-                <span>Tel</span>
-                <strong>+886-4-22605352</strong>
-              </div>
-              <div>
-                <span>Fax</span>
-                <strong>+886-4-22608765</strong>
-              </div>
-              <div>
-                <span>Email</span>
-                <strong>trade@jimmore.com.tw</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="address-box">
-            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-            <p>NO.120-2, Sec-2 Fusing Rd., South District, Taichung City 402014, Taiwan</p>
-          </div>
-
-          <div class="region-strip" aria-label="Worldwide regions">
-            <span>Australia</span>
-            <span>Austria</span>
-            <span>Canada</span>
-            <span>France</span>
-            <span>Germany</span>
-            <span>India</span>
-            <span>Japan</span>
-            <span>Malaysia</span>
-            <span>Mexico</span>
-            <span>Singapore</span>
-            <span>South Korea</span>
-            <span>Spain</span>
-            <span>Taiwan</span>
-            <span>Thailand</span>
-            <span>U.S.A.</span>
-            <span>United Kingdom</span>
-            <span>Vietnam</span>
-          </div>
-
-          <form class="contact-form" id="contactForm">
-            <div class="contact-form-row">
-              <label>
-                <span>Company</span>
-                <input type="text" id="company" autocomplete="organization">
-              </label>
-
-              <label>
-                <span>Name *</span>
-                <input type="text" id="name" autocomplete="name" required>
-              </label>
-            </div>
-
-            <div class="contact-form-row">
-              <label>
-                <span>Email *</span>
-                <input type="email" id="email" autocomplete="email" required>
-              </label>
-
-              <label>
-                <span>Country *</span>
-                <input type="text" id="country" autocomplete="country-name" required>
-              </label>
-            </div>
-
-            <div class="contact-form-row">
-              <label>
-                <span>Tel</span>
-                <input type="tel" id="tel" autocomplete="tel">
-              </label>
-
-              <label>
-                <span>Product interest *</span>
-                <select id="productInterest" required>
-                  <option value="">Select product interest</option>
-                  <option>NineSwiss Modular Toolholder</option>
-                  <option>Deburring & Threading Mill</option>
-                  <option>Spot Drill</option>
-                  <option>i-Center</option>
-                  <option>Engraving Tools</option>
-                  <option>Chamfer Mill</option>
-                  <option>Corner Rounding</option>
-                  <option>NC Helix Drill</option>
-                  <option>Super Drill</option>
-                  <option>Super Power Drill</option>
-                  <option>Boring Tool</option>
-                  <option>Power Mill</option>
-                  <option>Ergo ER Taper-shank Indexable Cutters</option>
-                </select>
-              </label>
-            </div>
-
-            <label class="contact-form-full">
-              <span>Comments *</span>
-              <textarea id="comments" rows="7" required placeholder="Please inform us if you have any further request."></textarea>
-            </label>
-
-            <label class="privacy-check">
-              <input type="checkbox" id="privacy" required>
-              <span>I agree to the processing of my data for this contact request.</span>
-            </label>
-
-            <div class="contact-actions">
-              <button class="contact-submit-btn" type="submit">Submit Contact Request</button>
-              <button class="contact-reset-btn" type="reset">Reset</button>
-            </div>
-
-            <div class="contact-note">This will open your email app. To: trade@jimmore.com.tw</div>
-          </form>
-        </div>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="inquiry-icons position-absolute" aria-hidden="true">
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="M4 4.5 12 2l8 2.5v5L12 12 4 9.5zM4 4.5 12 7l8-2.5M12 7v5"/><path d="m3 14 9 3 9-3M3 18.5l9 3 9-3" class="accent"/></symbol>
+    <symbol id="i-cutting" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0H4ZM5 12h1.5M12 5v1.5M18 12h1M7 7.5l1 1"/><path d="M13 13l4-5" class="accent"/><circle cx="12" cy="14" r="1.5" class="accent"/></symbol>
+    <symbol id="i-trouble" viewBox="0 0 24 24"><path d="M2.5 17.8 10.3 4a1.95 1.95 0 0 1 3.4 0l7.8 13.8a1.8 1.8 0 0 1-1.6 2.7H4.1a1.8 1.8 0 0 1-1.6-2.7Z"/><path d="M12 9v4M12 16.4v.3" class="accent" stroke-width="2.4"/></symbol>
+    <symbol id="i-order" viewBox="0 0 24 24"><path d="M6 2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM14 2v6h6"/><path d="M8 12h8M8 16h5" class="accent"/></symbol>
+    <symbol id="i-dealer" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3" class="accent"/></symbol>
+    <symbol id="i-other" viewBox="0 0 24 24"><path d="M21.5 11.5a9 9 0 0 1-9.5 9 10 10 0 0 1-4.5-1L2.5 21l1.4-4.8a9 9 0 0 1-1.4-4.7 9.5 9 0 0 1 19 0Z"/><path d="M7.5 11.5h.1m4.4 0h.1m4.4 0h.1" stroke-width="2.6" class="accent"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3H3.8C2.7 3 2 3.8 2 5c0 8.3 8.2 17 17 17a2 2 0 0 0 2-2v-3.3l-5-2-2.4 2.1a15 15 0 0 1-6.5-6.5L9 8 7 3Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3.5 12h17M14 5.5l6.5 6.5-6.5 6.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20.5 12h-17M10 5.5 3.5 12l6.5 6.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.8V8"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m2 10 20-8-7 20-4.5-8.5ZM10.5 13.5 22 2"/></symbol>
+  </svg>
+  <!-- 自行處理問答及使用者輸入的語系，避免共用字典改寫顧客描述。 -->
+  <main id="main" class="inquiry flex-grow-1" translate="no">
+    <div class="contact-intro">
+      <div class="intro-art" aria-hidden="true"><img src="/assets/home-products/ace.webp" alt="" fetchpriority="high"></div>
+      <div class="guide-wrap position-relative">
+        <div class="eyebrow">NINE9 SUPPORT</div>
+        <h1 data-word="title">Contact us</h1>
+        <p data-word="intro"></p>
       </div>
-    </section>
+    </div>
+    <div class="guide-wrap guide-columns">
+      <section class="guide-panel" id="guide" aria-labelledby="question">
+        <noscript>
+          <p class="py-4">Please contact Nine9 by email or phone.<br>
+            <span lang="zh-Hant">請透過電子郵件或電話聯絡 Nine9。</span><br>
+            <span lang="ja">メールまたは電話で Nine9 にお問い合わせください。</span>
+          </p>
+        </noscript>
+        <ol id="steps" class="list-unstyled mb-0"></ol>
+        <form id="inquiryForm" novalidate>
+          <div id="content"></div>
+          <div id="actions"></div>
+          <p id="status" role="status" class="mb-0"></p>
+          <button id="clear-draft" type="button" data-word="clear" hidden></button>
+        </form>
+      </section>
+      <aside>
+        <section id="summary" class="side-panel" hidden></section>
+        <section class="side-panel reach">
+          <h2 data-word="reach">Contact Nine9 directly</h2>
+          <div class="reach-line">
+            <svg class="gi" aria-hidden="true"><use href="#i-mail"></use></svg>
+            <div><span data-word="email"></span><a id="recipient" href="mailto:trade@jimmore.com.tw">trade@jimmore.com.tw</a></div>
+            <button type="button" id="copy-address"><svg class="gi" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          </div>
+          <div class="reach-line">
+            <svg class="gi" aria-hidden="true"><use href="#i-phone"></use></svg>
+            <div><span data-word="phone"></span><a href="tel:+886422605352">+886 4 2260 5352</a><small data-word="fax"></small></div>
+          </div>
+          <div class="reach-line">
+            <svg class="gi" aria-hidden="true"><use href="#i-dealer"></use></svg>
+            <address class="mb-0"><strong data-word="corp"></strong><small data-word="location"></small></address>
+          </div>
+          <p id="address-status" role="status" class="mb-0"></p>
+        </section>
+        <section class="resources">
+          <h2 data-word="self"></h2>
+          <a href="/nine9/products.html"><span data-word="catalog"></span><svg class="gi" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+          <a href="/CuttingData/index.html"><span data-word="speeds"></span><svg class="gi" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+          <a href="/NCProgram/index.html"><span data-word="nc"></span><svg class="gi" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        </section>
+      </aside>
+    </div>
   </main>
-
   <div id="footer-placeholder"></div>
-
-  <script src="./contact-us.js"></script>
-  <script>
-    fetch("../header/header.html?v=20260520-news")
-      .then(response => response.text())
-      .then(data => {
-        document.getElementById("header-placeholder").innerHTML = data;
-
-        const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-        const topNav = document.getElementById("topNav");
-
-        if (mobileMenuBtn && topNav) {
-          mobileMenuBtn.addEventListener("click", function () {
-            topNav.classList.toggle("active");
-          });
-        }
-      });
-
-    fetch("../footer/footer.html")
-      .then(response => response.text())
-      .then(data => {
-        document.getElementById("footer-placeholder").innerHTML = data;
-      });
-  </script>
 </body>
 </html>

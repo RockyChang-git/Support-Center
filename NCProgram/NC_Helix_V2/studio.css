@@ -1,0 +1,424 @@
+/* 工作區只佔用主內容，保留全站的頁首、頁尾與背景。 */
+.helix-app {
+  --navy:#0c2237; --gray:#556879; --blue:#0067ad; --orange:#f05a1a;
+  --rule:#dfe5ea; --soft:#f3f6f8; --pad:clamp(18px,1.9vw,32px);
+  --bar:74px; --draft:clamp(380px,calc(100svh - 445px),704px);
+  color:var(--navy); font: 15px/1.45 "Segoe UI",Arial,"Microsoft JhengHei","Yu Gothic UI",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.helix-app [hidden] { display:none!important; }
+.helix-app :where(a,button,summary) {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:38px; padding:0; border:0; border-radius:7px; background:none;
+  color:inherit; font-size:15px; font-weight:600; text-decoration:none; line-height:1.3;
+  touch-action:manipulation;
+}
+.helix-app :where(button:hover:not(:disabled),summary:hover) { background:#edf2f6; color:var(--navy); }
+.helix-app button:disabled { opacity:.42; }
+.helix-app :is(button,a,summary,input,.edit-dim):focus-visible { outline:3px solid #2484c9; outline-offset:2px; }
+.helix-app a,.helix-app .link-action { color:var(--blue); font-size:14px; }
+.helix-app a:hover,.helix-app .link-action:not(:disabled):hover { color:#004e86; background:none; text-decoration:underline; }
+.ico { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
+.bar,.view-head,.section-head,.legend,.tool-meta,.actions,.identity,.view-tabs,.tools,.transport,.code-tools,.view-controls {
+  display:flex; align-items:center;
+}
+.bar,.view-head,.section-head,.legend,.tool-meta { justify-content:space-between; gap:12px; }
+.bar,.view-head { padding:0 var(--pad); background:white; border-bottom:1px solid var(--rule); }
+.bar { height:var(--bar); position:sticky; top:0; z-index:10; }
+.identity { gap:14px; }
+.identity a { color:var(--gray); width:40px; margin-left:-9px; }
+.identity a:hover { background:var(--soft); }
+.identity .ico { width:23px; height:23px; }
+.identity h1 { display:flex; align-items:center; gap:10px; margin:0; font-size:23px; font-weight:700; letter-spacing:-.7px; white-space:nowrap; }
+#version { padding:4px 8px; color:#aa390b; background:#fff0e7; border-radius:6px; font-size:14px; letter-spacing:0; }
+.subtitle { color:var(--gray); font-weight:500; padding-left:14px; border-left:1px solid var(--rule); }
+#sampleNote { font-size:14px; padding:2px 7px; border-radius:5px; background:#f0f4f7; color:var(--gray); }
+.actions { gap:12px; }
+.actions button { min-height:44px; }
+#load { color:var(--gray); margin-right:10px; }
+#addToolButton { padding:0 16px; border:1px solid #cfd7df; }
+#generateButton { background:var(--orange); color:#101c28; font-weight:700; padding:0 19px; }
+#generateButton:hover { background:#ff7137; }
+
+/* 左側為圖面及輸出，捲動屬性欄時仍可檢視。 */
+.desk { display:grid; grid-template-columns:minmax(0,1fr) clamp(400px,33%,496px); background:#fff; }
+.preview-column,.inspector { min-width:0; }
+.inspector { border-left:1px solid var(--rule); }
+#preview { position:sticky; top:var(--bar); scroll-margin-top:var(--bar); background:white; }
+.view-head { height:58px; }
+.view-tabs { height:100%; gap:26px; }
+.view-tabs button { height:100%; border-radius:0; color:var(--gray); }
+.view-tabs button:hover { color:var(--blue); background:none; }
+.view-tabs [aria-selected=true] { box-shadow:0 2px var(--blue); color:var(--blue); }
+#dot { width:7px; height:7px; border-radius:50%; background:var(--orange); }
+.tools button,.transport button,.code-tools button:not(.link-action) { color:var(--gray); min-width:38px; }
+#enlarge { margin-right:-9px; margin-left:14px; }
+#fit { min-width:53px; font-size:14px; }
+#preview:has(#ncTab[aria-selected=true]) .tools button:not(#enlarge) { display:none; }
+.draft,.code-shell { position:relative; height:var(--draft); }
+.draft {
+  container-type:size;
+  background:radial-gradient(#d8e0e7 .8px,transparent 1px) center/21px 21px,#f7f9fb;
+  border-bottom:1px solid var(--rule);
+}
+.view-controls,.legend { position:absolute; inset:18px var(--pad) auto; gap:12px; }
+.view-controls { z-index:1; pointer-events:none; }
+.view-controls>* { pointer-events:auto; }
+.segments,#modes { display:flex; align-items:stretch; background:#e9eef2; padding:3px; border-radius:9px; }
+.segments button,#guides,#modes button { font-size:14px; color:var(--gray); padding:0 13px; min-height:34px; }
+.segments .ico,#guides .ico { width:17px; height:17px; }
+.segments [aria-pressed=true],#modes [aria-pressed=true] { color:var(--navy); background:white; box-shadow:0 1px 4px #14293e20; }
+#guides { margin-left:auto; padding:0 8px; }
+#guides[aria-pressed=true] { color:var(--blue); }
+#guides[aria-pressed=false] .ico { opacity:.55; }
+.legend { top:auto; bottom:15px; color:var(--gray); font-size:14px; pointer-events:none; }
+#drawingArea,#noGeometry,#emptyCode { position:absolute; inset:60px 0 40px; display:flex; overflow:auto; scrollbar-width:thin; }
+#noGeometry,#emptyCode { flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:16px; color:var(--gray); padding:16px; }
+#noGeometry svg,#emptyCode .ico { width:56px; height:56px; color:#678295; }
+#tryExample { border:1px solid #aac3d9; padding:0 20px; background:white; }
+
+/* 圖面線型依序為中心線、預計刀路、已走刀路與可選取尺寸。 */
+#plot { flex:none; width:100%; height:100%; max-width:none; overflow:hidden; }
+#plot text { text-anchor:middle; dominant-baseline:central; font-size:18px; font-weight:600; fill:var(--navy); }
+#plot #readout text { fill:white; font-size:17px; }
+.axis,.pathline,.extension,.dimension { fill:none; }
+.axis { stroke:#869db0; stroke-width:1.25; stroke-dasharray:12 4 3 4; }
+.pathline { stroke:#7ca7c6; stroke-width:1.6; }
+.extension { stroke:#8095a7; }
+.dimension { stroke:#42576a; stroke-width:1.4; marker-start:url(#arrowHead); marker-end:url(#arrowHead); }
+.edit-dim { cursor:pointer; touch-action:manipulation; }
+#plot .edit-dim rect.hit { stroke:none; fill:transparent; }
+.edit-dim rect { fill:#fff; stroke:#c1d8e8; }
+#plot .edit-dim text { fill:var(--blue); font-size:19px; }
+#plot[data-focus=width] #widthEdit rect,#plot[data-focus=depth] #depthEdit rect,.edit-dim:hover rect,.edit-dim:focus rect { fill:#e7f4ff; stroke:var(--blue); stroke-width:2; }
+.no-dims .annotation { display:none; }
+#dimensionEditor { position:fixed; width:min(250px,92vw); margin:0; border-radius:10px; border:1px solid #c1d8e8; }
+#dimensionEditor::backdrop { background:transparent; backdrop-filter:none; }
+#dimensionEditor form { padding:2px 12px 14px; }
+#dimensionEditor label { font-weight:600; margin:0; }
+#cancelEdit { width:40px; margin-right:-8px; }
+#editValue { font-size:16px; min-height:44px; }
+#applyEdit { width:44px; flex:none; color:white; background:var(--blue); }
+#applyEdit:hover { background:#004e86; }
+#editRange { margin:9px 0 0; color:var(--gray); font-size:14px; }
+#backToPath { display:none; }
+
+/* 拖曳進度與鍵盤操作共用原生 range。 */
+.transport,.code-tools { min-height:70px; padding:10px var(--pad); border-bottom:1px solid var(--rule); gap:14px; }
+#toggle { background:var(--navy); width:44px; height:44px; color:#fff; border-radius:50%; flex:none; }
+#toggle:not(:disabled):hover { background:var(--blue); }
+#progress {
+  appearance:none; height:38px; cursor:pointer; flex:1; min-width:0; width:0;
+  background:linear-gradient(to right,var(--blue) var(--pct,0%),#dce3e9 var(--pct,0%)) center/100% 4px no-repeat;
+}
+#progress::-webkit-slider-thumb { appearance:none; background:var(--blue); width:15px; height:15px; border-radius:50%; }
+#progress::-moz-range-thumb { background:var(--blue); width:15px; height:15px; border:0; border-radius:50%; }
+#percent { min-width:46px; text-align:right; font-weight:600; }
+#speedControl { min-width:48px; background:var(--soft); font-size:14px; }
+.metrics { display:grid; grid-template-columns:1fr 1.1fr .9fr; padding:24px 0; }
+.metrics>div { padding:0 var(--pad); color:var(--gray); font-size:14px; overflow-wrap:anywhere; }
+.metrics>div+div { border-left:1px solid var(--rule); }
+.metrics .ico { margin-right:7px; vertical-align:-4px; color:var(--blue); }
+.metrics span:after { content:""; display:block; margin-top:3px; }
+.metrics strong { color:var(--navy); font-size:clamp(22px,2vw,30px); letter-spacing:-.8px; font-weight:650; }
+.metrics small { font-size:14px; margin-left:3px; }
+#result { width:100%; height:100%; padding:20px var(--pad); border:none; background:#f7f9fb; color:var(--navy); font:16px/1.65 Consolas,monospace; resize:none; }
+#emptyCode { pointer-events:none; }
+.code-tools { flex-wrap:wrap; }
+#machiningTimeResult { margin-right:auto; }
+.notice { padding:10px 13px; margin:0 var(--pad) 18px; color:#863b18; background:#fff4e9; border-radius:6px; font-size:14px; }
+#inputError { color:#a22e24; background:#fff2f0; }
+
+/* 屬性面板將欄位名稱、數值、單位對齊，數值亦可直接鍵入。 */
+#settings section,#coords,.under { padding:16px var(--pad) 20px; border-bottom:1px solid var(--rule); }
+.section-head { margin-bottom:10px; }
+.section-head h2 { margin:0; font-size:17px; font-weight:700; }
+.section-head h2 b { font-weight:inherit; }
+#limits,#toolSummary,#machineHint { font-size:14px; color:var(--gray); }
+#limits { text-align:right; }
+#settings :is(#dimensions .row,#cutting),.parameter-list { --bs-gutter-x:0; --bs-gutter-y:0; display:grid; gap:9px; }
+.spec,#settings :is(#dimensions,#cutting) .field { display:grid; width:100%; align-items:center; grid-template-columns:32% minmax(0,1fr); }
+.helix-app label { font-size:14px; font-weight:500; color:#415366; padding-right:6px; }
+.helix-app label i { margin-left:6px; color:var(--blue); font-style:normal; }
+.helix-app :is(.form-control,.form-select) {
+  min-height:40px; padding-left:12px;
+  font-size:15px; font-weight:600; color:var(--navy); background-color:var(--soft); border:1px solid transparent;
+  border-radius:7px; box-shadow:none; scroll-margin-top:calc(var(--bar) + 26px);
+}
+.helix-app .form-select { text-overflow:ellipsis; cursor:pointer; }
+.helix-app :is(.form-control,.form-select):hover { border-color:#b5c7d4; }
+.helix-app :is(.form-control,.form-select):focus { outline:none; border-color:var(--blue); background-color:white; box-shadow:0 0 0 2px #0067ad25; }
+.helix-app [aria-invalid=true] { border-color:#b33a21; }
+#iso { position:absolute; width:23px; top:50%; left:10px; transform:translateY(-50%); border-radius:5px; color:#fff; text-align:center; font:700 14px/23px Arial,sans-serif; pointer-events:none; }
+#iso:not(:empty) + select { padding-left:42px; }
+#iso:empty { display:none; }
+#settings section:nth-of-type(2) { padding-top:21px; }
+#settings section:nth-of-type(2) .section-head { margin-bottom:16px; }
+#modes { gap:2px; margin-bottom:16px; background:#edf1f4; }
+#modes button { flex:1; min-width:0; padding:3px 2px; min-height:40px; gap:6px; }
+#modes button[aria-pressed=true] { color:var(--blue); }
+#modes svg { width:23px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; }
+#modes path:first-child { fill:#c3d3e04d; }
+#modes path+path { stroke-dasharray:3 2; }
+#dimensions h3 { margin:14px 0 10px; font-size:15px; font-weight:600; color:var(--blue); }
+.field { min-width:0; --controls:0px; }
+.stepped { --step:37px; --controls:calc(var(--step) * 2); }
+.field .unit { position:absolute; right:calc(var(--controls) + 10px); top:50%; color:var(--gray); font-size:14px; transform:translateY(-50%); pointer-events:none; }
+.field .has-unit { padding-right:calc(var(--unit-pad,43px) + var(--controls)); }
+.field input[type=number] { appearance:textfield; }
+.field input::-webkit-inner-spin-button { appearance:none; }
+.step { position:absolute; inset:0 0 0 auto; width:var(--step); color:#38546b; font:400 20px/1 Arial,sans-serif; }
+.step[data-op=less] { right:var(--step); }
+.step:hover:not(:disabled) { background:#e0ecf4; color:var(--blue); }
+.step:before { content:""; position:absolute; left:0; top:25%; height:50%; border-left:1px solid #d5dee6; }
+.tool-meta { margin-top:12px; }
+#compare { flex:none; }
+#coords { padding-block:9px; }
+#coords summary { display:flex; list-style:none; width:100%; min-height:44px; text-align:left; }
+#coords summary::-webkit-details-marker { display:none; }
+#coords summary:hover { background:none; color:var(--blue); }
+#machineHint { margin-left:auto; font-weight:400; }
+#coords[open] .ico { transform:rotate(180deg); }
+#machineFields { padding:10px 0; }
+#machineFields label,dialog label { margin-bottom:6px; }
+.under { padding-block:8px; border-bottom:none; }
+
+/* 選刀和型錄查核只在需要時開啟。 */
+.helix-app dialog { border:0; border-radius:14px; color:var(--navy); box-shadow:0 16px 60px #13293930; }
+.helix-app dialog { padding:0; width:min(96%, 1100px); max-height:95dvh; }
+.helix-app dialog::backdrop { background:#081c3090; backdrop-filter:blur(5px); }
+body:has(.helix-app dialog[open]) { overflow:hidden; }
+#zoom .draft,#zoom .code-shell { height:clamp(360px,calc(93dvh - 330px),850px); aspect-ratio:auto; }
+
+#finder { width:min(92%,520px); padding:var(--pad); }
+#finder p { color:var(--gray); font-size:15px; margin:16px 0 8px; }
+#matches button { display:flex; justify-content:space-between; width:100%; border-top:1px solid var(--rule); padding:8px 4px; gap:8px; text-align:left; color:var(--blue); }
+#matches small { text-align:right; font-size:14px; color:var(--gray); }
+
+#zoom #preview { position:static; }
+#comparison { width:min(92%,530px); padding:var(--pad); }
+#comparison p { font-size:15px; color:var(--gray); }
+#comparison td,#comparison th { padding:10px 4px; font-size:14px; color:var(--navy); }
+#comparison tr > :not(:first-child) { text-align:right; }
+#comparison td:last-child { font-weight:700; color:var(--blue); }
+#comparison .different > * { background:#fff1e6; color:#923418; font-weight:700; }
+dialog .section-head button { width:44px; height:44px; background:var(--soft); }
+#matches { margin-bottom:12px; }
+.finder-image { overflow:hidden; margin:0 0 16px; height:134px; position:relative; background:#f5f7f9; border-radius:8px; }
+.finder-image img { position:absolute; left:50%; top:50%; width:122%; transform:translate(-42%,-45%); mix-blend-mode:multiply; }
+
+/* 小螢幕把屬性放到圖面下，同一組操作維持可觸控尺寸。 */
+@media (max-width:1100px) {
+  .subtitle { display:none; }
+  .view-tabs { gap:16px; }
+  #enlarge { margin-left:4px; }
+  .tools button { min-width:32px; }
+  .metrics>div { padding:0 14px; }
+  .metrics small { display:block; margin:0; }
+  #guides span { display:none; }
+  .segments button { padding-inline:9px; }
+}
+@media (max-width:920px) {
+  .desk { display:block; }
+  .inspector { border-left:none; border-top:1px solid var(--rule); }
+  .helix-app { --draft:clamp(320px,calc(71vw + 92px),520px); --bar:67px; }
+  #backToPath { display:inline-flex; margin-left:auto; }
+  .identity:has(#backToPath:not([hidden])) :is(.subtitle,#sampleNote) { display:none; }
+  .helix-app button,.helix-app a,.helix-app .form-control,.helix-app .form-select,.segments button,#modes button,#guides { min-height:44px; }
+  .helix-app .form-control,.helix-app .form-select { font-size:16px; }
+  .stepped { --step:44px; }
+  .tools button,.transport button,.code-tools button:not(.link-action),#guides { min-width:44px; }
+  .view-controls { top:9px; }
+  #preview { position:relative; top:0; }
+  .actions { gap:8px; }
+  .metrics { padding:14px 0; }
+  .metrics small { display:inline; }
+  .legend { bottom:10px; }
+}
+@media (min-width:761px) and (max-width:990px) {
+  .identity,.actions { gap:6px; }
+  .identity h1 { font-size:20px; }
+  .actions button .ico,#backToPath span { display:none; }
+  #backToPath { width:44px; }
+  #load { margin-right:0; }
+  #addToolButton,#generateButton { padding-inline:10px; }
+}
+@media (max-width:760px) {
+  .helix-app { --bar:108px; --pad:16px; }
+  .bar { flex-wrap:wrap; gap:0; padding-block:4px 10px; height:auto; min-height:var(--bar); }
+  .identity { width:100%; gap:10px; }
+  .identity h1 { font-size:20px; gap:7px; }
+  .identity a { width:44px; margin-left:-12px; }
+  .subtitle { display:block; padding-left:10px; font-size:14px; }
+  #sampleNote { margin-left:auto; }
+  .actions { width:100%; gap:6px; }
+  .actions button { font-size:14px; gap:4px; }
+  #load { margin-right:auto; }
+  #addToolButton,#generateButton { padding-inline:10px; }
+  .view-head { height:52px; }
+  .transport,.code-tools { gap:6px; min-height:60px; padding-block:8px; }
+  .transport .ico { width:18px; }
+  #percent { font-size:14px; min-width:41px; }
+  #speedControl { min-width:44px; }
+  .metrics>div { padding:0 12px; }
+  .metrics small { display:block; font-size:14px; margin:0; }
+  .metrics strong { font-size:21px; }
+  .metrics .ico { display:none; }
+  .metrics span:after { margin-top:2px; }
+  #machiningTimeResult:not(:empty) { width:100%; }
+  .view-controls { gap:5px; }
+  .segments button { padding-inline:8px; gap:4px; }
+}
+@media (max-width:580px) {
+  .tools button:not(#enlarge) { display:none; }
+  .view-tabs button { gap:5px; font-size:14px; }
+  .view-controls:has(#passes:not([hidden])) .segments .ico { display:none; }
+  .legend { font-size:14px; }
+  .spec,#settings :is(#dimensions,#cutting) .field { grid-template-columns:31% minmax(0,1fr); }
+  .helix-app label { font-weight:600; }
+  .helix-app label i { margin-left:4px; }
+  .tool-meta { flex-wrap:wrap; gap:0 8px; }
+  #modes button { flex-direction:column; gap:3px; padding-block:6px; }
+  .helix-app .form-select { background-position:right 9px center; padding-right:29px; }
+  .field .unit { font-size:14px; right:calc(var(--controls) + 7px); }
+  #cutting .stepped { --step:36px; }
+  .finder-image { height:105px; }
+}
+@media (max-width:450px) {
+  .subtitle { display:none; }
+  .actions button .ico { display:none; }
+  #load .ico { display:inline; }
+  .actions button { flex:1 1 auto; }
+  .helix-app:lang(ja) #load .ico,.helix-app:lang(en) #load .ico { display:none; }
+  .helix-app:lang(ja) .actions button,.helix-app:lang(en) .actions button { line-height:1.15; padding-inline:4px; }
+  .segments button { padding-inline:6px; }
+  #passes { margin-left:auto; }
+  #passes:not([hidden]) ~ #guides { margin-left:0; }
+  .view-controls:has(#passes:not([hidden])) .segments { flex:1; }
+  .view-controls:has(#passes:not([hidden])) .segments button { flex:1; padding-inline:2px; line-height:1.14; }
+}
+@media (max-width:389px) {
+  #backToPath span { display:none; }
+  #backToPath { width:44px; }
+  #version { padding:3px 5px; }
+  .helix-app { --pad:12px; }
+  .subtitle,#load .ico,.view-tabs .ico { display:none; }
+  .identity { gap:5px; }
+  .actions button { padding-inline:3px!important; }
+  .metrics>div { padding:0 7px; }
+  .spec,#settings :is(#dimensions,#cutting) .field { grid-template-columns:30% minmax(0,1fr); }
+  #cutting .stepped { --step:31px; }
+  .field .has-unit { padding-left:6px; }
+  .field .unit { right:calc(var(--controls) + 3px); }
+  #fz { --unit-pad:68px!important; }
+}
+/* 橫向筆電把圖面延伸到控制列之間的留白，小畫布的標註則獨立加大。 */
+@container (min-width:740px) and (max-height:600px) {
+  .draft:not(:has(#passes:not([hidden]))) #drawingArea { inset:8px 0 12px; }
+}
+@container (max-width:580px) or (max-height:500px) {
+  #plot text,#plot .edit-dim text { font-size:24px; }
+  #plot #readout text { font-size:21px; }
+}
+@container (max-width:470px) {
+  #drawingArea { inset:60px 0 32px; }
+  #plot text,#plot .edit-dim text { font-size:27px; }
+  #plot #readout text { font-size:23px; }
+}
+@media (min-width:921px) and (max-height:810px) {
+  .helix-app { --bar:64px; }
+  .view-head { height:50px; }
+  .metrics { padding-block:14px; }
+  .transport,.code-tools { min-height:60px; padding-block:8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .helix-app * { transition:none!important; scroll-behavior:auto!important; }
+}
+
+/* 3D 與投影共用同一個畫布、操作列和進度，縮放僅改變視角。 */
+.helix-app { --draft:clamp(352px,calc(100svh - 482px),674px); }
+#scene { position:absolute; inset:0 0 46px; overflow:hidden; }
+#scene canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#solid { cursor:grab; touch-action:none; }
+#solid:active { cursor:grabbing; }
+#solid:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+#linework { pointer-events:none; }
+#sceneTools { margin-left:auto; display:flex; align-items:center; gap:5px; }
+#sceneTools button { padding:0 8px; color:var(--gray); min-width:38px; font-size:14px; }
+#sceneTools button[aria-pressed=true] { color:var(--blue); }
+#slice[aria-pressed=true] { background:#e1eef9; }
+#sceneTools .ico,#modelTools .ico { width:17px; height:17px; }
+.draft:has(#scene:not([hidden])) { background:radial-gradient(ellipse at 45% 34%,#fff 0,#f2f6f9 76%,#eaf0f6); }
+.draft:has(#scene:not([hidden])) .legend { bottom:5px; }
+#modelTools { display:flex; align-items:center; gap:15px; pointer-events:auto; }
+#modelTools select { min-height:38px; cursor:pointer; font-size:14px; font-weight:600; color:#364f64; background:transparent; border:none; }
+#modelTools a { padding:0 3px; }
+#modelTools:has(select[hidden]) { margin-left:auto; width:auto; }
+#inspectLine {
+  display:flex; gap:16px; min-width:0; position:relative; justify-content:space-between;
+  align-items:center; padding:2px var(--pad); border-bottom:1px solid var(--rule); background:#f9fbfc;
+}
+#position,#command,#blocks button { font:14px/1.35 Consolas,"SFMono-Regular",monospace; color:var(--navy); white-space:pre; }
+#position { color:#385267; }
+#inspectToggle { justify-content:flex-start; min-width:0; gap:12px; }
+#lineNumber { color:var(--blue); font-size:14px; flex:none; }
+#command { overflow:hidden; text-overflow:ellipsis; }
+#inspectToggle .ico { color:var(--gray); width:16px; }
+#inspectToggle[aria-expanded=true] .ico { transform:rotate(180deg); }
+#blocks { position:absolute; bottom:100%; left:var(--pad); max-width:calc(100% - 2 * var(--pad)); max-height:min(244px,42dvh);
+  overflow:auto; padding:5px; border:1px solid var(--rule); border-radius:10px; box-shadow:0 6px 25px #12294120; z-index:4; background:#fff; }
+#blocks button { min-width:100%; justify-content:start; padding:0 10px; }
+#blocks button[aria-current] { color:var(--blue); background:#e7f4fd; }
+#blocks button:focus-visible { outline-offset:-2px; }
+@media (max-width:1140px) {
+  .view-controls { gap:6px; }
+  .view-controls:has(#passes:not([hidden])) #projection .ico,#sceneTools span { display:none; }
+  #inspectLine { gap:8px; }
+  #inspectToggle,#position { gap:6px; }
+}
+@media (max-width:920px) {
+  .helix-app { --draft:clamp(332px,calc(71vw + 92px),520px); }
+  #sceneTools button,#modelTools select { min-width:44px; min-height:44px; }
+  #modelTools { gap:8px; }
+}
+@container (max-width:660px) {
+  #sceneTools { gap:0; }
+  .view-controls:has(#passes:not([hidden])) #sceneTools button { min-width:38px; padding-inline:2px; }
+  #sceneTools span { display:none; }
+  #modelTools .ico { display:none; }
+  .view-controls:has(#passes:not([hidden])) #orbitReset { display:none; }
+  .draft:has(#scene:not([hidden])) #pitchNote { display:none; }
+  #modelTools { justify-content:space-between; width:100%; }
+}
+@container (max-width:470px) {
+  .segments .ico { display:none; }
+  .view-controls { left:9px; right:9px; }
+  #scene { top:0; bottom:50px; }
+  #sceneTools { background:#f5f8fbd9; border-radius:9px; }
+  #projection button { min-width:42px; }
+  /* 雙段模式保留完整的投影名稱，工件顯示開關移至段次下方。 */
+  .view-controls:has(#passes:not([hidden])) #projection { flex:0 0 auto; }
+  .view-controls:has(#passes:not([hidden])) #projection button { flex:auto; padding-inline:5px; }
+  .view-controls:has(#passes:not([hidden])) #passes { flex:0 1 122px; }
+  .view-controls:has(#passes:not([hidden])) #passes button { min-width:44px; }
+  .view-controls:has(#passes:not([hidden])) #sceneTools { position:absolute; right:0; top:54px; }
+  .view-controls:has(#passes:not([hidden])) #sceneTools button { min-width:44px; }
+  .view-controls:has(#passes:not([hidden])) #orbitReset { display:inline-flex; }
+  .view-controls:has(#passes:not([hidden])) #guides { position:absolute; right:0; top:54px; background:#f5f8fbd9; }
+  #sceneTools button { padding:0; }
+}
+@media (min-width:921px) and (max-width:1040px),(max-width:620px) {
+  #inspectLine { flex-direction:column; align-items:stretch; padding-bottom:7px; gap:0; }
+  #position { line-height:1.2; }
+  #inspectToggle .ico { margin-left:auto; }
+  #inspectToggle { min-height:38px; }
+  #blocks button { padding-inline:6px; }
+}
+@media (max-width:380px) {
+  #projection button { padding-inline:4px; }
+  #sceneTools button { min-width:40px; }
+  #inspectToggle { gap:4px; }
+}
+@media (min-width:921px) and (max-height:810px) {
+  .helix-app { --draft:clamp(330px,calc(100svh - 420px),390px); }
+}
