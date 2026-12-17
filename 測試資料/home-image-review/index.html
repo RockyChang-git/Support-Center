@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Nine9 Support Center｜首頁產品圖確認</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/header/header.css">
+  <link rel="stylesheet" href="/footer/footer.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="/NCProgram/scripts/layout.js" defer></script>
+  <script src="./image-review.js" defer></script>
+</head>
+<body>
+  <div id="header-placeholder" lang="en"></div>
+  <main>
+    <div class="image-review">
+      <header class="review-shell review-intro">
+        <h1>首頁產品圖確認</h1>
+        <p>橘框標出首頁會放大展示刀具的位置。可在框下切換照片，或從<a href="#originals">七張原圖清單</a>逐一對照。</p>
+      </header>
+
+      <!-- 審閱用的首頁首屏示意，橘框只標示需要替換原圖的區域。 -->
+      <section class="hero-sample" aria-labelledby="sample-title">
+        <div class="review-shell sample-grid">
+          <div class="sample-copy">
+            <h2 id="sample-title">為下一刀，<strong>做好準備。</strong></h2>
+            <p>從工件條件選刀，依刀具系列查轉速與進給。</p>
+            <div class="sample-actions">
+              <a href="/nine9/products.html">依工法找刀具 <span aria-hidden="true">→</span></a>
+              <a href="/CuttingData/index.html">查轉速與進給 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <figure id="photo-placement" tabindex="-1" aria-labelledby="photo-placement-label">
+            <div class="photo-frame">
+              <span class="frame-label" id="photo-placement-label">首頁大圖放置區</span>
+              <div class="photo-visual" data-photo="x060">
+                <img id="review-photo" src="../../assets/home-products/engraving-tools.jpg" alt="銀色刀桿搭配金色刀座，由左下斜向右上" fetchpriority="high">
+              </div>
+            </div>
+            <figcaption>
+              <strong id="shown-product" lang="en" aria-live="polite">X060 Engraving Tool</strong>
+              <div id="picker-wrap" hidden>
+                <label for="photo-picker">切換對照圖</label>
+                <select id="photo-picker"></select>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="review-shell originals" id="originals" aria-labelledby="originals-title">
+        <h2 id="originals-title">想找的七張原圖</h2>
+        <p class="photo-spec">首頁用橫幅。白底、淺銀灰底或透明底皆可，保留自然陰影、完整刀尖與刀柄。優先提供無疊字、尺寸線或外框的原尺寸 JPG 或 PNG，長邊有 1,600 px 以上尤佳。</p>
+        <!-- 清單上的連結可把對應圖帶回上方橘框。 -->
+        <ol class="original-list">
+          <li>
+            <h3><a href="#photo-placement" data-key="x060" data-image="../../assets/home-products/engraving-tools.jpg" data-alt="銀色刀桿搭配金色刀座，由左下斜向右上" lang="en">X060 Engraving Tool</a></h3>
+            <p>新站 Legend Items 的 Engraving Tools 淺底棚拍。請找這張單支刀具的原檔。</p>
+            <a class="reference-link" href="https://jimmore.demo.ready-market.com/Templates/pic/promotion_group2-02.jpg">官網對照</a>
+          </li>
+          <li>
+            <h3><a href="#photo-placement" data-key="thread" data-image="./photos/mcc-thread-mill.jpg" data-alt="黑色工件有兩個內螺紋剖面，右邊孔內有刀具" lang="en">MCC Thread Mill</a></h3>
+            <p>新站 Recommended Products 的內螺紋加工照。請找同一張原檔，有同款淺底棚拍也可附上。</p>
+            <a class="reference-link" href="https://jimmore.demo.ready-market.com/Templates/pic/promotion_group1-02.jpg">官網對照</a>
+          </li>
+          <li>
+            <h3><a href="#photo-placement" data-key="chamfer" data-image="./photos/chamfer-corner-rounding.jpg" data-alt="帶金色刀片的刀具位於銀色齒輪工件中央" lang="en">Chamfer &amp; Corner Rounding</a></h3>
+            <p>新站 Recommended Products 的齒輪加工照。請找同一張原檔，或同款完整刀具的淺底棚拍。</p>
+            <a class="reference-link" href="https://jimmore.demo.ready-market.com/Templates/pic/promotion_group1-05.jpg">官網對照</a>
+          </li>
+          <li>
+            <h3><a href="#photo-placement" data-key="power" data-image="./photos/power-mill.jpg" data-alt="淺灰底上斜放一支黑色刀桿，刀身標示 BC16-16A10-100" lang="en">Power Mill</a></h3>
+            <p>Nine9 型錄印刷頁第 142 頁左側。請找 BC16-16A10-100 單支黑色銑刀的原始照片。</p>
+          </li>
+          <li>
+            <h3><a href="#photo-placement" data-key="boring" data-image="../../CuttingData/NineBore/assets/ninebore-tools.png" data-alt="兩支銀色搪刀，上方為帶黑色快換環的長刀，下方為帶金色刀片的短刀" lang="en">NineBore</a></h3>
+            <p>請找這組兩支銀色搪刀的未裁切合照。上方長刀的黑色快換環和兩支刀身都要入鏡。</p>
+          </li>
+          <li>
+            <h3><a href="#photo-placement" data-key="drilling" data-image="../../CuttingData/SuperPowerDrill/assets/product.jpg" data-alt="白底單支銀色鑽頭，左下刀尖可見金色刀片" lang="en">Super Power Drill</a></h3>
+            <p>請找這張從左下斜向右上的白底單支鑽頭照，保留金色刀片、刀尖及刀柄。</p>
+          </li>
+          <li>
+            <h3><a href="#photo-placement" data-key="deburr" data-image="./photos/mcc-deburring-mill.jpg" data-alt="銀色工件下方可看到黑色六刃刀片" lang="en">MCC Deburring Mill</a></h3>
+            <p>這款尚待補入輪播。請找新站產品頁首圖左側的獨立加工照，或同款刀具的白底棚拍。</p>
+            <a class="reference-link" href="https://jimmore.demo.ready-market.com/en/category/mcc-deburring-mill.html">官網對照</a>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+  <div id="footer-placeholder" lang="en"></div>
+</body>
+</html>

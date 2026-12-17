@@ -1,0 +1,252 @@
+/* 審閱頁保留首頁的暖白構圖，橘框用於定位將放置原圖的範圍。 */
+.image-review {
+  --ink: #0c2237;
+  --muted: #425469;
+  --line: #d8e1e9;
+  --blue: #0067ad;
+  --orange: #f05a1a;
+  --rust: #a73c19;
+  background: #fffefa;
+  color: var(--ink);
+  font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+}
+
+.review-shell {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.5vw, 3rem);
+}
+
+.review-intro {
+  padding-block: clamp(1.5rem, 3vw, 2.25rem) 1rem;
+}
+
+.review-intro h1 {
+  margin: 0 0 .4rem;
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  font-weight: 850;
+}
+
+.review-intro p,
+.photo-spec {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.image-review a:not(.sample-actions a) {
+  color: var(--blue);
+  text-underline-offset: .2em;
+}
+
+.image-review :is(a, select):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.hero-sample {
+  padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(1.25rem, 3vw, 2.25rem);
+  background: linear-gradient(120deg, #faf2e4, #f7f5ef 52%, #e9f0f4);
+}
+
+.sample-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(1.35rem, 4vw, 3rem);
+}
+
+.sample-copy h2 {
+  margin: 0;
+  font-size: clamp(2.75rem, 5.2vw, 4.95rem);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+
+.sample-copy strong {
+  display: block;
+  color: var(--rust);
+  font-weight: inherit;
+}
+
+.sample-copy p {
+  margin: 1rem 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.sample-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem 1rem;
+}
+
+.sample-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: .5rem;
+  color: var(--ink);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.sample-actions a:first-child {
+  padding-inline: .75rem;
+  border-radius: .35rem;
+  background: var(--orange);
+}
+
+.sample-actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+#photo-placement {
+  min-width: 0;
+  margin: .5rem 0 0;
+  scroll-margin-block: 2.5rem;
+}
+
+.photo-frame {
+  position: relative;
+  border: 3px dashed var(--rust);
+  border-radius: .85rem;
+  background: #fcfdfe;
+}
+
+.frame-label {
+  position: absolute;
+  z-index: 1;
+  inset: -.85rem auto auto .85rem;
+  padding: .24rem .7rem;
+  border-radius: 1rem;
+  background: var(--rust);
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 750;
+}
+
+.photo-visual {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.68;
+  border-radius: inherit;
+}
+
+.photo-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 型錄直幅與合成圖僅在這個對照框內調整構圖，保留參考檔的原始內容。 */
+.photo-visual[data-photo="power"] img {
+  width: 134%;
+  margin-inline-start: -4%;
+  object-position: 50% 51%;
+}
+
+.photo-visual[data-photo="boring"] img {
+  object-fit: contain;
+}
+
+.photo-visual[data-photo="drilling"] img {
+  object-position: 50% 47%;
+}
+
+.photo-visual[data-photo="deburr"] img {
+  position: absolute;
+  left: 20%;
+  width: 175%;
+  clip-path: inset(0 66% 0 0);
+}
+
+.image-review figcaption,
+#picker-wrap:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .75rem;
+}
+
+.image-review figcaption {
+  min-height: 3.5rem;
+  padding-top: .55rem;
+  justify-content: space-between;
+}
+
+#shown-product {
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+}
+
+#photo-picker {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .35rem .6rem;
+  border: 1px solid #95a8b9;
+  border-radius: .4rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+.originals {
+  padding-block: clamp(1.65rem, 4vw, 3.5rem);
+  scroll-margin-block-start: 1.75rem;
+}
+
+.originals h2 {
+  margin: 0 0 .6rem;
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 850;
+}
+
+.photo-spec {
+  max-width: 54rem;
+}
+
+.original-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1rem, 5vw, 3.5rem);
+  margin: 1.35rem 0 0;
+  padding-inline-start: 1.4rem;
+}
+
+.original-list li {
+  min-width: 0;
+  padding: .55rem 0 .9rem .2rem;
+  border-top: 1px solid var(--line);
+}
+
+.original-list h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.original-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.original-list p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.original-list .reference-link {
+  font-size: .9375rem;
+}
+
+@media (max-width: 720px) {
+  .sample-grid,
+  .original-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
