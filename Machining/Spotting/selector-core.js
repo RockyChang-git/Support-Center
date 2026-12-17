@@ -14,7 +14,7 @@ const SPOTTING_SELECTOR = (() => {
   const validRange = range => Array.isArray(range) && range.length === 2
     && range.every(value => positiveNumber(value) !== null) && Number(range[0]) <= Number(range[1]);
 
-  function buildCandidates({ aceData, aceGeometry, ncData } = {}) {
+  function buildCandidates({ aceData, aceGeometry, ncData, wsp } = {}) {
     const records = [];
     const aceOperation = aceData?.cuttingData?.operations?.find(item => item.id === "spotting");
     if (aceOperation && typeof aceGeometry?.getChamferGeometry === "function"
@@ -32,7 +32,8 @@ const SPOTTING_SELECTOR = (() => {
             records.push({
               id: `ace:${size.id}:${angle}:${materialId}`,
               productId: "ace", productName: aceData.productName || "ACE Spot Drill",
-              label: size.label || size.id, angle, materialId,
+              // 型錄第 16–17 頁以三碼標示角度（060、090、120、142）。
+              label: `${size.label || size.id}-${String(angle).padStart(3, "0")}`, angle, materialId, grade: material.grade,
               minDiameter: geometry.minDiameter, maxDiameter: geometry.maxContactDiameter,
               minDiameterInclusive: diameterValidator(geometry.minDiameter),
               selection: { size: size.id, angle: String(angle), material: materialId },
@@ -63,16 +64,36 @@ const SPOTTING_SELECTOR = (() => {
           records.push({
             id: `nc:${series.id}:${insert.id}:${series.angle}:${materialId}`,
             productId: "nc", productName: ncData.productName || "NC Spot Drill",
-            label: insert.part || insert.label || insert.id, angle: series.angle, materialId,
+            label: insert.part || insert.label || insert.id, angle: series.angle, materialId, grade: insert.grade,
             minDiameter, maxDiameter, minDiameterInclusive: true,
             selection: { series: series.id, insert: insert.id, angle: String(series.angle), material: materialId },
             // NC 未知實際刀尖補正，選型只比型錄孔徑，不能拿理論尖點深度淘汰實體 Tmax。
             geometryNote: "Catalog diameter range; assembled-tool depth / Z requires a measured reference.",
             cuttingAvailable: series.cuttingPresetAvailable !== false && series.manualInput !== true && referenceAvailable
               && validRange(material.vc) && validRange(feedRange),
-            rank: insert.materialRatings?.[materialId] || 0
+            rank: insert.materialRatings?.[materialId] || 0,
+            hardness: materialId === "hardened" && insert.materialMaxHardness ? {maxExclusive:insert.materialMaxHardness} : null
           });
         }
+      }
+    }
+    // WSP 是複合刃，Dreq 須通過專用 P 補正及 Dmax／Tmax 檢核，不能當一般 90° 點鑽。
+    for (const variant of wsp?.data?.variants || []) {
+      const verify = diameter => wsp.calculate({ variantId: variant.id, diameter });
+      const { minDiameter, maxDiameter } = verify(variant.recommendedDiameter);
+      for (const [materialId, sourceId] of Object.entries(wsp.materialMap)) {
+        const material = wsp.data.materials.find(item => item.id === sourceId && item.grade === variant.grade);
+        if (!material || !ncData?.materials?.some(item => item.id === materialId)) continue;
+        records.push({
+          id: `wsp:${variant.id}:${materialId}`, productId: "wsp", productName: "NC Spot Drill · WSP",
+          label: variant.label, angle: variant.pointAngle, materialId, grade: variant.grade, operation: "wsp",
+          selection: { series: variant.familyId, insert: variant.part, angle: String(variant.pointAngle), material: materialId },
+          minDiameter, maxDiameter, minDiameterInclusive: verify(minDiameter).geometryValid,
+          diameterValidator: diameter => verify(diameter).geometryValid,
+          geometryNote: "WSP combines a 145° point and a 90° chamfer. Check the thread and tap pre-drill before selecting an insert.",
+          cuttingAvailable: validRange(material.vc) && validRange(material.feed), rank: 0,
+          hardness: material.maxHardnessExclusive ? {maxExclusive:material.maxHardnessExclusive} : null
+        });
       }
     }
     return records;
@@ -100,7 +121,7 @@ const SPOTTING_SELECTOR = (() => {
           records.push({
             id: `micro:${rule.insert}:${grade}:${materialId}`,
             productId: "micro", productName: "Micro Spot Drill",
-            label: `${rule.insert} · ${grade}`, angle, materialId, sourceMaterialId,
+            label: `${rule.insert} · ${grade}`, angle, materialId, sourceMaterialId, grade,
             minDiameter, maxDiameter, minDiameterInclusive: rule.diameterMm.inclusive !== false,
             selection: { insert: rule.insert, grade, angle: String(angle), material: materialId },
             geometryNote: `Catalog nominal Wmin–Wmax selection; confirm the actual cut depth${hardness?.maxExclusive ? ` and hardness < HRC ${hardness.maxExclusive}` : " and grade application"}.`,

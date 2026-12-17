@@ -7,9 +7,15 @@
   <meta name="description" content="從刻線寬度、雕刻深度、材料與角度，比對 Nine9 雕刻刀系列。">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../../header/header.css">
+  <script defer src="../../header/language.js"></script>
+  <script defer src="../shared/i18n/common.js"></script>
+  <script defer src="../shared/i18n/precision.js"></script>
   <link rel="stylesheet" href="../../footer/footer.css">
   <link rel="stylesheet" href="../../css/site-background.css">
+  <link rel="stylesheet" href="../shared/recommendation.css">
   <link rel="stylesheet" href="./styles.css?v=20261124-official">
+  <link rel="stylesheet" href="../shared/precision-controls.css">
+  <script defer src="../shared/precision-controls.js"></script>
   <link rel="icon" href="../../favicon.png">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <script src="./engraving-data.js?v=20261124-official" defer></script>
@@ -18,86 +24,81 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
   <div id="header-placeholder"></div>
-  <main class="ef-page flex-grow-1" id="main-content" aria-busy="true">
+  <main class="ef-page pc-page flex-grow-1" id="main-content" aria-busy="true">
     <div class="container-xl">
       <nav class="page-trail d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="目前位置">
-        <div><a href="../../nine9/products.html">依加工用途找產品</a><span class="mx-2" aria-hidden="true">/</span><span>雕刻 Engraving</span></div>
+        <div><a href="../../nine9/products.html">依加工用途找產品</a><span class="mx-2" aria-hidden="true">/</span><span>Engraving</span></div>
       </nav>
 
-      <header class="finder-intro row g-4 align-items-center">
-        <div class="col-12 col-md-7">
-          <p class="eyebrow mb-2">NINE9 · ENGRAVING TOOL FINDER</p>
-          <h1>你想刻出多細的線？</h1>
-          <p class="intro-copy mb-0">從刻線寬度或深度開始，找到合適的雕刻刀系列。</p>
-        </div>
-        <div class="col-12 col-md-5">
-          <figure class="intro-product m-0">
-            <img src="../../assets/home-products/engraving-tools.jpg" alt="Nine9 X060 可換式刀片雕刻刀" width="550" height="340">
-            <figcaption><span>X060</span> 一支刀柄，多種雕刻角度</figcaption>
-          </figure>
-        </div>
+      <header class="pc-intro">
+        <div><h1>Engraving</h1><p>Compare engraving inserts by line width, depth, groove angle and material.</p></div>
+        <details class="pc-example" id="exampleMenu">
+          <summary>Try an example</summary>
+          <div id="exampleChoices"></div>
+        </details>
       </header>
 
-      <!-- 四項初篩先處理加工需求；刀柄與機台條件留待選定系列後。 -->
-      <section class="filter-panel" aria-labelledby="filterTitle">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-          <div><h2 id="filterTitle" class="section-title mb-2">設定你的刻線</h2><p class="muted mb-0">線寬、深度至少填一項，其餘可先不指定。</p></div>
-          <button type="button" class="btn btn-text" id="resetButton">清除條件</button>
-        </div>
-        <form id="jobForm" novalidate>
-          <!-- 依客戶選型順序排列DOM，同步維持桌面、手機與鍵盤焦點順序。 -->
-          <div class="row g-3 g-xl-4">
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label for="angle" class="form-label">刻槽角度 <span class="field-symbol">α</span></label>
-              <select class="form-select" id="angle" name="angle" aria-describedby="angleHelp"><option value="">不指定，幫我找</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option><option value="90">90°</option></select>
-              <p id="angleHelp" class="field-help">圖面有要求時再選擇。</p>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label for="depth" class="form-label">雕刻深度 <span class="field-symbol">t</span></label>
-              <div class="input-group"><input type="number" class="form-control" id="depth" name="depth" min="0" step="any" inputmode="decimal" placeholder="例如 0.2" aria-describedby="depthHelp"><span class="input-group-text">mm</span></div>
-              <p id="depthHelp" class="field-help">從工件表面量起的總深度。</p>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label for="width" class="form-label">刻線寬度 <span class="field-symbol">W</span></label>
-              <div class="input-group"><input type="number" class="form-control" id="width" name="width" min="0" step="any" inputmode="decimal" placeholder="例如 0.5" aria-describedby="widthHelp"><span class="input-group-text">mm</span></div>
-              <p id="widthHelp" class="field-help">刻出來的線條實際寬度。</p>
-            </div>
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label for="material" class="form-label">工件材料</label>
-              <select class="form-select" id="material" name="material" aria-describedby="materialHelp"><option value="">先不指定材料</option></select>
-              <p id="materialHelp" class="field-help">比對有切削資料的刀片牌號。</p>
-            </div>
+      <!-- 線寬和深度可分開輸入。示意圖僅提示量測位置，兩個尺寸不互相換算。 -->
+      <div class="pc-workspace">
+        <section class="filter-panel" aria-labelledby="filterTitle">
+          <div class="pc-bar">
+            <h2 id="filterTitle"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Filters</h2>
+            <button class="pc-jump" type="button" id="viewResults"><span>View results</span><b id="viewCount"></b><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 14l7 7 7-7"/></svg></button>
+            <button class="pc-text" id="resetButton" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Reset</button>
           </div>
-        </form>
-        <div class="filter-bottom row g-3 align-items-center">
-          <div class="col-12 col-lg-7">
-            <div class="d-flex flex-wrap align-items-center gap-2 examples"><span>試試看</span><button class="example-chip" type="button" data-example="fine">細線標記</button><button class="example-chip" type="button" data-example="deep">較深刻槽</button><button class="example-chip" type="button" data-example="shallow">薄淺雕刻</button></div>
-          </div>
-          <div class="col-12 col-lg-5">
-            <div class="dimension-key d-flex align-items-center justify-content-lg-end gap-3">
+          <p id="filterWarning" role="alert" hidden>Some shared filters could not be applied. Check the fields.</p>
+          <form id="jobForm" novalidate>
+            <div class="dimension-key">
+              <div>
+                <h3><span class="field-number">01</span>Groove dimensions</h3>
+                <p>Enter either dimension or both.</p>
+              </div>
               <svg viewBox="0 0 132 68" width="132" height="68" role="img" aria-label="刻槽剖面示意：W為上方刻線寬度，t為向下深度，α為兩側夾角。非比例圖。"><path d="M7 29H37L53 53H79L95 29H125V63H7Z" fill="#e5eef5" stroke="#8098aa" stroke-width="1.3"/><path d="M37 29L53 53H79L95 29" fill="none" stroke="#f05a1a" stroke-width="2.4"/><path d="M37 9V23M95 9V23M37 15H95M108 29H118M108 53H118M113 29V53" fill="none" stroke="#0067ad" stroke-width="1.2"/><path d="M42 12L37 15L42 18M90 12L95 15L90 18M110 34L113 29L116 34M110 48L113 53L116 48" fill="none" stroke="#0067ad" stroke-width="1.2"/><text x="66" y="10" text-anchor="middle">W</text><text x="120" y="44">t</text><path d="M51 35Q66 21 81 35" stroke="#7c95a8" fill="none" stroke-dasharray="3 2"/><text x="66" y="36" text-anchor="middle">α</text></svg>
-              <p class="mb-0">看工件的刻槽剖面<br><span class="muted">依線寬、深度與角度找刀具</span></p>
             </div>
-          </div>
-        </div>
-        <p id="validationMessage" class="validation-message mb-0" role="alert" hidden></p>
-      </section>
+            <div class="engraving-inputs">
+              <div>
+                <label for="width" class="form-label">刻線寬度 <span class="field-symbol">W</span></label>
+              <div class="input-group"><input type="number" class="form-control" id="width" name="width" min="0" step="any" inputmode="decimal" placeholder="例如 0.5" aria-describedby="widthHelp"><span class="input-group-text">mm</span></div>
+              <p id="widthHelp" class="visually-hidden">刻出來的線條實際寬度。</p>
+              </div>
+              <div>
+                <label for="depth" class="form-label">雕刻深度 <span class="field-symbol">t</span></label>
+              <div class="input-group"><input type="number" class="form-control" id="depth" name="depth" min="0" step="any" inputmode="decimal" placeholder="例如 0.2" aria-describedby="depthHelp"><span class="input-group-text">mm</span></div>
+              <p id="depthHelp" class="visually-hidden">從工件表面量起的總深度。</p>
+              </div>
+            </div>
+            <p id="validationMessage" class="validation-message mb-0" role="alert" hidden></p>
+            <section class="pc-block" aria-labelledby="angleTitle">
+              <div class="pc-legend"><h3 id="angleTitle"><span>02</span>刻槽角度</h3><button class="pc-text" type="button" id="angleClear">All angles</button></div>
+              <select hidden id="angle" name="angle"><option value="">不指定，幫我找</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option><option value="90">90°</option></select>
+              <div class="pc-angle" id="angleChoices"></div>
+            </section>
+            <section class="pc-block" aria-labelledby="materialTitle">
+              <div class="pc-legend"><h3 id="materialTitle"><span>03</span>Workpiece material</h3><button class="pc-text" type="button" id="materialClear">All materials</button></div>
+              <select hidden id="material" name="material"><option value="">All materials</option></select>
+              <div class="pc-material" id="materialChoices"></div>
+            </section>
+          </form>
+        </section>
 
-      <section class="result-section" aria-labelledby="resultsTitle">
-        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
-          <div><p class="eyebrow mb-2">FIND YOUR TOOL</p><h2 class="section-title mb-0" id="resultsTitle">找到適合的雕刻刀</h2></div>
-          <span id="resultCount" class="result-count" role="status" aria-live="polite">5 個系列可比較</span>
-        </div>
-        <p id="resultSummary" class="muted mb-3">先瀏覽系列，或填入加工需求縮小範圍。</p>
+        <section class="result-section" aria-labelledby="resultsTitle">
+          <div class="pc-results-heading">
+            <h2 id="resultsTitle" tabindex="-1">雕刻刀系列</h2>
+            <span id="resultCount" class="result-count" role="status" aria-live="polite"></span>
+          </div>
+          <div id="activeFilters" class="pc-chips"></div>
+          <p id="resultSummary" class="pc-guide">先瀏覽系列，或填入加工需求縮小範圍。</p>
         <p id="geometryNote" class="geometry-note" hidden>已比對型錄的線寬與深度範圍；實際槽底形狀及兩者的對應關係，選定刀片後再確認。</p>
         <div id="emptyState" class="empty-state" hidden></div>
-        <!-- 同一份卡片HTML以CSS完成桌面三欄與手機收合；資料只有一個來源。 -->
-        <div id="familyGrid" class="row g-4" aria-label="雕刻刀系列"></div>
+        <!-- 區分符合與需核對，手機卡片每次展開一個系列。 -->
+        <div id="familyGrid" class="eng-comparison" aria-label="雕刻刀系列"></div>
         <div id="excludedArea" class="excluded-area" hidden>
           <button class="btn btn-text" id="excludedToggle" type="button" aria-expanded="false" aria-controls="excludedGrid">查看未符合的系列</button>
-          <div id="excludedGrid" class="row g-4 mt-0" hidden></div>
+          <div id="excludedGrid" class="eng-comparison" hidden></div>
         </div>
-      </section>
+        <button type="button" class="pc-text pc-return" id="editFilters"><span aria-hidden="true">↑</span><span>Edit filters</span></button>
+        </section>
+      </div>
 
       <aside class="next-step-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div><h2 class="h6 mb-2">選定系列後，再把設定補齊。</h2><p class="muted mb-0">確認刀尖底形、夾持柄徑與機台轉速，再決定刀片與切削條件。</p></div>

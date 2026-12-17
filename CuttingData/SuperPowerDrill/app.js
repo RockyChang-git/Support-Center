@@ -54,7 +54,7 @@
   function refreshLocale() {
     Locale.renderScoped($('main-content'), lang);
     Locale.renderScoped($('diagramDialog'), lang);
-    document.title = t(document.title);
+    if (window.NINE9_I18N?.language !== 'ja') document.title = t(document.title);
   }
   function refreshLanguageLinks() {
     const query = queryFor(selectedId);
@@ -109,7 +109,8 @@
 
   function queryFor(toolId = '') {
     const query = new URLSearchParams();
-    query.set('lang', lang);
+    // 原生中英文輸出與頁首選用語系分開，保留日文分享網址。
+    query.set('lang', window.NINE9_I18N?.language || lang);
     jobFields.forEach(key => {
       const value = state[key];
       if (value !== '' && value !== undefined && value !== defaults[key]) query.set(key, String(value));
@@ -201,13 +202,20 @@
   }
 
   function renderAssembly(tool, cutting) {
+    // 中心與外刃按各自的實體型號、材料列顯示，不將中心 NC40 誤用到外刃。
+    const matched = cutting.insertVerified && cutting.status !== 'blocked';
+    const advice = matched ? `<div class="n9-recommendation" role="status"><span>Recommended grade</span>
+      <strong><span>中心導引</span> · ${esc(tool.centerModel)} · ${esc(cutting.centerGrade)}</strong>
+      <strong><span>外刃</span> · ${esc(tool.peripheryModel)} · ${esc(cutting.peripheryGrade)}</strong>
+      <small><span>${esc(materialLabel())}</span> · ${esc(cutting.depthClass)} · p. ${esc(cutting.sourcePage)}</small></div>`
+      : cutting.status === 'blocked' ? '' : `<div class="n9-recommendation is-pending" role="status"><span>${state.material ? 'Pending manufacturer confirmation' : '請選擇材料'}</span></div>`;
     const items = [
       ['後端夾持', `Ø${fmt(tool.shank)} mm`],
-      ['中心導引', `${tool.centerModel} · ${cutting.centerGrade || '待選切削列'} ×${tool.centerQty}`],
-      ['外刃', `${tool.peripheryModel} · ${cutting.peripheryGrade || '待選切削列'} ×${tool.peripheryQty}`],
+      ['中心導引', `${tool.centerModel} ×${tool.centerQty}`],
+      ['外刃', `${tool.peripheryModel} ×${tool.peripheryQty}`],
       ['外刃螺絲／扭矩', `${tool.raw.periphery_insert_as_listed.screw} · ${tool.raw.periphery_insert_as_listed.torque_Nm} Nm`]
     ];
-    $('assemblySummary').innerHTML = `<ol class="assembly-steps list-unstyled">${items.map(([label, value], index) => `<li><span class="assembly-index">${index + 1}</span><div><span>${esc(label)}</span><strong>${esc(value)}</strong></div></li>`).join('')}</ol>`;
+    $('assemblySummary').innerHTML = advice + `<ol class="assembly-steps list-unstyled">${items.map(([label, value], index) => `<li><span class="assembly-index">${index + 1}</span><div><span>${esc(label)}</span><strong>${esc(value)}</strong></div></li>`).join('')}</ol>`;
   }
 
   function renderSelected() {
@@ -319,6 +327,7 @@
       renderToolCards();
       renderSelected();
     }
+    window.Nine9HoleDiagrams?.render($('holeSection'), {tool:activeTool, diameter:number(state.diameter), depth:number(state.depth)});
     updateUrl();
     document.querySelectorAll('[data-hub-link]').forEach(link => {
       const url = new URL('Machining/Drilling/index.html', siteRoot);
@@ -372,7 +381,8 @@
         '需求深度不等於程式刀尖 Z；此頁不自動產生程式深度。',
         $('recommendationNotes').innerText.trim()
       ].filter(Boolean).join('\n');
-      try { await navigator.clipboard.writeText(t(text)); $('copyStatus').textContent = '已複製選型與切削設定。'; }
+      const output = t(text);
+      try { await navigator.clipboard.writeText(window.NINE9_I18N?.holeSetupText?.(output) ?? output); $('copyStatus').textContent = '已複製選型與切削設定。'; }
       catch { $('copyStatus').textContent = '瀏覽器未允許複製，請選取右側設定內容。'; }
       refreshLocale();
     });
@@ -391,6 +401,7 @@
     .then(([productCatalog, cutting]) => {
       catalog = Core.normalizeCatalog(productCatalog, cutting);
       configurePage(); restoreUrl(); bindEvents(); render();
+      window.Nine9HoleDetail?.drillSizes(catalog.tools);
     })
     .catch(error => {
       $('dataStatus').textContent = t(`${error.message}。請重新整理頁面，或查看型錄與資料說明。`);

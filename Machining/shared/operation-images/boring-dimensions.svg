@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 橘色 D 表示成品孔徑。藍色雙箭頭為需求深度，和型錄 L1 所指的刀桿尺寸分開。 -->
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="#c0d8eb" d="M8 30H32V95H8ZM104 30H126V95H104Z"/>
+    <path fill="#e7f4fc" d="M8 30L18 22H42L32 30ZM104 30L114 22H136L126 30Z"/>
+    <path stroke="#bf430e" fill="none" d="M32 30V8M104 30V8M33 13H54M82 13H103"/>
+    <path fill="#bf430e" stroke="none" d="M32 13L44 8V18ZM104 13L92 8V18Z"/>
+    <path stroke="#bf430e" fill="none" stroke-width="4" d="M62 5V21H67C81 21 81 5 67 5Z"/>
+    <path stroke="#0067ad" fill="none" d="M125 30H157M125 82H157M137 30V82"/>
+    <path stroke="#0067ad" fill="none" stroke-dasharray="5 4" d="M32 82H125"/>
+    <path fill="#0067ad" stroke="none" d="M137 30L142 42H132ZM137 82L142 70H132Z"/>
+    <path fill="#9cbfd6" d="M32 82H104V95H32Z"/>
+    <path stroke="#7097b6" stroke-dasharray="6 4" d="M68 28V79"/>
+  </g>
+</svg>

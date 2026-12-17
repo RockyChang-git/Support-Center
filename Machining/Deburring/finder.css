@@ -1,0 +1,188 @@
+/* 沿用全站背景、頁首和型錄白色面板。以下僅調整去毛邊初篩，不影響詳細頁。 */
+.deburring {--accent:#0067ad; --soft:#edf7ff; --gray:#526b81; --rule:#d7e4ee; max-width:1260px}
+.deburring :is(button,input,select) {font:inherit;color:inherit}
+.deburring button {padding:0;border:0;background:none;min-height:44px}
+.deburring [hidden]{display:none!important}
+.deburring :is(h1,h2,h3,p,legend){margin:0}
+.deburring :is(h2,h3,legend){color:var(--ink);font-weight:700;line-height:1.3}
+.deburring h2 {font-size:1.35rem;letter-spacing:-.025em}
+.deburring h3,.deburring legend {font-size:1rem}
+.deburring .trail{padding-top:10px;min-height:44px}
+.deb-intro,.deb-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.deb-intro{margin:10px 0 23px}
+.deb-intro h1{font-size:clamp(2.15rem,4vw,3rem);margin-bottom:6px}
+.deb-intro .subhead{font-size:1.0625rem;line-height:1.4}
+.deb-examples {position:relative;z-index:4;flex:none}
+.deb-examples summary,.deb-search{display:flex;align-items:center;gap:9px;padding:0 15px;background:white;color:var(--blue);border:1px solid #bfd5e6;border-radius:10px;font-size:.9375rem;list-style:none}
+.deb-examples summary::-webkit-details-marker{display:none}
+.deb-examples summary::after,.deb-more::after,.deb-family button::after{content:"";display:inline-block;width:8px;height:8px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg);margin-left:4px;flex:none}
+.deb-examples[open] summary::after,.deb-more[aria-expanded=true]::after,.deb-family button[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.deb-examples>div{position:absolute;top:calc(100% + 7px);right:0;width:min(274px,90vw);border-radius:12px;border:1px solid var(--rule);background:#fff;box-shadow:0 14px 40px #0c223725;padding:6px}
+.deb-examples button{display:block;text-align:left;padding:9px 13px;width:100%;border-radius:7px}
+.deb-examples button span{display:block;color:var(--gray);font-size:.875rem}
+.deb-examples button:hover,.deb-examples summary:hover{background:var(--soft)}
+.deburring #filterForm{border:0}
+.deb-workspace{display:grid;grid-template-columns:minmax(365px,35%) minmax(0,1fr);align-items:start;gap:clamp(18px,2.3vw,32px)}
+.deb-workspace .panel{box-shadow:0 5px 20px #07385909;min-width:0;border-radius:14px}
+.deburring .deb-text,.deburring .deb-more{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--accent);font-size:.9rem;font-weight:bold}
+.deburring .deb-text:hover{text-decoration:underline;text-underline-offset:4px}
+.deburring #deb-form {border-top:3px solid var(--blue);padding:12px clamp(16px,1.75vw,24px) 20px}
+.deb-form-title h2,.deb-bar h2{display:flex;align-items:center;gap:10px}
+.deb-form-title h2 svg {color:var(--accent)}
+.deb-form-title{margin-bottom:12px}
+.deburring fieldset {min-width:0}
+.deburring legend{float:none;width:auto;margin:0 0 11px}
+.deburring :is(legend,#deb-stock-label)>span {font-size:.875rem;color:var(--blue);font-weight:700;margin-right:9px;font-variant-numeric:tabular-nums}
+.deb-sides,.deb-angles,.deb-stock,.deb-family,.deb-fields {display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.deb-sides label,.deb-angles label,.deb-stock button,.deb-family button,.deb-empty button{
+  display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.26;
+  background:#fff;color:#213c54;border:1px solid #c9dbe9;border-radius:9px;
+  min-height:44px;cursor:pointer;text-align:center;font-weight:600;font-size:.9375rem;position:relative
+}
+.deb-sides label {flex-direction:column;padding:13px 4px 9px;gap:5px}
+.deb-sides label img{width:min(72%,76px);height:auto;display:block}
+.deb-sides input:checked + label::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.deburring :is(.deb-sides,.deb-angles,.deb-stock,.deb-family) :is(label,button:not(:disabled)):hover{background:#f5faff;border-color:#6da8d3}
+.deburring .deb-workspace :is(.btn-check:checked+label,.deb-stock button[aria-pressed=true],.deb-family button[aria-expanded=true]){
+  color:#005897;background:#eaf5ff;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)
+}
+.deb-form-title+fieldset+section{margin-block:11px 22px}
+.deb-stock,.deb-family,.deb-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.deburring .deb-stock button{font-weight:500;font-size:.9rem;text-align:left;justify-content:flex-start;padding:7px 9px;gap:8px}
+.deb-iso{display:grid;place-items:center;border-radius:5px;width:24px;height:25px;flex:none;font-size:.875rem}
+.deb-iso-P{color:#0459a2;background:#e1efff}
+.deb-iso-M{color:#805b02;background:#fff2bf}
+.deb-iso-K{color:#ab3534;background:#ffe7e4}
+.deb-iso-N{color:#007449;background:#daf5e8}
+.deb-iso-H{color:#344758;background:#dfe8f3}
+.deburring #deb-all-stock[aria-pressed=true]{color:#556f85;font-weight:400}
+.deb-angles{gap:0}
+.deb-angles label{border-radius:0;margin-left:-1px;padding:6px}
+.deb-angles label:first-of-type{border-radius:9px 0 0 9px;margin-left:0}
+.deb-angles label:last-of-type{border-radius:0 9px 9px 0}
+.deb-angles input:checked+label{z-index:1}
+.deb-refine{border-top:1px solid var(--rule);margin-top:22px;padding-top:17px}
+.deb-refine>.deb-row{margin:-10px 0 1px;min-height:44px}
+.deb-refine .deb-row>span,.deb-refine p,.deburring .deb-note,.deb-guide{font-size:.9rem;color:var(--gray);line-height:1.45}
+.deb-refine p:not(:empty),#deb-error:not(:empty){margin-top:11px}
+.deb-refine p:empty,#deb-error:empty{display:none}
+.deb-family button{font-weight:500;gap:6px;font-size:.9rem;padding:6px 7px}
+.deb-family button::after{width:7px;height:7px}
+.deb-family b{color:var(--blue)}
+.deb-family button:disabled{opacity:.45;cursor:not-allowed}
+.deb-fields,.deb-seat-field{display:grid;gap:10px;margin-top:14px}
+.deb-fields label,.deb-seat-field{font-size:.9rem;font-weight:700;line-height:1.35}
+.deb-fields label,.deb-seat-field{display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.deb-unit{position:relative}
+.deb-unit span{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--gray);font-size:.875rem;font-weight:400}
+.deburring .deb-unit input,.deb-refine .form-select{border:1px solid #bdd2e3;background-color:white;border-radius:8px;padding:0 30px 0 10px;min-height:46px;width:100%;font-weight:400;font-size:1rem}
+.deburring .deb-unit input{padding-right:39px}
+.deburring .deb-unit input[aria-invalid=true]{border-color:#be2525}
+.deburring :is(input,select){scroll-margin-top:80px}
+.deburring #deb-jump,.deburring #deb-return{display:none}
+
+/* 結果列以相同欄寬方便上下比對，每一列都直接帶訂購碼進詳細頁。 */
+.deb-list,.deb-bar,.deb-head,.deb-name{min-width:0}
+.deb-bar h2{scroll-margin-top:16px}
+.deb-bar h2 strong{font-size:1rem;letter-spacing:0;font-weight:bold;background:#d9ecfd;color:#005491;border-radius:32px;padding:5px 11px}
+.deb-search{min-height:44px;color:#55738e;width:min(44%,280px);padding:0 12px;gap:9px}
+.deb-search input{border:0;outline:none!important;width:100%;min-width:0;min-height:41px;color:var(--ink);font-size:.96rem}
+.deb-search svg{flex:none}
+.deb-search:focus-within{outline:3px solid #72b6e5;outline-offset:2px}
+.deb-list .deb-guide{margin:3px 0 15px}
+.deb-list #deb-results{padding-top:2px}
+.deb-chips{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0;color:#06568e;font-size:.875rem}
+.deb-chips button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 9px 4px 12px;color:inherit;background:#e6f3ff;border:1px solid #b9dbf4;border-radius:8px;font-weight:600;overflow-wrap:anywhere}
+.deb-chips button span[aria-hidden]{font-size:1.1rem;line-height:1}
+.deb-reference{color:#764617}
+.deb-reference button{background:#fff6e7;border-color:#edd4b1}
+.deb-chips button:hover{border-color:currentColor;background:white}
+.deb-empty{margin-top:12px}
+.deb-card,.deb-empty{margin-bottom:17px}
+.deb-card header{padding:17px 22px 15px}
+.deb-card header h3,.deb-empty h3{font-size:1.22rem;letter-spacing:-.015em}
+.deb-card header p{color:var(--gray);font-size:.91rem;margin-top:2px}
+.deb-card header>div{min-width:0}
+.deb-suggested{display:inline-flex;flex-wrap:wrap;gap:0 .35rem;color:#005c9b;font-size:.9rem}
+.deb-badge{font-size:.875rem;font-weight:700;background:#e0f5ed;color:#146349;border-radius:30px;padding:5px 12px;white-space:nowrap}
+.deb-head,.deb-insert{display:grid;align-items:center;grid-template-columns:minmax(162px,2.25fr) .72fr .78fr 1.32fr 1fr 32px;padding-inline:22px;gap:10px}
+.deb-head{min-height:38px;padding-block:7px;font-size:.875rem;color:#415f77;background:#f1f7fc;font-weight:600}
+.deburring .deb-insert{min-height:65px;padding-block:9px;font-size:.96rem;color:#1c3851;text-decoration:none;position:relative;line-height:1.3;border-bottom:1px solid #e3edf4}
+.deb-insert:last-child{border:none;border-radius:0 0 14px 14px}
+.deb-name{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.deb-name strong{color:#063559;font-weight:700;overflow-wrap:anywhere}
+.deb-name small{font-size:.875rem;color:#4f6880}
+.deb-next{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#b33d09;background:#fff1e9}
+.deburring .deb-insert:is(:hover,:focus-visible,[aria-current]){background:#eff8ff;color:var(--ink)}
+.deb-insert:is(:hover,:focus-visible) .deb-name strong{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.deb-insert:is(:hover,:focus-visible) .deb-next{background:var(--orange);color:#0c2237}
+.deburring .deb-more{width:100%;border-top:1px solid var(--rule);border-radius:0 0 14px 14px}
+.deb-more:hover{background:var(--soft)}
+/* 桌面以欄名呈現，讀屏與手機則在每筆型號內補上對應單位。 */
+@media(min-width:646px){
+  .deb-mobile-key {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+}
+@media(min-width:900px){
+  .deb-list {position:sticky;top:16px}
+}
+.deb-empty{padding:32px;text-align:center;color:var(--gray)}
+.deb-empty p{margin:10px 0 16px}
+.deb-empty>div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.deb-empty button{padding-inline:16px;color:var(--accent)}
+.deb-empty button:hover{background:var(--soft);border-color:var(--blue)}
+@media(min-width:900px) and (max-width:1100px){
+  .deburring{padding-inline:16px}
+  .deb-workspace{grid-template-columns:340px minmax(0,1fr);gap:16px}
+  .deb-head,.deb-insert{padding-inline:14px;gap:6px;grid-template-columns:minmax(142px,1.85fr) .68fr .71fr 1.21fr 1fr 31px}
+  .deb-card header{padding-inline:14px}
+  .deburring .deb-insert{font-size:.9rem}
+}
+@media(max-width:899.98px){
+  .deburring {max-width:740px}
+  .deb-chips button{min-height:44px}
+  .deb-workspace{grid-template-columns:minmax(0,1fr);gap:24px}
+  .deburring #deb-return{display:flex;margin:auto}
+  /* 手機讓即時筆數與重設停在篩選頂端，保留下方的尺寸欄位和系列選項。 */
+  .deb-form-title{position:sticky;top:0;z-index:2;background:white;padding:8px 0;border-bottom:1px solid var(--rule);margin-top:-5px}
+  .deb-form-title h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .deburring #deb-jump{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;background:var(--orange);color:#0c2237;font-weight:bold;border-radius:9px;min-height:46px}
+  #deb-form button:not(.deb-jump){scroll-margin-top:80px}
+  .deb-jump b{padding:1px 8px;background:#ffffffd9;border-radius:20px}
+  .deb-jump svg{transform:rotate(90deg)}
+  .deb-intro{margin:6px 0 16px}
+}
+@media(max-width:645px){
+  .deb-intro{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .deb-intro>div{display:contents}
+  .deb-intro h1{font-size:clamp(1.7rem,7vw,2.25rem);margin:0}
+  .deb-intro p.subhead{grid-column:1/-1;grid-row:2;font-size:1rem}
+  .deb-intro summary{padding-inline:9px;font-size:.875rem;gap:6px}
+  .deb-intro summary svg{display:none}
+  .deburring #deb-form{padding:8px 15px 16px}
+  .deb-sides label img{width:60px}
+  .deb-form-title{margin-bottom:14px}
+  .deb-form-title+fieldset+section{margin-block:8px 16px}
+  .deb-refine{margin-top:16px;padding-top:14px}
+  .deburring .deb-stock button{padding:7px;gap:6px;font-size:.875rem}
+  .deburring .deb-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .deb-search{width:100%}
+  .deb-bar h2,.deburring .deb-form-title h2{font-size:1.22rem}
+  .deb-list .deb-guide{margin-top:11px}
+  .deb-card header{padding:14px;align-items:flex-start;flex-wrap:wrap}
+  .deb-card header h3{font-size:1.125rem}
+  .deb-head{display:none}
+  .deburring .deb-insert{display:flex;flex-wrap:wrap;justify-content:flex-start;column-gap:14px;row-gap:5px;font-size:.9rem;padding:12px 52px 12px 14px;border-top:1px solid #e3edf4;border-bottom:0}
+  .deb-name{flex:0 0 100%;display:flex;align-items:center;flex-direction:row;gap:10px;flex-wrap:wrap}
+  .deb-name strong{font-size:1rem}
+  .deb-next{position:absolute;right:12px}
+  .deb-mobile-key{display:inline}
+}
+@media(max-width:369px){
+  .deb-intro {display:flex;flex-wrap:wrap}
+  .deb-intro p.subhead{order:3}
+  .deb-examples>div{right:auto;left:0}
+  .deburring #deb-jump{padding:0 10px;font-size:.9rem}
+  .deb-jump svg{display:none}
+  .deburring .deb-stock button {padding-inline:5px}
+  .deb-angles label {font-size:.875rem}
+}

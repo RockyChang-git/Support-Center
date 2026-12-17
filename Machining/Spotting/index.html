@@ -5,42 +5,83 @@
   <title>Spotting | Find a Tool</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../../header/header.css"><link rel="stylesheet" href="../../footer/footer.css">
+  <script defer src="../../header/language.js"></script>
+  <script defer src="../shared/i18n/common.js"></script>
+  <script defer src="../shared/i18n/precision.js"></script>
   <link rel="stylesheet" href="../../css/site-background.css"><link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="../../css/material-select.css">
+  <link rel="stylesheet" href="../shared/recommendation.css">
+  <link rel="stylesheet" href="../shared/precision-controls.css">
+  <script defer src="../shared/precision-controls.js"></script>
+  <link rel="stylesheet" href="./comparison.css">
   <link rel="icon" href="../../favicon.png"><link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 </head>
 <body class="d-flex flex-column min-vh-100">
   <div id="header-placeholder"></div>
-  <main class="flex-grow-1 finder-page">
+  <main class="flex-grow-1 finder-page pc-page">
     <div class="container-xl">
-      <nav class="small mb-4" aria-label="Breadcrumb"><a href="../../nine9/products.html">Products by Application</a><span class="mx-2" aria-hidden="true">/</span><span>Spotting</span></nav>
-      <header class="finder-heading d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div><p class="eyebrow mb-2">NINE9 · TOOL FINDER</p><h1 class="mb-2">Spotting</h1><p class="lead-note m-0">Start with your workpiece. Find the tool that fits.</p></div>
-        <div class="heading-icon" aria-hidden="true"><img src="../../img/spotting.png" alt=""></div>
+      <nav class="small" aria-label="Breadcrumb"><a href="../../nine9/products.html">Products by Application</a><span class="mx-2" aria-hidden="true">/</span><span>Spotting</span></nav>
+      <header class="pc-intro">
+        <div><h1>Spotting</h1><p>Compare spot drills by surface diameter, point angle and material.</p></div>
+        <details class="pc-example" id="exampleMenu">
+          <summary>Try an example</summary>
+          <div id="exampleChoices"></div>
+        </details>
       </header>
-      <!-- 正式點鑽選型：材料、角度與孔徑使用同一組產品資料交集，連至各產品計算器。 -->
-      <section class="filter-panel mb-4" aria-labelledby="filterTitle">
-        <div class="d-flex align-items-center justify-content-between gap-3 mb-4"><h2 id="filterTitle" class="h5 fw-bold mb-0">What are you machining?</h2><button class="btn reset-button" id="resetFilters" type="button">Reset filters</button></div>
-        <form id="filterForm" class="row g-4" novalidate>
-          <div class="col-12 col-md-5"><label class="form-label" for="material"><span class="field-number">01</span> Workpiece material</label><div class="iso-material-control"><span class="iso-material-badge" id="materialBadge" data-iso="" aria-hidden="true">All</span><select class="form-select" id="material"><option value="">All materials</option></select></div></div>
-          <div class="col-12 col-sm-6 col-md-3"><label class="form-label" for="angle"><span class="field-number">02</span> Point angle</label><select class="form-select" id="angle"><option value="">All angles</option><option value="60">60</option><option value="82">82</option><option value="90">90</option><option value="100">100</option><option value="120">120</option><option value="142">142</option></select></div>
-          <div class="col-12 col-sm-6 col-md-4"><label class="form-label" for="diameter"><span class="field-number">03</span> Spot diameter D</label><div class="input-group"><span class="input-group-text">Ø</span><input class="form-control" id="diameter" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Enter diameter" aria-describedby="diameterHint diameterError"><span class="input-group-text">mm</span></div><p class="field-help mb-0 mt-2" id="diameterHint">Diameter at the work surface, before drilling.</p><p class="text-danger mt-2 mb-0" id="diameterError" hidden>Enter a diameter greater than 0.</p></div>
-        </form>
-        <p class="filter-tip mb-0 mt-3">Choose any combination. Results update as you go.</p>
-      </section>
-      <section aria-labelledby="resultsTitle">
-        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3"><div><p class="eyebrow mb-1">YOUR OPTIONS</p><h2 class="h4 fw-bold m-0" id="resultsTitle">Matching products</h2></div><p id="resultCount" class="result-count mb-0" role="status" aria-live="polite"></p></div>
-        <p id="criteria" class="criteria mb-3"></p>
-        <!-- 零結果先說明是哪個條件不符，再給該組材料／角度的真實範圍，不要求盲目重設。 -->
+      <!-- D 是工件表面點鑽直徑，計算深度與刀尖補正留待正式計算器。 -->
+      <div class="pc-workspace">
+        <section class="filter-panel" aria-labelledby="filterTitle">
+          <div class="pc-bar">
+            <h2 id="filterTitle"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Filters</h2>
+            <button class="pc-jump" type="button" id="viewResults"><span>View results</span><b id="viewCount"></b><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 14l7 7 7-7"/></svg></button>
+            <button class="pc-text" id="resetFilters" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Reset</button>
+          </div>
+          <p id="filterWarning" role="alert" hidden>Some shared filters could not be applied. Check the fields.</p>
+          <form id="filterForm" novalidate>
+            <div class="spot-dimension">
+              <div>
+                <label class="form-label" for="diameter"><span class="field-number">01</span>Spot diameter D</label>
+                <div class="input-group"><span class="input-group-text">Ø</span><input class="form-control" id="diameter" type="number" step="any" min="0" inputmode="decimal" placeholder="Enter diameter" aria-describedby="diameterHint diameterError"><span class="input-group-text">mm</span></div>
+              </div>
+              <svg aria-hidden="true" viewBox="0 0 120 85" width="112" height="80">
+                <path d="M4 38H25L60 73L95 38H116V83H4Z" fill="#d7eaf7" stroke="#6086a1" stroke-width="1.5"/>
+                <path d="M25 38L60 73L95 38" fill="none" stroke="#f05a1a" stroke-width="3"/>
+                <path d="M25 35V13M95 35V13M25 20H95M31 16L25 20L31 24M89 16L95 20L89 24" fill="none" stroke="#0067ad" stroke-width="1.5"/>
+                <text x="60" y="15" fill="#0067ad" text-anchor="middle" font-size="16" font-weight="bold">D</text>
+              </svg>
+            </div>
+            <p class="field-help mb-0 mt-2" id="diameterHint">Diameter at the work surface, before drilling.</p>
+            <p class="text-danger mt-2 mb-0" id="diameterError" hidden>Enter a diameter greater than 0.</p>
+            <section class="pc-block" aria-labelledby="angleTitle">
+              <div class="pc-legend"><h3 id="angleTitle"><span>02</span>Point angle</h3><button class="pc-text" type="button" id="angleClear">All angles</button></div>
+              <select hidden id="angle" name="angle"><option value="">All angles</option><option value="60">60</option><option value="82">82</option><option value="90">90</option><option value="100">100</option><option value="120">120</option><option value="142">142</option><option value="145" data-profile="wsp" data-label="WSP · 145° + 90°">145</option></select>
+              <div class="pc-angle pc-six" id="angleChoices"></div>
+            </section>
+            <section class="pc-block" aria-labelledby="materialTitle">
+              <div class="pc-legend"><h3 id="materialTitle"><span>03</span>Workpiece material</h3><button class="pc-text" type="button" id="materialClear">All materials</button></div>
+              <select hidden id="material" name="material"><option value="">All materials</option></select>
+              <div class="pc-material" id="materialChoices"></div>
+            </section>
+          </form>
+        </section>
+        <section class="result-section" aria-labelledby="resultsTitle">
+          <div class="pc-results-heading">
+            <h2 id="resultsTitle" tabindex="-1">Matching products</h2>
+            <span id="resultCount" class="result-count" role="status" aria-live="polite"></span>
+          </div>
+          <div id="activeFilters" class="pc-chips"></div>
+          <p class="pc-guide" id="spotGuide">Select a setup to open its cutting data.</p>
+          <!-- 零結果先說明是哪個條件不符，再給該組材料／角度的真實範圍，不要求盲目重設。 -->
         <div id="emptyState" class="empty-state text-center" role="status" aria-live="polite" aria-atomic="true" hidden>
           <h3 class="h5 fw-bold" id="emptyTitle">No matching tool for these conditions.</h3>
           <p id="emptyReason" class="empty-reason"></p>
           <p id="emptyRanges" class="empty-ranges" hidden></p>
           <div class="d-flex flex-wrap justify-content-center gap-3"><button class="btn btn-primary" id="clearUnmatched" type="button" hidden>Clear diameter</button><button class="btn btn-outline-primary" id="resetEmpty" type="button">Reset filters</button></div>
         </div>
-        <div class="row g-4" id="productResults"></div>
+        <div id="productResults"></div>
+        <button type="button" class="pc-text pc-return" id="editFilters"><span aria-hidden="true">↑</span><span>Edit filters</span></button>
         <p class="field-help mt-4 mb-0">Selection checks material, angle and diameter together. Confirm the insert / grade and tool-length reference in the next step.</p>
       </section>
+      </div>
       <details class="source-notes mt-4"><summary>How the ranges are checked</summary><p class="mt-3">ACE uses its diameter, tip correction and maximum depth together. NC uses the selected insert and holder's catalog range; the actual tool-length reference must be measured. Micro uses the catalog's nominal Wmin–Wmax range for selection; it is not a programmed Z depth.</p><p id="microStatus" class="mb-0">Loading Micro catalog selection data…</p></details>
     </div>
   </main>
@@ -49,6 +90,7 @@
   <script src="../../Products/AceSpotDrill/product-dataV2.0.js"></script>
   <script src="../../CuttingData/AceSpotDrill/chamfer-geometry.js"></script>
   <script src="../../CuttingData/NCSpotDrill/data.js"></script>
-  <script src="./selector-core.js"></script><script src="./app.js"></script>
+  <script src="../../CuttingData/NCSpotDrill/wsp.js"></script>
+  <script src="./selector-core.js"></script><script defer src="./app.js"></script>
 </body>
 </html>

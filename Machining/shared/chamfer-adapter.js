@@ -47,7 +47,7 @@
 
     function fields() {
       return [
-        { id: 'material', label: 'Workpiece material', type: 'select', options: [{ value: '', label: 'All listed materials' }, ...materials.map(item => ({ value: item.id, label: item.label }))] },
+        { id: 'material', label: 'Workpiece material', type: 'select', options: [{ value: '', label: 'All listed materials' }, ...materials.map(item => ({ value: item.id, label: item.label, iso: item.iso }))] },
         { id: 'angle', label: 'Included point angle α', type: 'select', options: [{ value: '', label: 'All listed angles' }, ...angles.map(value => ({ value: String(value), label: `${value}°` }))], hint: 'This is the insert point angle, rather than the chamfer face angle.' },
         { id: 'width', label: 'Horizontal chamfer width W / C', type: 'number', unit: 'mm', placeholder: 'Optional width', hint: 'At a 90° point angle, W is the equal-leg chamfer size C.' },
         { id: 'diameter', label: 'Contact diameter D', type: 'number', unit: 'mm', placeholder: 'Optional contact diameter' },
@@ -108,11 +108,14 @@
         const details = [];
         if (record.product === 'ace') {
           params.size = record.size.id;
+          // ACE 由材料表指定牌號，NC 同材質可能有多個評級，僅列實際刀片的牌號。
+          if (params.material) details.push({label:'Recommended grade',value:operation.materials[params.material].grade});
           details.push({ label: 'Modeled contact-diameter band', value: range(record.geometry.minDiameter, record.geometry.maxContactDiameter) }, { label: 'Maximum horizontal width', value: `${fmt(record.geometry.maxC)} mm` });
           if (Number.isFinite(check.minD)) details.push({ label: 'D range at this width', value: range(check.minD, check.maxD) });
-          grouped.ace.push({ id: record.id, label: `${record.size.label || record.size.id} · ${record.angle}°`, details, href: destination('AceSpotDrill', params) });
+          grouped.ace.push({ id: record.id, label: `${record.size.label || record.size.id}-${String(record.angle).padStart(3,'0')} · ${record.angle}°`, details, href: destination('AceSpotDrill', params) });
         } else {
           Object.assign(params, { series: record.series.id, insert: record.insert.id, holder: record.holder.part });
+          if (params.material) details.push({label:'Grade',value:record.insert.grade});
           details.push({ label: 'Catalog cutting-diameter band', value: range(record.insert.minDiameter ?? record.series.minDiameter, record.insert.maxDiameter ?? record.series.maxDiameter) }, { label: 'Shank diameter', value: `${fmt(record.holder.shankDiameter)} mm` }, { label: 'Geometry reference', value: 'Nominal model · measure the assembled tool in Cutting Data' });
           if (Number.isFinite(check.minD)) details.push({ label: 'Nominal D range at this width', value: range(check.minD, check.maxD) });
           grouped.nc.push({ id: record.id, label: `${record.insert.part || record.insert.id} · ${record.holder.part} · ${record.angle}°`, details, href: destination('NCSpotDrill', params) });

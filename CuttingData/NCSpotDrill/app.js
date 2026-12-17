@@ -24,7 +24,7 @@ if (typeof document !== "undefined") (() => {
   const $ = id => document.getElementById(id);
   const data = NC_SPOT_DATA, core = NC_SPOT_CORE;
   const wsp = NC_SPOT_WSP;
-  const wspMaterialMap = { carbonLow: "carbonSteel", carbonHigh: "carbonSteel", lowAlloy: "alloySteel", highAlloy: "alloySteel", stainless: "stainless", castIron: "castIron", hardened: "hardened" };
+  const wspMaterialMap = wsp.materialMap;
   // WSP 以獨立公式管理；只把選型資料轉為共同表單結構，不併入普通錐尖幾何。
   const wspFamilies = wsp.data.families.map(family => {
     const variants = wsp.data.variants.filter(item => item.familyId === family.id);
@@ -84,7 +84,60 @@ if (typeof document !== "undefined") (() => {
       calibrationAssembly = null;
     }
   }
-  function refreshToolOptions({ preferRecommendation = false } = {}) {
+  // 先核對原角度、直徑與倒角位置，再從型錄材料表列出候選。WSP 螺紋不可隨材料變更。
+  function matchingInserts(series) {
+    const materialId = controls.material.value;
+    if (needsAssemblyConfirmation) return [];
+    return series.inserts.filter(item => {
+      if (!item.materialIds.includes(materialId)) return false;
+      if (series.geometryMode === "wsp") {
+        return item.id === controls.insert.value && wsp.calculate({variantId:item.wspVariantId,diameter:controls.diameter.value}).geometryValid;
+      }
+      return core.calculate({
+        operation:controls.operation.value, angle:series.angle, diameter:controls.diameter.value,
+        width:controls.chamferWidth.value, reference:controls.contactReference.value || "unlisted",
+        maxDiameter:item.maxDiameter, minDiameter:item.minDiameter ?? series.minDiameter,
+        minSpotDepth:item.minSpotDepth, minClearance:series.angle === 90 ? series.minChamferClearance : 0
+      }).geometryValid;
+    }).sort((a,b)=>(b.materialRatings[materialId] || 0) - (a.materialRatings[materialId] || 0));
+  }
+  function showInsertAdvice({series,insert,material,materialConfirmed,result}) {
+    const advice = $("insertAdvice");
+    // 保留初篩手選的幾何與料號，等使用者指定材料後才核對牌號。
+    if (!material) {
+      advice.hidden = false;
+      advice.classList.add("is-pending");
+      const prompt = document.createElement("span");
+      prompt.textContent = "Select a workpiece material to check the insert grade.";
+      advice.replaceChildren(prompt);
+      return;
+    }
+    const missingReference = series.cuttingReference && !series.cuttingReference.materialIds.includes(material.id);
+    const candidates = missingReference ? [] : matchingInserts(series);
+    const pending = needsAssemblyConfirmation || !materialConfirmed || Boolean(missingReference);
+    advice.classList.toggle("is-pending",pending);
+    advice.hidden = !pending && (!result.geometryValid || !candidates.length);
+    const line = (tag,text) => { const node = document.createElement(tag); node.textContent = text; return node; };
+    const rows = pending ? [line("span","Pending manufacturer confirmation")] : [];
+    if (candidates.length) {
+      rows.push(line("span","Matching inserts"),line("strong",[...new Set(candidates.map(item=>item.grade))].join(" · ")));
+      // 同一評等並列，不以資料順序推定首選；用途文字有列但無評級的刀片不補分。
+      const groups = new Map();
+      for (const item of candidates) {
+        const rating = data.ratingLabels[item.materialRatings[controls.material.value]] || "";
+        if (!groups.has(rating)) groups.set(rating,[]);
+        groups.get(rating).push(item.part);
+      }
+      for (const [rating,parts] of groups) {
+        const row = line("small",parts.join(" · "));
+        if (rating) row.prepend(line("b",rating), " · ");
+        rows.push(row);
+      }
+      if (pending) rows.push(line("small","Check the matching inserts before changing the setup."));
+    }
+    advice.replaceChildren(...rows);
+  }
+  function refreshToolOptions({ preferRecommendation = false, materialChange = false } = {}) {
     const operation = controls.operation.value;
     const previousSeries = controls.series.value;
     const operationSeries = allSeries.filter(item => item.operations.includes(operation));
@@ -99,10 +152,22 @@ if (typeof document !== "undefined") (() => {
     const previousMaterial = controls.material.value;
     // 保留材料與完整型號，不把找不到推薦牌號的刀具藏起來或偷偷換掉工件材質。
     const materials = data.materials;
-    fillOptions(controls.material, materials.map(item => [item.id, item.label]), previousMaterial || "carbonLow");
+    fillOptions(controls.material, [["","Choose material"],...materials.map(item => [item.id, item.label])], previousMaterial);
+    for (const option of controls.material.options) option.dataset.iso = materials.find(item=>item.id===option.value)?.iso || "";
     const inserts = series.inserts;
-    const preferred = preferRecommendation ? (series.recommendedByMaterial[controls.material.value] || controls.insert.value) : controls.insert.value;
-    fillOptions(controls.insert, inserts.map(item => [item.id, item.label]), preferred || series.recommendedByMaterial[controls.material.value]);
+    controls.vc.disabled = controls.feedPerRev.disabled = !controls.material.value;
+    const previous = inserts.find(item => item.id === controls.insert.value);
+    let preferred = previous?.id;
+    if (preferRecommendation && !previous?.materialIds.includes(controls.material.value) && series.geometryMode !== "wsp") {
+      // 有多個可用刀片時保留使用者的組裝，避免直接以清單順序當作唯一首選。
+      const matching = matchingInserts(series);
+      if (matching.length === 1) preferred = matching[0].id;
+      else if (!materialChange && !previous) {
+        const listed = inserts.filter(item => item.materialIds.includes(controls.material.value));
+        preferred = (matching[0] || listed[0])?.id;
+      }
+    }
+    fillOptions(controls.insert, inserts.map(item => [item.id, item.label]), preferred);
     fillOptions(controls.holder, series.holders.map(item => [item.part, `${item.part} · ${item.thread || `Ø${item.shankLabel || plain(item.shankDiameter)}`} · ${item.assembled ? "assembled L" : "L"} ${plain(item.length)} mm`]), controls.holder.value);
     clearMeasuredReference();
   }
@@ -192,27 +257,28 @@ if (typeof document !== "undefined") (() => {
     $("diameterLabel").textContent = isWsp ? "Required diameter" : chamfer ? "Contact Ø" : "Spot diameter";
     $("cuttingTitle").textContent = isWsp ? "WSP diameter & cutting values" : chamfer ? "Chamfer & cutting values" : "Cutting values";
     $("chamferWidthLabel").textContent = series.angle === 90 ? "Chamfer size C × 45°" : `Horizontal width W × ${format(90 - series.angle / 2)}°`;
-    $("materialBadge").textContent = material.iso;
-    $("materialBadge").dataset.iso = material.iso;
+    $("materialBadge").textContent = material?.iso || "—";
+    $("materialBadge").dataset.iso = material?.iso || "";
     $("angleTag").textContent = angleText;
     $("toolHint").textContent = `Matched insert + holder · ${holder.shank} · ${holder.shankLabel || (holder.shankDiameter ? `Ø${plain(holder.shankDiameter)} mm` : holder.thread)}`;
-    const rating = data.ratingLabels[insert.materialRatings[material.id]];
-    $("gradeHint").textContent = materialConfirmed ? `${rating ? `${rating} catalog match for this material.` : (series.materialCompatibilityNote || "Catalog-listed application.")}${material.id === "hardened" && insert.materialMaxHardness ? ` Check hardness < HRC ${insert.materialMaxHardness}.` : ""}` : `No confirmed ${material.label.toLowerCase()} match for this insert in the catalog data. ${series.materialCompatibilityNote || "Choose a listed material or another insert."}`;
+    const rating = data.ratingLabels[insert.materialRatings[material?.id]];
+    showInsertAdvice(state);
+    $("gradeHint").textContent = !material ? "" : materialConfirmed ? `${rating ? `${rating} catalog match for this material.` : (series.materialCompatibilityNote || "Catalog-listed application.")}${material.id === "hardened" && insert.materialMaxHardness ? ` Check hardness < HRC ${insert.materialMaxHardness}.` : ""}` : `No confirmed ${material.label.toLowerCase()} match for this insert in the catalog data. ${series.materialCompatibilityNote || "Choose a listed material or another insert."}`;
     $("toolSpecLink").href = sourceURL(series.pdfPage);
     $("toolSpecLink").textContent = `View ${series.familyLabel} · catalog p. ${series.sourcePage} ↗`;
-    $("presetNotice").hidden = !manualInput && !series.cuttingReference;
+    $("presetNotice").hidden = !material || !manualInput && !series.cuttingReference;
     $("presetNotice").textContent = series.cuttingReference ? manualInput ? "No matching NC40 CT reference entry for this material. Enter Vc and f from your established setup." : "P60 is reground from N9MT11T3CT. Starting Vc and f use the NC40 CT reference table; adjust them for your setup." : "Manual cutting values: no dedicated range has been confirmed for this model. Enter Vc and f from your established setup.";
     $("presetNote").textContent = isWsp ? "WSP uses its dedicated cutting table and catalog P formula. Choose the thread variant before setting Dreq." : manualInput ? "This model uses your manual cutting values for this material." : series.cuttingReference ? "Changing the material restores available NC40 CT reference starting values. P60 dimensions stay editable." : "Changing the model or material restores its available catalog cutting values. Dimensions stay editable.";
     $("diameterHint").textContent = isWsp ? `Dreq Ø${format(result.minDiameter)}–${format(result.maxDiameter)} mm · Dmax / Tmax checked together` : chamfer ? (result.minD !== null && result.maxD !== null ? `Local contact range Ø${format(result.minD)}–${format(result.maxD)} mm` : `Catalog Dmax ${format(insert.maxDiameter)} mm`) : `Catalog Ø${format(insert.minDiameter ?? series.minDiameter ?? 0)}–${format(insert.maxDiameter)} mm${!(insert.minDiameter ?? series.minDiameter) ? " · lower limit unconfirmed" : ""}`;
-    $("vcHint").textContent = manualInput ? "Manual value · m/min" : `${rangeLabel(vcRange)} m/min${series.cuttingReference ? " · CT reference" : ""}`;
-    $("feedHint").textContent = manualInput ? "Manual value · mm/rev" : `${rangeLabel(feedRange)} mm/rev${series.cuttingReference ? " · CT reference" : ""}`;
+    $("vcHint").textContent = !material ? "" : manualInput ? "Manual value · m/min" : `${rangeLabel(vcRange)} m/min${series.cuttingReference ? " · CT reference" : ""}`;
+    $("feedHint").textContent = !material ? "" : manualInput ? "Manual value · mm/rev" : `${rangeLabel(feedRange)} mm/rev${series.cuttingReference ? " · CT reference" : ""}`;
     $("diameterError").textContent = result.geometryErrors.filter(text => /diameter|offset|clearance|depth|reach|contact/i.test(text)).join(" ");
     controls.diameter.classList.toggle("is-invalid", !validGeometry);
     controls.diameter.setAttribute("aria-invalid", String(!validGeometry));
     for (const field of ["vc", "feedPerRev"]) {
       // 缺少專用預設時，尚未輸入不是操作錯誤；輸入零或無效值才顯示紅框。
       const emptyManualValue = manualInput && controls[field].value.trim() === "";
-      const invalid = !emptyManualValue && (finite(controls[field].value) === null || Number(controls[field].value) <= 0);
+      const invalid = Boolean(material) && !emptyManualValue && (finite(controls[field].value) === null || Number(controls[field].value) <= 0);
       controls[field].classList.toggle("is-invalid", invalid);
       controls[field].setAttribute("aria-invalid", String(invalid));
     }
@@ -237,7 +303,7 @@ if (typeof document !== "undefined") (() => {
     if (insert.minSpotDepth && operation === "spotting") practicalWarnings.push("NC40 / NC60: keep at least 1 mm tip clearance as shown in the catalog.");
     if (chamfer && series.angle !== 90) practicalWarnings.push("Check the actual tip avoidance for this angle. The catalog's 1 mm clearance illustration is drawn for a 90° assembly.");
     const visibleErrors = result.errors.filter(text => !(manualInput && ((controls.vc.value.trim() === "" && text === "Enter a positive cutting speed Vc.") || (controls.feedPerRev.value.trim() === "" && text === "Enter a positive feed per revolution f."))));
-    $("calculationMessage").textContent = [...visibleErrors, ...practicalWarnings].join(" ");
+    $("calculationMessage").textContent = material ? [...visibleErrors, ...practicalWarnings].join(" ") : result.geometryErrors.join(" ");
     $("rpm").textContent = $("mobileRpm").textContent = result.valid ? format(result.spindle, 0) : "—";
     $("feedRate").textContent = $("mobileFeed").textContent = result.valid ? format(result.feedRate, 1) : "—";
     $("compensationR").textContent = validGeometry ? format(result.radius) : "—";
@@ -249,7 +315,7 @@ if (typeof document !== "undefined") (() => {
     $("mobileSummary").setAttribute("aria-label",`View cutting results: spindle speed ${$("mobileRpm").textContent} rpm, feed rate ${$("mobileFeed").textContent} mm/min, ${$("mobileZLabel").textContent} ${$("mobileZ").textContent} mm.`);
     $("compensationHint").textContent = validGeometry ? `Radius R ${format(result.radius)} mm · diameter setting Ø${format(result.compensationDiameter)} mm` : "Check chamfer width, contact D and tool-length reference.";
     $("insertModel").textContent = insert.part;
-    $("selectionSummary").textContent = `${holder.part} · ${material.label}`;
+    $("selectionSummary").textContent = material ? `${holder.part} · ${material.label}` : holder.part;
     $("resultAngle").textContent = angleText;
     $("resultDmax").textContent = `${format(insert.maxDiameter)} mm`;
     $("resultTmax").textContent = `${format(insert.maxDepth)} mm`;
@@ -258,7 +324,8 @@ if (typeof document !== "undefined") (() => {
     $("resultReference").textContent = isWsp ? `Z0 = work surface · WSP insert-tip Z ${validGeometry ? format(result.z) : "—"} mm. P is the catalog correction for this thread variant.` : measured ? "Z0 = work surface. Depth uses your measured assembly reference and the nominal assembly angle." : "Depth / Z uses the theoretical point. Set a measured tool-length reference to relate Z to your assembled tool.";
     $("sectionTitle").textContent = isWsp ? "WSP spot + chamfer section" : chamfer ? "Chamfer section" : "Spotting section";
     $("diagramAngleLabel").textContent = `${angleText} · ${isWsp ? "catalog WSP formula" : measured ? "measured reference" : "nominal section"}`;
-    $("diagramCanvas").innerHTML = isWsp ? wsp.renderSection(result) : chamfer ? NC_SPOT_DIAGRAMS.renderChamfer(result) : NC_SPOT_DIAGRAMS.renderSpotting(result);
+    const diagramInput = { ...result, part: insert?.part };
+    $("diagramCanvas").innerHTML = isWsp ? wsp.renderSection(result) : chamfer ? NC_SPOT_DIAGRAMS.renderChamfer(diagramInput) : NC_SPOT_DIAGRAMS.renderSpotting(diagramInput);
     $("diagramCaption").textContent = isWsp ? "WSP combines 145° spotting and a 90° chamfer face. Lreq = Dreq × 0.5 − P uses the catalog P for the selected thread. Tip shape is schematic; no contour compensation is applied." : chamfer ? `Local straight-edge section. Dashed tool outline is nominal; actual insert profile and holder clearance are not modeled. ${series.angle === 90 ? "Maintain at least 1 mm actual tip clearance." : "Confirm actual tip avoidance for the selected angle."}` : "D is measured at work surface Z0. Dashed edges show nominal geometry; the actual offset insert profile varies by grade. A measured reference applies only to the same tool assembly.";
     $("formulaText").textContent = `S = 1000 × Vc / (π × ${isWsp ? "Dreq" : "Dmax cut"}); F = S × f. ${chamfer ? `Maximum cutting diameter = upper-edge Ø${format(result.upperDiameter)} mm.` : "D is measured at work surface Z0."} ${insert.indexableEdges} indexable edges do not multiply this mm/rev feed.`;
     $("geometryNote").textContent = isWsp ? `Lreq = Dreq × 0.5 − P = ${format(result.diameter)} × 0.5 − ${format(result.p)} = ${format(result.depth)} mm. D1 = ${format(result.d1)} mm. The 5% example means Dreq = nominal thread diameter × 1.05; it is not a 5% C-width setting.` : `Nominal t = Dupper / [2 × tan(α / 2)]. ${measured ? `Measured correction Δz = ${format(result.tipOffset)} mm; Z = −(t − Δz).` : "Z = −t at the theoretical point. Catalog Tmax uses the actual insert; it is checked after a measured reference is supplied."} The model uses a straight face; it does not reproduce all grade-specific tip sections.`;
@@ -304,6 +371,7 @@ if (typeof document !== "undefined") (() => {
     if (needsAssemblyConfirmation) return;
     const url = new URL(location.href);
     for (const field of ["operation", "angle", "series", "material", "insert", "holder"]) url.searchParams.set(field, controls[field].value);
+    if (!controls.material.value) url.searchParams.delete("material");
     // 分享選型與孔徑；不在網址傳遞未經確認的機台對刀基準。
     const diameter = finite(controls.diameter.value);
     if (diameter !== null && diameter > 0) url.searchParams.set("diameter", plain(diameter));
@@ -313,10 +381,11 @@ if (typeof document !== "undefined") (() => {
 
   function onSelectionChange(kind) {
     if (["angle", "series"].includes(kind)) needsAssemblyConfirmation = false;
-    refreshToolOptions({ preferRecommendation: kind !== "insert" && kind !== "holder" });
+    refreshToolOptions({ preferRecommendation: kind !== "insert" && kind !== "holder", materialChange: kind === "material" });
     if (kind !== "holder") setCuttingPresets();
     if (selected().operation === "wsp" && ["operation", "series", "insert"].includes(kind)) controls.diameter.value = plain(wsp.data.variants.find(item => item.id === selected().insert.wspVariantId).recommendedDiameter);
-    fitDiameter(); render();
+    if (kind !== "material") fitDiameter();
+    render();
   }
   for (const key of ["operation", "material", "angle", "series", "insert", "holder"]) controls[key].addEventListener("change", () => onSelectionChange(key));
   controls.datum.addEventListener("change", () => {
@@ -345,7 +414,7 @@ if (typeof document !== "undefined") (() => {
   $("copyButton").addEventListener("click", async () => {
     if (!copyText) return;
     const text = copyText;
-    try { await navigator.clipboard.writeText(text); if (copyText === text) $("copyFeedback").textContent = "Cutting data copied."; }
+    try { await navigator.clipboard.writeText(text.split('\n').map(line => window.NINE9_I18N?.translate?.(line) ?? line).join('\n')); if (copyText === text) $("copyFeedback").textContent = "Cutting data copied."; }
     catch { $("copyFeedback").textContent = "Copy is unavailable. Select the displayed results to copy them."; }
   });
 
@@ -417,7 +486,7 @@ if (typeof document !== "undefined") (() => {
   controls.operation.value = initialSeries.operations.includes(requestedOperation) ? requestedOperation : initialSeries.operations[0];
   fillOptions(controls.angle, [["all", "All angles"], ...[...new Set(allSeries.map(item => item.angle))].map(value => [String(value), `${value}°`])], params.get("angle") === "all" ? "all" : String(initialSeries.angle));
   fillOptions(controls.series, allSeries.map(item => [item.id, item.familyLabel]), initialSeries.id);
-  fillOptions(controls.material, data.materials.map(item => [item.id, item.label]), params.get("material") || "carbonLow");
+  fillOptions(controls.material, [["","Choose material"],...data.materials.map(item => [item.id, item.label])], params.get("material") || "");
   refreshToolOptions({ preferRecommendation: true });
   if ([...controls.insert.options].some(item => item.value === params.get("insert"))) controls.insert.value = params.get("insert");
   if ([...controls.holder.options].some(item => item.value === params.get("holder"))) controls.holder.value = params.get("holder");

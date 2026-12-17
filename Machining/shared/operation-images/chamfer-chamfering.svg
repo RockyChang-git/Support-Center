@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 正面倒角，直線斜面橫跨工件上緣。 -->
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="#93b6cf" d="M106 48L124 21L154 7V72L106 94Z"/>
+    <path fill="#ebf4fb" d="M23 21L53 7H154L124 21Z"/>
+    <path fill="#c0d8eb" d="M5 48H106V94H5Z"/>
+    <path fill="#f05a1a" stroke="#bc470e" d="M5 48L23 21H124L106 48Z"/>
+  </g>
+</svg>

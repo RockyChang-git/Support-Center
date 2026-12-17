@@ -15,6 +15,19 @@ test('沒有尺寸時可探索全部系列；空白不能被當成 0 mm', () => 
   assert.ok(family(result, 'N9MT-W').summary.shankLabels.includes('Ø10 mm'));
 });
 
+test('只選角度或材料可查刀片，未輸入寬、深時不代入假想尺寸', () => {
+  const angle = engine.match({ angle: 45 });
+  assert.equal(angle.state, 'ready');
+  assert.equal(angle.input.width, null);
+  assert.equal(angle.input.depth, null);
+  assert.equal(angle.geometryCaution, '');
+  assert.deepEqual(angle.families.filter(f => f.matches.length).map(f => f.id), ['X060','V045']);
+  const titanium = engine.match({ material: 'titanium' });
+  assert.deepEqual(ids(family(titanium, 'V060').matches), ['V06006T1W03|NC9036']);
+  assert.equal(titanium.matchCount, 1);
+  assert.equal(engine.match({ material: 'titanium', angle: 45 }).matchCount, 0);
+});
+
 test('負值、0、非有限數與非型錄角度不產生推薦', () => {
   for (const width of [-0.1, 0, Infinity, 'abc', true]) {
     const result = engine.match({ width });

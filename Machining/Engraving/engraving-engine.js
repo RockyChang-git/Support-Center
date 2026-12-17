@@ -142,7 +142,7 @@
       if (input.depth !== null) result.reasons.push("深度 " + formatNumber(input.depth) + " mm 未超過候選刀片尺寸上限");
       if (input.angle !== null) result.reasons.push("有 " + input.angle + "° 刀片");
       if (input.material) result.reasons.push(materialById.get(input.material).label + "有實體刀片／牌號配對");
-      else result.reasons.push("先依尺寸初篩，材料與牌號於選定後確認");
+      else if (input.width !== null || input.depth !== null) result.reasons.push("先依尺寸初篩，材料與牌號於選定後確認");
       if (result.status === "review") result.reasons = unique(viable.flatMap(item => item.reviewReasons));
     } else {
       // 提供可理解的排除原因，避免使用者只看到空結果。
@@ -167,7 +167,8 @@
     if (input.depth !== null && (!Number.isFinite(input.depth) || input.depth <= 0)) errors.depth = "請輸入大於 0 的雕刻深度";
     if (input.angle !== null && !ANGLES.includes(input.angle)) errors.angle = "請選擇型錄列出的角度";
     if (input.material && !materialById.has(input.material)) errors.material = "請選擇清單中的工件材料";
-    const idle = input.width === null && input.depth === null;
+    // 只指定角度或材料時也能先找型錄候選；未填寬深時不判定尺寸。
+    const idle = input.width === null && input.depth === null && input.angle === null && !input.material;
     const invalid = Object.keys(errors).length > 0;
     const families = invalid || idle ? data.families.map(baseFamily) : data.families.map(family => familyResult(family, input));
     const matchCount = families.filter(item => item.status === "match").length;

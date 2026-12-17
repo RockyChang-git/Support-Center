@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- A 型，單一六十度承靠錐面接至導孔。 -->
+  <defs>
+    <linearGradient id="bore"><stop stop-color="#7195b1"/><stop offset=".5" stop-color="#cfe5f6"/><stop offset="1" stop-color="#749ab7"/></linearGradient>
+    <linearGradient id="hole"><stop stop-color="#ca4312"/><stop offset=".5" stop-color="#ff8d43"/><stop offset="1" stop-color="#dc4a0a"/></linearGradient>
+  </defs>
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="#92b3cf" d="M132 25L154 6V76L132 95Z"/>
+    <path fill="#ebf4fb" d="M6 25L28 6H154L132 25H102C107 11 41 11 36 25Z"/>
+    <path fill="url(#hole)" stroke="#b14a18" d="M36 25C41 11 107 11 102 25L78 66Q69 62 60 66Z"/>
+    <path fill="url(#bore)" d="M60 66Q69 62 78 66V82L69 88L60 82Z"/>
+    <path fill="#c0d8eb" d="M6 25H36L60 66V82L69 88L78 82V66L102 25H132V95H6Z"/>
+    <path fill="none" stroke="#b9490d" stroke-width="2.5" d="M36 25L60 66M102 25L78 66"/>
+  </g>
+</svg>

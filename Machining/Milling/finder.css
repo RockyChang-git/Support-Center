@@ -1,0 +1,87 @@
+/* 銑削操作先選輪廓，再選型錄尺寸；沿用型錄通用結果列與實拍圖。 */
+.pm-finder{max-width:1280px}
+.pm-finder .mast{min-height:110px;padding:12px 0 22px}
+.pm-finder .mast h1{font-size:clamp(2rem,4vw,3rem)}
+.pm-finder .mast .subhead{font-size:1.05rem}
+.pm-finder .product-shot{top:-10px;bottom:10px;width:32%;background-size:105% auto}
+.pm-grid{display:grid;grid-template-columns:minmax(348px,36%) minmax(0,1fr);align-items:start;gap:clamp(18px,2.2vw,30px)}
+.pm-finder #filterForm{padding:12px 20px 20px;min-width:0;background:#e9f4ff}
+.pm-toolbar h2{font-size:1.35rem;letter-spacing:-.025em}
+#pm-jump,#pm-edit{display:none}
+#filterForm :is(h3,.form-label){margin:20px 0 10px;font-size:1rem;font-weight:700;line-height:1.35}
+#filterForm #op-title{margin-top:12px}
+#filterForm :is(h3,.form-label) b{font-size:.875rem;color:var(--blue);margin-right:9px}
+#filterForm h3 span{color:var(--muted);font-size:.9rem;font-weight:400}
+.pm-choices{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pm-choices .pm-option{display:flex;align-items:center;justify-content:center;cursor:pointer;background:white;border:1px solid #c8dbe9;color:#193b56;padding:5px 2px;min-height:44px;border-radius:8px;font-size:.9375rem;font-weight:600;line-height:1.24;text-align:center}
+.pm-option:hover{background:#f2f9ff;border-color:#85b0d2}
+.pm-choices input:disabled+label{color:#7c8b98;border-color:#e0e7ed;background:#f5f7fa;cursor:not-allowed}
+#filterForm #profiles .op-choice{flex-direction:column;gap:5px;padding:8px 4px 10px;text-align:center;background-color:white}
+#filterForm #profiles .op-choice strong{font-size:.9rem;line-height:1.28;overflow-wrap:anywhere}
+#filterForm #profiles .profile{width:54px}
+#filterForm #profiles .dot{position:absolute;top:7px;right:7px;width:12px;height:12px}
+#filterForm #profiles input:checked+label{background:#d3eaff}
+#filterForm #profiles input:checked+label .dot{border-width:4px}
+#diameter{grid-template-columns:repeat(5,minmax(0,1fr))}
+#diameter label:first-of-type{grid-column:span 3}
+#mount{grid-template-columns:minmax(55px,.55fr) 1fr 1fr}
+#mount label{overflow-wrap:anywhere}
+#material{font-size:1rem}
+.pm-output,.pm-output #results,.pm-output #results>div{min-width:0}
+.pm-output .cutter-card header{padding:15px 20px}
+.pm-output .cutter-card::before{display:none}
+.pm-output .cutter-card header .pm-n{background:#e9f4ff;color:var(--blue)}
+.pm-finder #filterForm .btn-check:checked+.pm-option{background:var(--blue);color:white}
+.pm-finder #filterForm .btn-check:focus-visible+label{outline-offset:1px}
+.pm-output .tool-crop{max-width:172px;margin-left:auto}
+.pm-output .pm-n{padding:3px 11px;border-radius:30px;font-weight:bold;font-size:.9rem}
+.pm-output .cutter-card .go{width:30px;height:30px;line-height:28px;border-radius:50%;text-align:center;color:var(--ink);background:var(--orange)}
+.pm-output .model-line:hover .go{color:white;background:var(--blue)}
+.pm-output #results-title{scroll-margin-top:16px;font-size:1.35rem}
+.pm-output .muted{font-size:.9rem}
+#pm-active{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#pm-active:empty{display:none}
+#pm-active button{display:inline-flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;padding:5px 10px;color:#06568e;border:1px solid #b9dbf4;border-radius:8px;background:#e6f3ff;overflow-wrap:anywhere;max-width:100%}
+#pm-active button:hover{background:white;border-color:currentColor}
+#pm-undo{margin:4px 6px 4px 0}
+@media(min-width:930px){
+  .pm-output{position:sticky;top:12px}
+  .pm-output .search{width:min(100%,295px)}
+  .pm-output .search input{width:100%}
+}
+@media(min-width:930px) and (max-width:1100px){
+  .pm-finder{padding-inline:14px}
+  .pm-finder #filterForm{padding-inline:14px}
+  .pm-grid{grid-template-columns:335px minmax(0,1fr)}
+  .pm-output .model-line:not([hidden]){padding-inline:12px;gap:6px}
+}
+@media(max-width:929.98px){
+  .pm-grid{grid-template-columns:minmax(0,1fr)}
+  .pm-finder{max-width:760px}
+  .pm-toolbar{position:sticky;z-index:3;top:0;background:#e9f4ff;padding-block:8px;border-bottom:1px solid var(--line)}
+  #filterForm input,#filterForm select,#filterForm label{scroll-margin-top:75px}
+  .pm-toolbar h2{display:none}
+  #pm-edit{display:block}
+  #pm-jump{display:flex;align-items:center;gap:8px}
+  #pm-jump strong{background:#fffc;border-radius:20px;padding:1px 8px}
+  .pm-finder #filterForm{padding:3px 15px 18px}
+  #pm-active button{min-height:44px}
+}
+@media(max-width:575.98px){
+  .pm-finder .mast{min-height:0;padding-block:6px 18px}
+  .pm-finder .product-shot{display:none}
+  .pm-finder .mast .subhead{font-size:1rem}
+  .pm-output .cutter-card header{padding-inline:13px}
+  .pm-output .tool-crop{width:26%}
+  #filterForm :is(h3,.form-label){margin-top:16px}
+  .pm-choices .pm-option{font-size:.875rem}
+  #filterForm #profiles .op-choice strong{font-size:.875rem}
+  #filterForm #profiles .dot{top:4px;right:4px}
+  #filterForm #profiles .profile{width:46px}
+}
+@media(max-width:360px){
+  #filterForm #profiles .op-choice{gap:8px;flex-direction:row;padding:6px 9px;text-align:left}
+  #filterForm #profiles .dot{position:static}
+  #profiles{grid-template-columns:1fr}
+  .pm-output .pm-n{display:none}
+}

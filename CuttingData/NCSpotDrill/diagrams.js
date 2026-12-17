@@ -4,6 +4,7 @@
  */
 const NC_SPOT_DIAGRAMS = (() => {
   "use strict";
+  const art = typeof module !== "undefined" && module.exports ? require("../precision-section.js") : globalThis.Nine9Section;
   const blue = "#0067ad", orange = "#f05a1a", ink = "#0c2237", muted = "#5c7183";
   const finite = value => typeof value === "number" && Number.isFinite(value);
   const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -17,16 +18,16 @@ const NC_SPOT_DIAGRAMS = (() => {
     .ncs-label,.ncs-key,.ncs-note{font-family:Arial,"Microsoft JhengHei",sans-serif;fill:${muted};paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
     .ncs-label{font-size:20px}.ncs-key{font-size:25px;font-weight:700;fill:${ink}}.ncs-note{font-size:17px}
     .ncs-contact{fill:#b53a0a}.ncs-blue{fill:${blue}}
-    @media(max-width:575px){.ncs-key{font-size:31px}.ncs-label{font-size:27px}.ncs-note{font-size:24px}.ncs-helper{display:none}}
+    @media(max-width:575px){.pd-drawing .ncs-key{font-size:31px}.pd-drawing .ncs-label{font-size:27px}.pd-drawing .ncs-note{font-size:24px}.pd-drawing .ncs-helper{display:none}}
   </style>`;
   function defs(prefix) {
-    return `<defs><pattern id="${prefix}Hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V10" stroke="#cfdee8" stroke-width="2"/></pattern><marker id="${prefix}Arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="${blue}"/></marker></defs>`;
+    return art.defs(prefix, prefix + "Hatch", prefix + "Arrow");
   }
   function dimension(prefix, x1, y1, x2, y2) {
     return line(x1, y1, x2, y2, `stroke="${blue}" stroke-width="1.6" marker-start="url(#${prefix}Arrow)" marker-end="url(#${prefix}Arrow)"`);
   }
-  function frame(prefix, title, description, content) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-labelledby="${prefix}Title ${prefix}Description"><title id="${prefix}Title">${escape(title)}</title><desc id="${prefix}Description">${escape(description)}</desc>${style}${defs(prefix)}${content}</svg>`;
+  function frame(prefix, title, description, content, tool = "") {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${art.box(420, !!tool)}" role="img" aria-labelledby="${prefix}Title ${prefix}Description"><title id="${prefix}Title">${escape(title)}</title><desc id="${prefix}Description">${escape(description)}</desc>${style}${defs(prefix)}${tool}${content}</svg>`;
   }
   function placeholder(kind) {
     const label = kind === "spotting" ? "spotting diameter" : "chamfer width and contact diameter";
@@ -52,10 +53,9 @@ const NC_SPOT_DIAGRAMS = (() => {
     const arcRadius = Math.min(34, (tip - surface) * .5);
     const arcX = arcRadius * Math.sin(halfAngle), arcY = tip - arcRadius * Math.cos(halfAngle);
     const contour = `M40 ${surface}H${n(left)}L${axis} ${n(tip)}L${n(right)} ${surface}H680V350H40Z`;
-    let content = `<path d="${contour}" fill="#edf3f7"/><path d="${contour}" fill="url(#${prefix}Hatch)" stroke="#a6bdcd"/>`;
-    content += `<path d="M${n(left)} ${surface}H${n(right)}L${axis} ${n(tip)}Z" fill="#0067ad0c"/>`;
-    content += line(left, surface, axis, tip, `stroke="${orange}" stroke-width="4" stroke-dasharray="8 5"`);
-    content += line(right, surface, axis, tip, `stroke="${orange}" stroke-width="4" stroke-dasharray="8 5"`);
+    let content = art.workpiece(prefix + "Hatch", contour);
+    content += art.steel(prefix, `M${n(left)} ${surface}H${n(right)}L${axis} ${n(tip)}Z`, true);
+    content += art.edge(`M${n(left)} ${surface}L${axis} ${n(tip)}M${n(right)} ${surface}L${axis} ${n(tip)}`, true);
     content += line(40, surface, 680, surface, 'stroke="#91aabd" stroke-dasharray="6 5"');
     content += line(axis, 44, axis, 354, `stroke="${blue}" stroke-dasharray="7 5"`);
     content += text(axis, 30, "Tool / hole center", "ncs-label", 'text-anchor="middle"');
@@ -68,7 +68,7 @@ const NC_SPOT_DIAGRAMS = (() => {
     content += line(axis, datumY, 632, datumY, `stroke="${blue}" stroke-dasharray="4 4"`);
     content += dimension(prefix, 620, surface, 620, datumY);
     content += text(653, (surface + datumY) / 2, `Z ${number(z)} mm`, "ncs-key ncs-blue", `text-anchor="middle" transform="rotate(-90 653 ${n((surface + datumY) / 2)})"`);
-    content += `<circle cx="${axis}" cy="${n(tip)}" r="4" fill="${orange}"/>`;
+    content += art.point(axis, n(tip));
     if (measured) {
       // 實測值可能在理論尖點上方或下方，兩者都只表示對刀基準，不畫成真實平底刀尖。
       content += line(axis - 32, datumY, axis + 32, datumY, `stroke="${blue}" stroke-width="3"`);
@@ -77,7 +77,7 @@ const NC_SPOT_DIAGRAMS = (() => {
     } else content += text(40, 382, "Z uses the theoretical point", "ncs-label");
     content += text(40, 408, "Nominal section · actual insert profile not shown", "ncs-note ncs-helper");
     const description = `Nominal ${number(angle)} degree axial section. D ${number(diameter)} millimeters is measured at work surface Z0. The dashed orange lines represent ideal geometry, not the actual offset insert. Theoretical point depth ${number(theoreticalDepth)} millimeters. ${measured ? `Measured tool-length datum depth ${number(depth)} millimeters, offset ${number(input.tipOffset)} millimeters from the theoretical point.` : "No measured tip calibration has been applied."} Z ${number(z)} millimeters. Holder offset, insert profile and collision clearance are not modeled.`;
-    return frame(prefix, `NC Spot Drill ${number(angle)}° nominal spotting section`, description, content);
+    return frame(prefix, `NC Spot Drill ${number(angle)}° nominal spotting section`, description, content, art.assembly(prefix, "nc", input.part, angle));
   }
 
   function renderChamfer(input) {
@@ -101,25 +101,25 @@ const NC_SPOT_DIAGRAMS = (() => {
     // 只多畫少量頂面上方錐面，保留同一 X/Z 比例，避免把刀柄畫成未經核對的形狀。
     const topR = (theoreticalDepth * scale + surface - top) / depthPerWidth;
     const contour = `M40 ${surface}H${n(upperX)}L${n(edge)} ${n(lowerY)}V335H40Z`;
-    let content = `<path d="${contour}" fill="#edf3f7"/><path d="${contour}" fill="url(#${prefix}Hatch)" stroke="#a6bdcd"/>`;
-    content += `<path d="M${n(axis - topR)} ${top}H${n(axis + topR)}L${n(axis)} ${n(tipY)}Z" fill="#0067ad0c" stroke="${blue}" stroke-width="2" stroke-dasharray="7 4"/>`;
+    let content = art.workpiece(prefix + "Hatch", contour);
+    content += art.steel(prefix, `M${n(axis - topR)} ${top}H${n(axis + topR)}L${n(axis)} ${n(tipY)}Z`, true);
     content += line(40, surface, 680, surface, 'stroke="#91aabd" stroke-dasharray="6 5"');
     content += line(edge, 105, edge, 350, 'stroke="#91aabd" stroke-dasharray="6 5"');
     content += line(axis, 45, axis, 350, `stroke="${blue}" stroke-dasharray="7 4"`);
     content += text(axis, 31, `Tool center · ${number(angle)}°`, "ncs-label", 'text-anchor="middle"');
     content += text(40, 120, "Z0", "ncs-key ncs-blue");
     content += text(44, 301, "Material", "ncs-label ncs-helper");
-    content += line(upperX, surface, edge, lowerY, `stroke="${orange}" stroke-width="5"`);
+    content += art.edge(`M${n(upperX)} ${surface}L${n(edge)} ${n(lowerY)}`);
     content += line(upperX, surface - 5, upperX, 80, `stroke="${blue}"`) + line(edge, surface - 5, edge, 80, `stroke="${blue}"`);
     content += dimension(prefix, upperX, 88, edge, 88) + text((upperX + edge) / 2, 72, `${widthLabel} ${number(width)}`, "ncs-key", 'text-anchor="middle"');
     content += line(leftRef, referenceY, rightRef, referenceY, `stroke="${orange}" stroke-dasharray="5 4"`);
-    content += `<circle cx="${n(leftRef)}" cy="${n(referenceY)}" r="5" fill="${orange}"/>`;
+    content += art.point(n(leftRef), n(referenceY));
     content += text(rightRef + 10, referenceY - 9, `Ø${number(diameter)}`, "ncs-key ncs-contact");
     content += dimension(prefix, edge, 361, axis, 361) + text((edge + axis) / 2, 391, `R ${number(radius)} mm`, "ncs-key ncs-blue", 'text-anchor="middle"');
     content += line(axis, datumY, 638, datumY, `stroke="${blue}" stroke-dasharray="4 4"`);
     content += dimension(prefix, 625, surface, 625, datumY);
     content += text(659, (surface + datumY) / 2, `Z ${number(z)} mm`, "ncs-key ncs-blue", `text-anchor="middle" transform="rotate(-90 659 ${n((surface + datumY) / 2)})"`);
-    content += `<circle cx="${n(axis)}" cy="${n(tipY)}" r="4" fill="${orange}"/>`;
+    content += art.point(n(axis), n(tipY));
     if (measured) {
       content += line(axis - 28, datumY, axis + 28, datumY, `stroke="${blue}" stroke-width="3"`);
       content += `<circle cx="${n(axis)}" cy="${n(datumY)}" r="5" fill="${blue}"/>`;
@@ -131,7 +131,7 @@ const NC_SPOT_DIAGRAMS = (() => {
     const clearanceNote = angle === 90 ? (measured ? "Tip clearance: 1 mm min. · measured datum" : "Tip clearance: 1 mm min. · calibration needed") : `${number(angle)}° included · ${number(faceAngle)}° face · verify tip clearance`;
     content += text(40, 416, clearanceNote, "ncs-note ncs-helper");
     const description = `Nominal local straight-edge ${number(angle)} degree included-angle chamfer section, with a ${number(faceAngle)} degree face to the work surface. Material is left of the original dashed XY contour, free side is right. ${widthLabel} horizontal width ${number(width)} millimeters; vertical height H ${number(height)} millimeters. The selected contact diameter ${number(diameter)} millimeters meets the ${input.reference} edge. Upper and lower contact diameters are ${number(upperDiameter)} and ${number(lowerDiameter)} millimeters. R ${number(radius)} millimeters is the tool-center distance toward the free side from the original contour, not a hole-center path radius or wear offset. Z ${number(z)} millimeters uses ${measured ? "the measured tool-length datum" : "the theoretical point"}. ${angle === 90 ? "Catalog requires at least 1 millimeter tip clearance for the illustrated 90 degree setup;" : "Verify the tip-clearance requirement for the selected holder;"} ${measured && finite(input.tipClearance) ? `modeled clearance ${number(input.tipClearance)} millimeters.` : "actual clearance is unverified without measured calibration."} This is nominal geometry, not the actual insert shape or collision verification.`;
-    return frame(prefix, `NC Spot Drill ${number(angle)}° nominal chamfer section`, description, content);
+    return frame(prefix, `NC Spot Drill ${number(angle)}° nominal chamfer section`, description, content, art.assembly(prefix, "nc", input.part, angle));
   }
   return Object.freeze({ renderSpotting, renderChamfer });
 })();

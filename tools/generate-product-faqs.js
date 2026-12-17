@@ -20,7 +20,6 @@ const productKnowledge = {
   NCHelixDrill: "NC_Helix_Drill_AI_知識庫.md",
   NCSpotDrill: "NC_Spot_Drill_AI知識.md",
   NineBore: "AI_搪刀產品知識庫.md",
-  NineSwissBoring: "AI_搪刀產品知識庫.md",
   PowerMill: "Power_Mill_AI_Knowledge.md",
   SuperDrill: "Super_Drill_FAQ_Knowledge.md",
   SuperPowerDrill: "Super_Power_Drill_AI_Knowledge.md",
@@ -152,6 +151,8 @@ function writeProductData(productDir) {
 const productsRoot = path.join(root, "Products");
 const results = fs.readdirSync(productsRoot, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
+  // NineSwiss DM12 與 DL 的車床 FAQ 依專冊獨立維護，避免被一般搪刀知識庫或預設問答覆寫。
+  .filter(entry => !["NineSwissBoring", "NineSwissTurning"].includes(entry.name))
   .filter(entry => fs.existsSync(path.join(productsRoot, entry.name, "product-data.js")))
   .map(entry => writeProductData(entry.name));
 

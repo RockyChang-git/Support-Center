@@ -234,7 +234,7 @@ function bindProductCardActions() {
 
       if (!mobileQuery.matches) {
 
-        window.location.href = href;
+        window.location.href = window.NINE9_I18N?.withLanguage(href) || href;
 
         return;
 

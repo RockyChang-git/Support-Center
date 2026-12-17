@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 外螺紋，橘色牙形位於圓柱外圍。 -->
+  <defs>
+    <linearGradient id="bore"><stop stop-color="#7195b1"/><stop offset=".5" stop-color="#cfe5f6"/><stop offset="1" stop-color="#749ab7"/></linearGradient>
+    <linearGradient id="hole"><stop stop-color="#ca4312"/><stop offset=".5" stop-color="#ff8d43"/><stop offset="1" stop-color="#dc4a0a"/></linearGradient>
+  </defs>
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="url(#bore)" d="M34 58H126V82C126 99 34 99 34 82Z"/>
+    <path fill="url(#hole)" stroke="#bd4914" d="M36 18H124L118 25L127 32L118 39L127 46L118 53L127 60L118 67L127 74C123 90 38 90 33 74L42 67L33 60L42 53L33 46L42 39L33 32L42 25Z"/>
+    <path fill="none" stroke="#b9440c" stroke-width="4" d="M42 25Q75 49 123 31M42 39Q75 63 123 45M42 53Q75 77 123 59M42 67Q75 91 123 73"/>
+    <ellipse fill="#e4f2fc" cx="80" cy="18" rx="44" ry="12"/>
+  </g>
+</svg>

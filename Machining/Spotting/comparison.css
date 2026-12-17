@@ -1,0 +1,47 @@
+/* 分類專用。其餘初篩頁仍可匯入原本的卡片樣式。 */
+.spot-dimension{display:grid;grid-template-columns:minmax(0,1fr) 27%;align-items:end;gap:12px}
+.spot-dimension svg{width:100%;height:auto}
+/* WSP 複合角度用整列呈現，避免與單一錐角混淆。 */
+.pc-page .pc-angle button[data-value="145"]{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px}
+.spot-dimension .form-control{padding-inline:8px}
+.spot-dimension .input-group-text{padding-inline:9px}
+.pc-page .finder-card{height:auto;margin-bottom:15px;transition:none}
+.pc-page .finder-card:hover{transform:none}
+.pc-page .finder-card:before{display:none}
+.pc-page .finder-card summary{padding:15px 20px;gap:10px;cursor:pointer}
+.pc-page .mobile-chevron{display:block;flex:none;width:18px;color:var(--blue)}
+.pc-page .finder-card[open] .mobile-chevron{transform:rotate(180deg)}
+.pc-page .finder-card h3{font-size:1.2rem;margin:0 0 2px}
+.spot-type{font-size:.875rem;line-height:1.3;color:var(--finder-muted)}
+.pc-page .match-badge{margin-left:auto;font-size:.875rem;border-radius:18px;padding:5px 11px;text-align:center}
+.spot-table-head,.spot-line{display:grid;grid-template-columns:minmax(0,2fr) minmax(72px,1fr) minmax(0,1.5fr) 32px;align-items:center;gap:10px;padding:9px 20px;font-size:.94rem}
+.spot-table-head{background:#f1f7fc;color:#415f77;font-weight:600;font-size:.875rem}
+.pc-page .spot-line{color:#1c3851;min-height:52px;border-bottom:1px solid #e3edf4;overflow-wrap:anywhere;line-height:1.4}
+.pc-page .spot-line small{display:block;color:#904d16;font-size:.875rem}
+.pc-page .spot-line:is(:hover,:focus-visible){background:#eff8ff;color:var(--blue);outline-offset:-3px}
+.spot-arrow{display:grid;place-items:center;font-size:1.2rem;line-height:1;width:32px;height:32px;border-radius:50%;color:#0c2237;background:#f05a1a}
+.spot-unit{display:none}
+.pc-page .spot-more{width:100%;border:0;background:#fff;color:var(--blue);font-size:.9rem;font-weight:bold}
+.spot-more:hover{background:var(--soft)}
+.spot-more:after{content:"";display:inline-block;margin:0 0 3px 9px;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.spot-more[aria-expanded=true]:after{transform:rotate(225deg);margin-bottom:0}
+.spot-note{color:var(--muted);font-size:.875rem;margin:0;padding:10px 20px}
+@media(max-width:575.98px){
+  .pc-page .finder-card summary{padding:15px 12px;gap:8px}
+  .pc-page .finder-card h3{font-size:1.08rem}
+  .pc-page .mobile-chevron{flex:none;margin-left:0;width:30px}
+  .pc-page .match-badge{max-width:38%;padding:6px 8px}
+  .spot-body{border-left:3px solid var(--finder-orange)}
+  .spot-table-head{display:none}
+  .spot-line{grid-template-columns:auto 1fr 32px;gap:5px 12px;padding:12px}
+  .spot-line strong{font-size:1rem}
+  .spot-line>span:first-child{grid-column:1/3}
+  .spot-arrow{grid-column:3;grid-row:1/3}
+  .spot-note{padding:12px}
+  .spot-unit{display:inline}
+}
+@media(max-width:369px){
+  .spot-dimension{grid-template-columns:minmax(0,1fr) 20%;gap:7px}
+  .spot-dimension .input-group-text{padding-inline:5px}
+  .spot-dimension .form-control{font-size:14px}
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 孔軸剖面，橘色僅標示正背兩側孔口，不代表實際加工尺寸。 -->
+  <defs>
+    <linearGradient id="bore">
+      <stop stop-color="#7ca0ba"/>
+      <stop offset=".45" stop-color="#d5e8f4"/>
+      <stop offset="1" stop-color="#83a9c5"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="#92b3cf" d="M128 38 155 6V62L128 94Z"/>
+    <path fill="#ebf4fb" d="M5 38 32 6H155L128 38L108 38C114.26 30.35 100.54 24.14 77.34 24.14C54.14 24.14 30.26 30.35 24 38Z"/>
+    <path fill="url(#bore)" d="M37 52C41.32 46.71 57.81 42.43 73.83 42.43C89.85 42.43 99.32 46.71 95 52L95 80C99.32 74.71 89.85 70.43 73.83 70.43C57.81 70.43 41.32 74.71 37 80Z"/>
+    <path fill="#f05a1a" stroke="#be4b19" stroke-width="1.35" d="M24 38C30.26 30.35 54.14 24.14 77.34 24.14C100.54 24.14 114.26 30.35 108 38L95 52C99.32 46.71 89.85 42.43 73.83 42.43C57.81 42.43 41.32 46.71 37 52Z"/>
+    <path fill="#f05a1a" stroke="#be4b19" stroke-width="1.35" d="M37 80C41.32 74.71 57.81 70.43 73.83 70.43C89.85 70.43 99.32 74.71 95 80L108 94C114.26 86.35 100.54 80.14 77.34 80.14C54.14 80.14 30.26 86.35 24 94Z"/>
+    <path fill="#c0d8eb" d="M5 38H24L37 52V80L24 94H5ZM128 38H108L95 52V80L108 94H128Z"/>
+  </g>
+</svg>

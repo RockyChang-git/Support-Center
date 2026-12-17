@@ -1,0 +1,30 @@
+/* 初篩和詳頁共用。藍色表示有型錄對應，待確認狀態仍須用文字說明。 */
+.n9-recommendation {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:.25rem .55rem;
+  min-width:0;
+  max-width:100%;
+  margin-block:.75rem;
+  padding:.7rem .85rem;
+  color:#0c2237;
+  background:#fff;
+  border-inline-start:3px solid #0067ad;
+  border-radius:3px 9px 9px 3px;
+  font-size:.94rem;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.n9-recommendation:is([hidden],:empty) {display:none}
+.n9-recommendation>strong {color:#00558f;font-size:1.08rem}
+.n9-recommendation>small {flex-basis:100%;font-size:.89rem;color:#415f77;line-height:1.48}
+.n9-recommendation>* {min-width:0;max-width:100%}
+.n9-recommendation.is-compact {margin-block:.45rem;padding:.45rem .7rem;background:#f0f7fd;font-size:.9rem}
+.n9-recommendation.is-compact>strong {font-size:1rem}
+.n9-recommendation.is-pending {border-inline-start-color:#f05a1a;background:#fff7ed}
+.n9-recommendation.is-pending>strong {color:#814015}
+@media (max-width:575.98px) {
+  .n9-recommendation {padding:.6rem .65rem;gap:.25rem .45rem}
+}

@@ -104,8 +104,8 @@ const FAQ_PRODUCTS = [
   {
     id: "nine-swiss-boring",
     name: "NineSwiss Modular Head Boring Tool",
-    category: "Boring",
-    image: "../img/boring.png",
+    category: "Turning",
+    image: "../img/turning.png",
     href: "../Products/NineSwissBoring/index.html#faq"
   },
   {

@@ -1,0 +1,132 @@
+/* 孔加工詳細工具的操作面與資料面，共用頁首頁尾不受影響。 */
+main[data-hole-detail] {
+  --hole-ink:#0c2237;
+  --hole-blue:#0067ad;
+  --hole-soft:#e9f4ff;
+  --hole-border:#bed8ed;
+  --hole-action:#f05a1a;
+  color:var(--hole-ink);
+}
+[data-hole-detail] :is(.dw-hero,.nb-heading) { --bs-gutter-y:14px; padding-block:15px; margin-bottom:0 }
+[data-hole-detail] :is(.dw-hero,.nb-heading,.product-heading) h1 {
+  font-size:clamp(26px,2.4vw,34px); letter-spacing:-.025em; margin:0 0 8px; line-height:1.25;
+}
+[data-hole-detail] :is(.hero-intro,.heading-note) { line-height:1.5; font-size:16px; margin:0 }
+[data-hole-detail] :is(.hero-actions,.nb-heading .mt-4) { margin-top:12px!important; gap:12px!important }
+[data-hole-detail] :is(.hero-media,.product-photo) { min-height:0; background:white; border:0; border-radius:12px }
+[data-hole-detail] :is(.hero-media,.product-photo) img { height:138px; width:100%; object-fit:contain }
+[data-hole-detail] :is(.hero-image-caption,.product-photo figcaption) { font-size:14px; padding:6px 10px; text-align:center }
+[data-hole-detail] .view-tabs { padding-bottom:4px; border:0; gap:4px }
+[data-hole-detail] .view-tabs a { padding:6px 12px; color:#285477 }
+[data-hole-detail] .data-status { margin:0 0 10px; min-height:0 }
+[data-hole-detail] .hero-actions .btn-brand { background:white; color:var(--hole-blue); border-color:var(--hole-border) }
+[data-hole-detail] .hero-actions .btn-brand:hover { background:var(--hole-soft); color:var(--hole-ink) }
+
+/* 直接前往各區段，不使用 hash，保留原本的設定網址與場景。 */
+.hole-nav {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; align-items:center;
+  position:sticky; top:0; z-index:20; gap:4px; padding:5px; margin:0 0 16px;
+  background:#fff; border:1px solid var(--hole-border); border-radius:14px; box-shadow:0 4px 18px #163e6010;
+}
+.hole-choice {
+  display:flex; align-items:center; justify-content:center; min-height:44px; min-width:0;
+  border-radius:9px; border:1px solid var(--hole-border); color:#134c75; background:white;
+  padding:7px 12px; font-size:14px; font-weight:700; line-height:1.35; overflow-wrap:anywhere;
+}
+.hole-nav button { background:var(--hole-soft); color:#07588e; border-color:transparent; font-size:16px }
+.hole-nav button:last-of-type,.hole-choice[aria-pressed="true"] {
+  background:var(--hole-blue); color:#fff; border-color:var(--hole-blue);
+}
+.hole-size { color:#194666; padding-inline:18px; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:260px }
+[data-hole-detail] :is(.hole-anchor,.advanced-settings,form,#setupTitle,input,select,summary,button) { scroll-margin-block:76px 98px }
+[data-hole-detail] :is(.setup-panel,.selected-panel,.results-panel) { top:72px }
+@media (hover:hover) {
+  .hole-choice:hover:not(:disabled) { color:white; background:#00578e; border-color:#00578e }
+}
+.hole-choice:disabled { background:#eff4f8; color:#627586; border-color:#d1dfe8 }
+[data-hole-detail] :is(.hole-choice,summary,.hole-anchor):focus-visible { outline:3px solid #0067ad; outline-offset:3px }
+
+/* 淡藍色集中在操作條件，資料和尺寸圖維持白底。 */
+[data-hole-detail] :is(.job-panel,.filter-panel,.conditions-panel) {
+  background:var(--hole-soft); border:1px solid var(--hole-border); border-radius:15px;
+  padding:clamp(16px,2vw,24px);
+}
+[data-hole-detail] :is(.job-panel,.filter-panel,.conditions-panel) .mb-4 { margin-bottom:14px!important }
+[data-hole-detail] :is(.job-panel,.filter-panel) .field-help { color:#425f77; font-size:14px }
+[data-hole-detail] .eyebrow { color:var(--hole-blue); font-size:14px }
+[data-hole-detail] :is(.btn,summary,.btn-text,.text-button,.form-select) { min-height:44px; font-size:max(14px,1em) }
+[data-hole-detail] :is(.btn-text,.text-button,.reset-link,.restore-link) { font-size:14px; color:#005f9e }
+[data-hole-detail] :is(.setup-panel,.selected-panel,.results-panel,.geometry-panel,.diagram-panel) {
+  background:white; border:1px solid #cddfed; border-radius:15px; padding:clamp(16px,2vw,24px);
+}
+[data-hole-detail] :is(.setup-panel,.selected-panel,.results-panel) { border-top:3px solid var(--hole-blue) }
+[data-hole-detail] :is(.speed-results,.key-results) {
+  background:#fff; gap:10px; padding:0; margin:14px 0; grid-template-columns:repeat(2,minmax(0,1fr));
+}
+[data-hole-detail] :is(.speed-results,.key-results) > div {
+  padding:14px; border-radius:10px; background:#f1f8ff; min-width:0; overflow-wrap:anywhere;
+}
+[data-hole-detail] :is(.speed-results,.key-results) strong { color:#005c98; font-size:clamp(24px,2.2vw,32px); font-variant-numeric:tabular-nums }
+[data-hole-detail] :is(.speed-results,.key-results) small { font-size:14px; color:#415f76 }
+[data-hole-detail] :is(.tool-choice:has(input:checked) .tool-card,.tool-card.is-selected,.candidate[aria-pressed="true"]) {
+  background:#f2f9ff; border-color:var(--hole-blue); box-shadow:inset 3px 0 var(--hole-blue);
+}
+[data-hole-detail] .tool-choice input[type=radio] { accent-color:var(--hole-blue) }
+[data-hole-detail] .candidate[aria-pressed=true] .candidate-check { border-color:var(--hole-blue) }
+[data-hole-detail] #copyButton:not(:disabled) { color:#101820; background:var(--hole-action); border-color:var(--hole-action); font-weight:750; min-height:48px }
+[data-hole-detail] #copyButton:hover:not(:disabled) { background:#ff763b }
+
+/* 鑽孔型錄尺寸、搪孔夾持介面及螺旋鑽的刀路定位。 */
+[data-hole-detail] #jobForm .n9-materials { grid-template-columns:repeat(4,minmax(0,1fr)); margin:14px 0 }
+[data-hole-detail] #jobForm .n9-materials button:focus-visible { outline:3px solid var(--hole-blue); outline-offset:2px }
+.hole-sizes { margin-bottom:14px; background:white; border-radius:10px; padding:0 14px }
+.hole-sizes summary { color:#005a95; cursor:pointer; padding:10px 0; font-weight:700 }
+.hole-listed { display:inline-block; margin-inline-start:12px; color:var(--hole-ink); font-size:14px; font-variant-numeric:tabular-nums }
+.hole-size-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(116px,1fr)); gap:8px; padding:6px 4px 14px; max-height:244px; overflow:auto }
+.hole-size-grid button { flex-direction:column; gap:3px; padding:7px 3px; font-size:16px }
+.hole-size-grid small { font-weight:500; font-size:14px }
+[data-hole-detail] .advanced-settings { margin-top:10px!important; border-color:#bad5ea }
+[data-hole-detail] .advanced-settings summary small { font-size:14px; color:#345a74 }
+.hole-condition { margin-top:12px; margin-left:auto }
+.hole-choices { display:flex; gap:7px; flex-wrap:wrap; align-items:center }
+.hole-clamping { margin-top:12px }
+.hole-caption { color:#335f7e; font-size:14px; font-weight:700; margin-right:6px }
+[data-hole-detail] .mode-switch { background:white }
+[data-hole-detail] .condition-group { margin-bottom:22px }
+.hole-playback { margin-block:8px 12px }
+.hole-power button,.hole-playback button { flex:1 1 auto; padding-inline:7px }
+[data-hole-detail] .condition-group .candidate { min-width:0 }
+[data-hole-detail] .condition-group .candidate-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+
+@media (max-width:991.98px) {
+  [data-hole-detail] #jobForm .n9-materials { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  [data-hole-detail] :is(.dw-hero,.nb-heading) > .col-lg-5 { display:none }
+  [data-hole-detail] .view-tabs a { padding:5px 8px }
+  [data-hole-detail] :is(.setup-panel,.selected-panel,.results-panel) { position:static }
+  .hole-nav { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .hole-nav button { padding-inline:3px; font-size:14px }
+  .hole-size { display:none }
+}
+@media (max-width:575.98px) {
+  [data-hole-detail] #jobForm .n9-materials button { padding:6px; gap:5px; min-height:48px }
+  [data-hole-detail] :is(.dw-container,.container-xl,.helix-container) { padding-inline:14px }
+  [data-hole-detail] :is(.dw-hero,.nb-heading) { padding-block:10px; --bs-gutter-y:6px }
+  [data-hole-detail] :is(.hero-intro,.heading-note,.heading-description) { font-size:15px }
+  [data-hole-detail] .view-tabs { gap:0 }
+  [data-hole-detail] .view-tabs a { text-align:left; justify-content:flex-start; padding:5px 7px }
+  [data-hole-detail] :is(.speed-results,.key-results) > div { padding:10px }
+  [data-hole-detail] .condition-group .candidate-grid { grid-template-columns:1fr }
+  .hole-nav { gap:3px; padding:4px; margin-bottom:12px }
+  .hole-nav button { font-size:14px; padding-inline:1px }
+  .hole-listed { margin-left:6px }
+  .hole-caption { flex:1 0 100% }
+  .hole-condition { width:100% }
+  .hole-playback button { padding-inline:5px }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-hole-detail] *,[data-hole-detail] *::before,[data-hole-detail] *::after { transition:none!important; animation:none!important }
+}
+@media print {
+  [data-hole-detail] #jobForm .n9-materials { display:none }
+  .hole-nav,.hole-playback,.hole-clamping,.hole-condition,.hole-sizes { display:none }
+}

@@ -73,6 +73,7 @@ async function load(search = '', defaultLang = 'zh-TW', transformData = null) {
       };
     }
   };
+  if (new URLSearchParams(search).get('lang') === 'ja') context.window.NINE9_I18N = {language:'ja',htmlLanguage:'ja'};
   vm.runInNewContext(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), context);
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(errors, []);
@@ -196,6 +197,16 @@ test('無 lang 預設英文，切換與 hub／notes 保留條件，複製內容�
   assert.doesNotMatch(app.copied[0], /[\u3400-\u9fff]/);
   assert.match(app.copied[0], /T<7D.*automatic/i);
   assert.doesNotMatch(app.copied[0], /user[- ]selected|user specified/i);
+});
+
+test('SPD 詳頁分列實體中心與外刃，切換材料重新配對，清空時無舊牌號', async () => {
+  const app=await load('?diameter=24&depth=110&material=high_alloy&tool=00-99307-24150');
+  const text=()=>app.nodes.assemblySummary.innerHTML;
+  assert.match(text(),/99307-CD6 · NC40[\s\S]+N9GX060204 · NC2032/);
+  app.input('material','stainless');
+  assert.match(text(),/99307-CD6 · NC2032[\s\S]+N9GX060204 · NC2032/);
+  app.input('material','');
+  assert.doesNotMatch(text(),/NC40|NC2032|Recommended grade/);
 });
 
 test('T350刀體按刀體T/D自動採長列，改需求深度不變，換T200才改短列', async () => {
@@ -394,4 +405,31 @@ test('短刀體缺少切削列時預設選推薦T250，明示有效T200仍保留
   assert.deepEqual(toolCards(explicit).filter(card => card.recommended).map(card => card.id), ['00-99307-35250']);
   assert.equal(explicit.nodes.vc.value, '');
   assert.equal(explicit.nodes.feed.value, '');
+});
+
+// 從正式初篩產生網址，逐次重載到另外兩個語系，驗證料號、需求及公差不變。
+test('加工初篩帶入的刀體和公差在三種語言均可重載', async () => {
+  const finder = require('../../../Machining/Drilling/selector.js');
+  const job = {diameter:'25', depth:'100', material:'carbon_low', toleranceUpper:'+0.05', toleranceLower:'-0.02'};
+  const catalog = Core.normalizeCatalog(require('../data/catalog.json'),require('../data/cutting-data.json'));
+  const family = finder.selectFamilies({spd:{core:Core,catalog}},job,{spd:'00-99307-25100'},'en')[0];
+  const tool = family.chosen.tool;
+  assert.equal(tool.id,'00-99307-25100');
+  let url = new URL(finder.productUrl('https://example.test/','spd',job,tool,'en'));
+  for (const lang of ['en','zh-TW','ja']) {
+    url.searchParams.set('lang',lang);
+    const app = await load(url.search);
+    const get = id => app.nodes[id];
+    assert.equal(get('selectedId').textContent,tool.id);
+    assert.equal(get('material').value,job.material);
+    const material = get('material').options.find(item=>item.value === job.material);
+    assert.match(material.textContent,/^P · /);
+    const rpm = 1000 * Number(get('vc').value) / (Math.PI * tool.D);
+    const feedRate = rpm * Number(get('feed').value);
+    assert.ok(rpm>0 && feedRate>0);
+    assert.equal(Number(get('rpmResult').textContent.replaceAll(',','')),Math.round(rpm));
+    assert.ok(Math.abs(Number(get('feedResult').textContent.replaceAll(',',''))-feedRate)<0.051);
+    url = new URL(app.urls.at(-1),url);
+    for (const [key,value] of Object.entries({...job,tool:tool.id,lang})) assert.equal(url.searchParams.get(key),value,key);
+  }
 });

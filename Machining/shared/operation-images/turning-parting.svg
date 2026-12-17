@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 160 100">
+  <!-- 切斷，刀片沿徑向切入，橘色為兩段之間的切斷面。 -->
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#aac8de"/><stop offset=".26" stop-color="#ebf5ff"/><stop offset=".63" stop-color="#b4d1e6"/><stop offset="1" stop-color="#799ebd"/></linearGradient>
+    <linearGradient id="cutting" x2="0" y2="1"><stop stop-color="#e95813"/><stop offset=".33" stop-color="#ff944d"/><stop offset=".68" stop-color="#f05a1a"/><stop offset="1" stop-color="#cb430b"/></linearGradient>
+  </defs>
+  <g stroke="#547891" stroke-width="2" stroke-linejoin="round">
+    <path fill="url(#steel)" d="M24 20H76V92H24C-1 92-1 20 24 20Z"/>
+    <ellipse cx="76" cy="56" rx="17" ry="36" fill="url(#cutting)" stroke="#bc470e"/>
+    <path fill="url(#steel)" d="M115 20H136V92H115C92 92 92 20 115 20Z"/>
+    <ellipse cx="136" cy="56" rx="17" ry="36" fill="#dbeef9"/>
+    <path fill="#82a7c2" d="M85 5H98V49H85Z"/>
+    <path fill="#254e70" d="M85 38H98V50H85Z"/>
+  </g>
+</svg>
